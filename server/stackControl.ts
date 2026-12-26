@@ -39,19 +39,27 @@ export interface StackCommandTransport {
   runArgs?: (server: ServerConfig, bin: string, args: string[], timeoutMs: number) => Promise<string>;
 }
 
-const defaultTransport: StackCommandTransport = {
+export const defaultStackTransport: StackCommandTransport = {
   async runCommand(server, command, timeoutMs) {
-    if (server.ssh?.enabled) {
+    if (server.ssh && server.ssh.enabled !== false && server.ssh.host) {
       return execSshCommand(server, command, timeoutMs);
     }
     throw new Error(`No SSH transport available for ${server.name}`);
   },
   async runArgs(server, bin, args, timeoutMs) {
+    const canSsh = Boolean(server.ssh && server.ssh.enabled !== false && server.ssh.host);
     if (server.metricsMode === 'local-linux' && process.platform === 'linux') {
-      const { stdout } = await execFileAsync(bin, args, { timeout: timeoutMs });
-      return stdout;
+      try {
+        const { stdout } = await execFileAsync(bin, args, { timeout: timeoutMs });
+        return stdout;
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException)?.code !== 'ENOENT' || !canSsh) {
+          throw err;
+        }
+        // Inside hardened containers the docker CLI binary is absent; fall back to host SSH.
+      }
     }
-    if (server.ssh?.enabled) {
+    if (canSsh) {
       const cmd = [bin, ...args].map((a) => shellSingleQuote(a)).join(' ');
       return execSshCommand(server, cmd, timeoutMs);
     }
@@ -103,7 +111,7 @@ export async function controlDockerStack(
   server: ServerConfig,
   stack: string,
   action: StackControlAction,
-  transport: StackCommandTransport = defaultTransport,
+  transport: StackCommandTransport = defaultStackTransport,
 ): Promise<StackControlResult> {
   if (!SAFE_STACK_NAME_RE.test(stack)) {
     throw new Error(`Unsafe stack name rejected: ${stack}`);
@@ -142,7 +150,7 @@ export async function controlDockerContainers(
   server: ServerConfig,
   containerNames: string[],
   action: ContainerControlAction,
-  transport: StackCommandTransport = defaultTransport,
+  transport: StackCommandTransport = defaultStackTransport,
 ): Promise<ContainerControlResult> {
   const uniqueNames = Array.from(new Set(containerNames.map((n) => n.trim()).filter(Boolean)));
   if (uniqueNames.length === 0) {

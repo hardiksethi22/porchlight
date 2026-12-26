@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ServerConfig } from '../shared/types.js';
-import { controlDockerContainers, SAFE_CONTAINER_NAME_RE } from '../server/stackControl.js';
+import * as sshClient from '../server/sshClient.js';
+import { controlDockerContainers, defaultStackTransport, SAFE_CONTAINER_NAME_RE } from '../server/stackControl.js';
 
 const mockServer: ServerConfig = {
   id: 'srv-1',
@@ -52,4 +53,20 @@ describe('controlDockerContainers', () => {
     ).rejects.toThrow(/unsafe/i);
     expect(runCommand).not.toHaveBeenCalled();
   });
+
+  it('falls back to host SSH when a local binary is missing (ENOENT)', async () => {
+    const spy = vi.spyOn(sshClient, 'execSshCommand').mockResolvedValue('ok');
+    const localServer: ServerConfig = { ...mockServer, metricsMode: 'local-linux' };
+    try {
+      const out = await defaultStackTransport.runArgs!(localServer, 'nonexistent-docker-cli-bin-xyz', ['ps'], 5000);
+      expect(out).toBe('ok');
+      expect(spy).toHaveBeenCalledWith(localServer, "'nonexistent-docker-cli-bin-xyz' 'ps'", 5000);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
