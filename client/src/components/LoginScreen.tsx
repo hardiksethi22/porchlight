@@ -41,7 +41,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <Lock className="w-4 h-4 ink-1" />
           </div>
           <div>
-            <h1 className="text-sm font-semibold ink-1">The House Tour</h1>
+            <h1 className="text-sm font-semibold ink-1">Porchlight</h1>
             <p className="text-[11px] ink-3">
               {mode === 'proxy'
                 ? 'Reverse-Proxy Authentication Required'

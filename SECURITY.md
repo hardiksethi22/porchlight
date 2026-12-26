@@ -1,6 +1,6 @@
 # Security policy
 
-The House Tour holds SSH keys and can open terminals on your hosts, so security reports are
+Porchlight holds SSH keys and can open terminals on your hosts, so security reports are
 taken seriously and handled before feature work.
 
 ## Reporting a vulnerability
@@ -8,7 +8,7 @@ taken seriously and handled before feature work.
 **Please do not open a public issue, discussion or pull request for a vulnerability.**
 
 Report it privately through GitHub:
-<https://github.com/hardiksethi22/the-house-tour/security/advisories/new>
+<https://github.com/hardiksethi22/porchlight/security/advisories/new>
 (Security tab → **Report a vulnerability**).
 
 If that link is unavailable, open an issue titled "Security contact request" with no details, and

@@ -46,7 +46,7 @@ export const TOUR_STEPS: TourStep[] = [
     id: 'overview',
     page: 'overview',
     badge: 'Cluster Pulse',
-    title: 'Welcome to The House Tour',
+    title: 'Welcome to Porchlight',
     summary:
       'A Liquid Glass, config-driven command center unifying multi-host telemetry, apps, mesh networking, security auditing, storage, files, and SSH in one workspace.',
     highlights: [

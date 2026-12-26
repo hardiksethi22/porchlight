@@ -360,9 +360,14 @@ export async function collectContainersViaDockerApi(server: ServerConfig, docker
 
   // Inspect host-networked dashboard containers for PORT= env, and cold-start stopped containers
   // for static PortBindings/ExposedPorts so stopped web apps keep their ports across restarts.
-  const isHouseTourItem = (item: Docker.ContainerInfo): boolean => {
+  const isDashboardItem = (item: Docker.ContainerInfo): boolean => {
     const n = (item.Names?.[0] || '').toLowerCase();
-    return n.includes('house-tour') || item.Image.toLowerCase().includes('the-house-tour');
+    return (
+      n.includes('porchlight') ||
+      n.includes('house-tour') ||
+      item.Image.toLowerCase().includes('porchlight') ||
+      item.Image.toLowerCase().includes('the-house-tour')
+    );
   };
 
   await mapLimit(
@@ -373,7 +378,7 @@ export async function collectContainersViaDockerApi(server: ServerConfig, docker
       const needsHostPort =
         item.HostConfig?.NetworkMode === 'host' &&
         !containerEnvPortCache.has(item.Id) &&
-        isHouseTourItem(item);
+        isDashboardItem(item);
       const needsStoppedPorts =
         item.State !== 'running' &&
         !isInfraSidecarContainer(cleanName, item.Image) &&
@@ -385,7 +390,7 @@ export async function collectContainersViaDockerApi(server: ServerConfig, docker
     async (item) => {
       const cleanName = (item.Names?.[0] || item.Id.slice(0, 12)).replace(/^\//, '');
       const idKey = portIdKey(server.id, item.Id);
-      const wantsHostPort = item.HostConfig?.NetworkMode === 'host' && isHouseTourItem(item);
+      const wantsHostPort = item.HostConfig?.NetworkMode === 'host' && isDashboardItem(item);
       try {
         const info = await Promise.race([
           docker.getContainer(item.Id).inspect(),
@@ -445,7 +450,10 @@ export async function collectContainersViaDockerApi(server: ServerConfig, docker
     }
     if (
       ports.length === 0 &&
-      (cleanName.toLowerCase().includes('house-tour') || item.Image.toLowerCase().includes('the-house-tour'))
+      (cleanName.toLowerCase().includes('porchlight') ||
+        cleanName.toLowerCase().includes('house-tour') ||
+        item.Image.toLowerCase().includes('porchlight') ||
+        item.Image.toLowerCase().includes('the-house-tour'))
     ) {
       const inspectedPort = containerEnvPortCache.get(item.Id);
       const runtimePort =
@@ -495,7 +503,7 @@ function parseMemSizeMb(token: string): number | null {
 
 async function collectContainersViaSsh(server: ServerConfig): Promise<ContainerInfo[]> {
   const cmd =
-    'docker ps -a --format "{{.ID}}\\t{{.Names}}\\t{{.Image}}\\t{{.State}}\\t{{.Status}}\\t{{.Ports}}\\t{{.Label \\"com.docker.compose.project\\"}}"; echo "__STATS__"; docker stats --no-stream --format "{{.Name}}\\t{{.CPUPerc}}\\t{{.MemUsage}}"; echo "__DIGESTS__"; docker image ls --digests --no-trunc --format "{{.Repository}}:{{.Tag}}\\t{{.Digest}}"; echo "__HOSTPORTS__"; docker inspect --format "{{.Name}}\\t{{range .Config.Env}}{{.}} {{end}}" the-house-tour 2>/dev/null || true; echo "__STOPPEDPORTS__"; docker ps -aq --filter status=exited --filter status=paused --filter status=dead --filter status=created | xargs -r docker inspect --format "{{.Id}}\\t{{.Name}}\\t{{json .HostConfig.PortBindings}}\\t{{json .Config.ExposedPorts}}" 2>/dev/null || true';
+    'docker ps -a --format "{{.ID}}\\t{{.Names}}\\t{{.Image}}\\t{{.State}}\\t{{.Status}}\\t{{.Ports}}\\t{{.Label \\"com.docker.compose.project\\"}}"; echo "__STATS__"; docker stats --no-stream --format "{{.Name}}\\t{{.CPUPerc}}\\t{{.MemUsage}}"; echo "__DIGESTS__"; docker image ls --digests --no-trunc --format "{{.Repository}}:{{.Tag}}\\t{{.Digest}}"; echo "__HOSTPORTS__"; docker inspect --format "{{.Name}}\\t{{range .Config.Env}}{{.}} {{end}}" porchlight the-house-tour 2>/dev/null || true; echo "__STOPPEDPORTS__"; docker ps -aq --filter status=exited --filter status=paused --filter status=dead --filter status=created | xargs -r docker inspect --format "{{.Id}}\\t{{.Name}}\\t{{json .HostConfig.PortBindings}}\\t{{json .Config.ExposedPorts}}" 2>/dev/null || true';
   const raw = await execSshCommand(server, cmd, 8000);
   const [psPart, restPart = ''] = raw.split('__STATS__');
   const [statsPart, tailPart = ''] = restPart.split('__DIGESTS__');

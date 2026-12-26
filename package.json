@@ -1,5 +1,5 @@
 {
-  "name": "the-house-tour",
+  "name": "porchlight",
   "version": "0.1.0",
   "description": "Config-driven homelab command center with multi-host telemetry, interactive service topology flows, live Docker logs & image updates, and in-browser SSH terminals.",
   "private": false,
@@ -63,9 +63,9 @@
     "typescript-eslint": "^8.77.0",
     "vitest": "^4.1.12"
   },
-  "homepage": "https://github.com/hardiksethi22/the-house-tour",
+  "homepage": "https://github.com/hardiksethi22/porchlight",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hardiksethi22/the-house-tour.git"
+    "url": "https://github.com/hardiksethi22/porchlight.git"
   }
 }

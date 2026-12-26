@@ -1,9 +1,9 @@
 services:
-  the-house-tour:
+  porchlight:
     # Pin a release (e.g. THT_VERSION=1.2.0) for reproducible upgrades and rollbacks.
-    image: ghcr.io/hardiksethi22/the-house-tour:${THT_VERSION:-latest}
+    image: ghcr.io/hardiksethi22/porchlight:${THT_VERSION:-latest}
     build: .
-    container_name: the-house-tour
+    container_name: porchlight
     restart: unless-stopped
     # The app runs as the unprivileged `node` user and only writes to /app/data,
     # so the root filesystem can be read-only and no Linux capabilities are needed.
@@ -75,7 +75,7 @@ services:
   # and set DOCKER_HOST=tcp://127.0.0.1:2375 (or dockerEndpoint: tcp://127.0.0.1:2375 in config.yaml).
   docker-socket-proxy:
     image: lscr.io/linuxserver/socket-proxy:3.4.10
-    container_name: the-house-tour-docker-proxy
+    container_name: porchlight-docker-proxy
     profiles: ["docker-proxy"]
     restart: unless-stopped
     read_only: true

@@ -93,6 +93,7 @@ const CATEGORY_LABELS: Record<AppCategory, string> = {
 };
 
 const CRITICAL_CONTAINERS = new Set([
+  'porchlight',
   'the-house-tour',
   'vaultwarden',
   'caddy',

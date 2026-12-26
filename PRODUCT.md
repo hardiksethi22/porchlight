@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-**The House Tour** unifies multi-host hardware telemetry, Docker container health and image update tracking, live log streaming, interactive service & Tailscale mesh topologies, strictly read-only multi-node security posture auditing, safe remote filesystem browsing, and in-browser SSH terminals inside a single config-driven command center.
+**Porchlight** unifies multi-host hardware telemetry, Docker container health and image update tracking, live log streaming, interactive service & Tailscale mesh topologies, strictly read-only multi-node security posture auditing, safe remote filesystem browsing, and in-browser SSH terminals inside a single config-driven command center.
 
 ## Positioning
 
@@ -35,7 +35,7 @@ A declarative, single-YAML-configured command center built around Tailscale over
 
 ## Brand Commitments
 
-- Product name: **The House Tour** (default workspace brand: `Homelab Control`).
+- Product name: **Porchlight** (default workspace brand: `Homelab Control`).
 - Interactive features to preserve: Guided Walkthrough Tour (`DemoTourGuide`), Privacy Mode (`⌘⇧P`), Command Palette (`⌘K` / `/`), Node Mascots toggle (`AnimeMascots`), and Hardware Rack Blueprint (`GoblinDiagramModal`).
 
 ## Evidence on Hand

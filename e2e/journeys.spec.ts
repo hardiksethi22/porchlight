@@ -309,7 +309,7 @@ test.describe('desktop journeys', () => {
     await page.goto('/');
     await expect(page.locator('main')).toContainText(VISIBLE_HOST);
     const star = page.getByRole('complementary').getByRole('link', { name: /Star on GitHub/ });
-    await expect(star).toHaveAttribute('href', 'https://github.com/hardiksethi22/the-house-tour');
+    await expect(star).toHaveAttribute('href', 'https://github.com/hardiksethi22/porchlight');
     await expect(star).toHaveAttribute('target', '_blank');
     await expect(star).toHaveAttribute('rel', /noopener/);
     await expect(star).toHaveAttribute('rel', /noreferrer/);

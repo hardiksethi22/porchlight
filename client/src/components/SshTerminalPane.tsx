@@ -222,7 +222,7 @@ export const SshTerminalPane: React.FC<{
         }
         if (cmd === 'docker ps') {
           writeLine('CONTAINER ID   IMAGE                                        STATUS                   NAMES');
-          writeLine('a41f92c810e2   ghcr.io/hardiksethi22/the-house-tour:latest  Up 4 days (healthy)      the-house-tour');
+          writeLine('a41f92c810e2   ghcr.io/hardiksethi22/porchlight:latest      Up 4 days (healthy)      porchlight');
           writeLine('7b12c409e31a   caddy:2-alpine                               Up 6 days                caddy');
           writeLine('9e31a05f2d11   ghcr.io/immich-app/immich-server:latest      Up 6 days (healthy)      immich-server');
           return;

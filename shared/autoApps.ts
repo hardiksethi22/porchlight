@@ -19,6 +19,7 @@ export interface BuildAutoAppsOptions {
 }
 
 const KNOWN_TITLES: Record<string, string> = {
+  porchlight: 'Porchlight',
   'the-house-tour': 'The House Tour',
   adguardhome: 'AdGuard Home',
   pihole: 'Pi-hole',
@@ -65,7 +66,7 @@ export function inferContainerCategoryAndIcon(
   if (/immich|nextcloud|owncloud|syncthing|paperless|filedrop/.test(hay)) {
     return { category: 'photos', icon: 'camera', accent: 'peach' };
   }
-  if (/house-tour|beszel|dozzle|kuma|grafana|prometheus|portainer|wud|ntfy|loki|homepage/.test(hay)) {
+  if (/porchlight|house-tour|beszel|dozzle|kuma|grafana|prometheus|portainer|wud|ntfy|loki|homepage/.test(hay)) {
     return { category: 'observability', icon: 'activity', accent: 'sky' };
   }
   return { category: 'productivity', icon: 'box', accent: 'lavender' };
@@ -226,7 +227,9 @@ export function buildContainerYamlSnippet(
 ): string {
   const inferred = inferContainerCategoryAndIcon(c.name, c.image);
   const isSelf =
+    c.name.toLowerCase().includes('porchlight') ||
     c.name.toLowerCase().includes('house-tour') ||
+    c.image.toLowerCase().includes('porchlight') ||
     c.image.toLowerCase().includes('the-house-tour');
   const selfPort = isSelf && options?.selfPort ? Number(options.selfPort) || undefined : undefined;
   const port = inferWebPort(c.ports, selfPort) || 8080;
@@ -268,7 +271,9 @@ export function buildAutoDiscoveredApps(
     if (!server) continue;
 
     const isSelf =
+      c.name.toLowerCase().includes('porchlight') ||
       c.name.toLowerCase().includes('house-tour') ||
+      c.image.toLowerCase().includes('porchlight') ||
       c.image.toLowerCase().includes('the-house-tour');
     const publishedElsewhere = new Set<number>();
     for (const other of containers) {

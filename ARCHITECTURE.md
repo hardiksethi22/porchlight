@@ -1,6 +1,6 @@
 # Architecture
 
-The House Tour is one Node.js process that serves a React single-page app and a JSON/streaming
+Porchlight is one Node.js process that serves a React single-page app and a JSON/streaming
 API. It collects telemetry from your infrastructure over SSH, the Docker API, Tailscale and HTTP,
 then pushes snapshots to the browser. There is no database, no message broker and no background
 worker. State lives in memory, plus a few JSON files in `data/`.

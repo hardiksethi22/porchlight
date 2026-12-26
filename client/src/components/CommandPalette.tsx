@@ -193,7 +193,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             {
               id: 'cmd-start-tour',
               kind: 'egg' as PaletteKind,
-              title: 'Start Interactive House Tour',
+              title: 'Start Interactive Porchlight Tour',
               subtitle: 'Step-by-step guided walkthrough of every dashboard feature',
               onRun: () => {
                 onStartTour();

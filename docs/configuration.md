@@ -1,6 +1,6 @@
 # Configuration reference
 
-The House Tour is configured with one YAML file plus environment variables. The YAML describes
+Porchlight is configured with one YAML file plus environment variables. The YAML describes
 *what* to show: hosts, services, flows and the Tailscale overlay. Environment variables control
 *how* the server runs: bind address, authentication, safety switches and credentials.
 
@@ -225,7 +225,7 @@ Schema problems (up to ten are listed, then `…and N more`):
 [homelab-dashboard] Configuration error: Invalid configuration in /app/config/config.yaml:
   - nodes.0: Server/node must define either "tailscaleIp" or "host"
   - services.0.category: Invalid option: expected one of "media"|"photos"|"observability"|"productivity"|"network"
-[homelab-dashboard] Configuration reference: https://github.com/hardiksethi22/the-house-tour/blob/main/docs/configuration.md
+[homelab-dashboard] Configuration reference: https://github.com/hardiksethi22/porchlight/blob/main/docs/configuration.md
 ```
 
 YAML syntax errors, with line and column:
@@ -247,7 +247,7 @@ A missing file:
 ```
 
 `nodes.0` means the first entry in `nodes`. In Docker, read these messages with
-`docker logs the-house-tour`. Other startup failures, such as a port already in use or an
+`docker logs porchlight`. Other startup failures, such as a port already in use or an
 unauthenticated non-loopback bind, print a one-line explanation and the fix; see
 [Troubleshooting](operations.md#troubleshooting).
 

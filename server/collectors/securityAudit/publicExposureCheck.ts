@@ -3,11 +3,11 @@ import { IpAddressSchema, PortSchema } from '../../validation.js';
 import { probeTcpLocal, type TcpProbeOutcome } from './meshIsolationCheck.js';
 
 /**
- * Probes originate from the House Tour server, not from an independent internet vantage point.
+ * Probes originate from the Porchlight server, not from an independent internet vantage point.
  * Cloud NAT hairpinning or running on the probed host can make results differ from the open internet.
  */
 export const PUBLIC_PROBE_LIMITATION =
-  'Probe origin: the House Tour server. Results can differ from the open internet (for example with cloud NAT hairpinning or when the dashboard runs on the probed host); confirm from an outside network.';
+  'Probe origin: the Porchlight server. Results can differ from the open internet (for example with cloud NAT hairpinning or when the dashboard runs on the probed host); confirm from an outside network.';
 
 function withLimitation(detail: string): string {
   return `${detail}\n${PUBLIC_PROBE_LIMITATION}`;

@@ -141,12 +141,12 @@ jobs:
           persist-credentials: false
 
       - name: Build image
-        run: docker build -t the-house-tour:ci .
+        run: docker build -t porchlight:ci .
 
       - name: Smoke test (demo mode, read-only root, no capabilities)
-        run: scripts/ci/container-smoke.sh the-house-tour:ci
+        run: scripts/ci/container-smoke.sh porchlight:ci
 
       - name: Scan image (fail on fixable critical/high)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
-            image --scanners vuln --ignore-unfixed --severity CRITICAL,HIGH --exit-code 1 the-house-tour:ci
+            image --scanners vuln --ignore-unfixed --severity CRITICAL,HIGH --exit-code 1 porchlight:ci

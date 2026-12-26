@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in The House Tour. Bug reports, documentation fixes and focused
+Thanks for your interest in Porchlight. Bug reports, documentation fixes and focused
 improvements are welcome. This is a small, volunteer-maintained project, so please read this
 first. It keeps reviews quick and avoids wasted work.
 
@@ -30,8 +30,8 @@ You need Node.js 22 (the version CI and the container use) and npm. Docker is op
 only need it for the container checks.
 
 ```bash
-git clone https://github.com/hardiksethi22/the-house-tour.git
-cd the-house-tour
+git clone https://github.com/hardiksethi22/porchlight.git
+cd porchlight
 npm ci
 DEMO_MODE=true npm run dev
 ```
@@ -73,7 +73,7 @@ npm run test:e2e -- --project=desktop             # a faster single-engine loop
 Container, supply-chain and workflow checks (need Docker):
 
 ```bash
-docker build -t the-house-tour:local . && scripts/ci/container-smoke.sh the-house-tour:local
+docker build -t porchlight:local . && scripts/ci/container-smoke.sh porchlight:local
 npm audit --omit=dev --audit-level=high
 docker run --rm -v "$PWD":/repo:ro --workdir /repo rhysd/actionlint:1.7.12 -color
 docker run --rm -v "$PWD":/repo:ro --workdir /repo ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner

@@ -493,10 +493,10 @@ export function buildStaticDemoOverview(cfg: SanitizedHomelabConfig): OverviewPa
 
   if (cloudSrv?.dockerEnabled) {
     containers.push({
-      id: `${cloudSrv.id}-the-house-tour`,
-      name: 'the-house-tour',
+      id: `${cloudSrv.id}-porchlight`,
+      name: 'porchlight',
       serverId: cloudSrv.id,
-      image: 'ghcr.io/demo-org/the-house-tour:latest',
+      image: 'ghcr.io/demo-org/porchlight:latest',
       imageUpdate: {
         status: 'up-to-date',
         currentTag: 'latest',

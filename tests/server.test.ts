@@ -1548,7 +1548,7 @@ describe('Security Hardening: Read-Only Mode, Session Auth, Proxy Auth & WS Orig
       const overview = (await demoRes.json()) as OverviewPayload;
       expect(overview.mode).toBe('demo');
       expect(Object.keys(overview.hosts).length).toBeGreaterThanOrEqual(3);
-      expect(overview.discoveredApps?.some((a) => a.containerName === 'the-house-tour')).toBe(true);
+      expect(overview.discoveredApps?.some((a) => a.containerName === 'porchlight')).toBe(true);
       expect(overview.discoveredApps?.some((a) => a.containerName === 'adguardhome')).toBe(true);
       expect(overview.discoveredApps?.some((a) => a.containerName === 'beszel-agent')).toBe(false);
     });

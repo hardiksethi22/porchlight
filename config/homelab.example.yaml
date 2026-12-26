@@ -1,4 +1,4 @@
-# Generic open-source template for The House Tour
+# Generic open-source template for Porchlight
 # Copy this file to config/config.yaml (or config/homelab.yaml) and customize with your nodes, services, and flows.
 # Tip: Set demoMode: true (or DEMO_MODE=true) to preview with simulated live telemetry & terminal.
 

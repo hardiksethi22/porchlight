@@ -77,7 +77,7 @@ const LoginSchema = z.object({ password: z.string().min(1).max(1024) });
 const ModeSchema = z.object({ demoMode: z.boolean() });
 const PinVerifySchema = z.object({ pin: z.string().max(256).optional() });
 
-const SELF_PROTECTED_CONTAINERS = new Set(['the-house-tour']);
+const SELF_PROTECTED_CONTAINERS = new Set(['porchlight', 'the-house-tour']);
 
 function isSelfControlBlocked(names: string[]): string | null {
   if (process.env.ALLOW_SELF_CONTROL === 'true' || process.env.ALLOW_SELF_CONTROL === '1') {
@@ -905,7 +905,7 @@ if (isMain) {
   } catch (err) {
     logger.error(`[homelab-dashboard] Configuration error: ${err instanceof Error ? err.message : String(err)}`);
     logger.error(
-      '[homelab-dashboard] Configuration reference: https://github.com/hardiksethi22/the-house-tour/blob/main/docs/configuration.md',
+      '[homelab-dashboard] Configuration reference: https://github.com/hardiksethi22/porchlight/blob/main/docs/configuration.md',
     );
     process.exit(1);
   }

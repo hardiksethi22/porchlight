@@ -101,8 +101,8 @@ function buildDemoContainersForServer(server: ServerConfig, config: HomelabConfi
     }
   }
 
-  if (!seen.has('the-house-tour') && config.servers[0]?.id === server.id) {
-    list.push({ name: 'the-house-tour', image: 'ghcr.io/demo-org/the-house-tour:latest', project: 'monitoring', ports: ['3000:3000/tcp'], cpu: 0.22, memMb: 54, health: 'healthy' });
+  if (!seen.has('porchlight') && config.servers[0]?.id === server.id) {
+    list.push({ name: 'porchlight', image: 'ghcr.io/demo-org/porchlight:latest', project: 'monitoring', ports: ['3000:3000/tcp'], cpu: 0.22, memMb: 54, health: 'healthy' });
   }
   if (!seen.has('beszel-agent')) {
     list.push({ name: 'beszel-agent', image: 'henrygd/beszel-agent:latest', project: 'monitoring', ports: [], cpu: 0.04, memMb: 18, health: 'healthy' });

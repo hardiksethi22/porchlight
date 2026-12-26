@@ -25,7 +25,7 @@ if (!fs.existsSync('dist/server/server/index.js')) {
   process.exit(1);
 }
 
-const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'house-tour-screenshots-'));
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'porchlight-screenshots-'));
 fs.copyFileSync('config/config.example.yaml', path.join(dataDir, 'config.yaml'));
 
 const server = spawn(process.execPath, ['dist/server/server/index.js'], {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Safe Tailscale ACL synchronization helper for `the-house-tour`.
+ * Safe Tailscale ACL synchronization helper for `porchlight`.
  *
  * Defaults to --dry-run (fetches current ACL, computes minimal changes, validates via Tailscale API).
  * Pass --apply with TAILSCALE_API_KEY set to back up and apply the ACL policy update.

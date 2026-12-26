@@ -1,6 +1,6 @@
 # Threat model
 
-This document describes what The House Tour protects, whom it trusts, where the trust boundaries
+This document describes what Porchlight protects, whom it trusts, where the trust boundaries
 are and which controls enforce them. It is written from the code, not from intent: every control
 links to its implementation or its regression test. Report suspected vulnerabilities as described
 in [SECURITY.md](../SECURITY.md).
@@ -18,7 +18,7 @@ in [SECURITY.md](../SECURITY.md).
 
 ## Summary
 
-The House Tour is a **single-tenant administrative tool**. Anyone who is authenticated to it is
+Porchlight is a **single-tenant administrative tool**. Anyone who is authenticated to it is
 an administrator. It holds SSH keys for your hosts and, depending on how you deploy it, Docker API
 access. It offers interactive terminals and a file browser. **A compromise of the dashboard is
 equivalent to a compromise of every account it can SSH into.** The design therefore concentrates
@@ -103,7 +103,7 @@ flowchart LR
 | Browser → server | Untrusted until authenticated | `isAllowedHost`, `isAllowedOrigin` ([server/auth.ts](../server/auth.ts)); `/api` auth middleware and WebSocket upgrade checks ([server/index.ts](../server/index.ts), [server/wsHandlers.ts](../server/wsHandlers.ts)) |
 | Proxy → server | Trusted only from `TRUSTED_PROXY_IPS` | `evaluateRequestAuth` in [server/auth.ts](../server/auth.ts) |
 | Server → SSH host | Host authenticated by key; output untrusted | `hostVerifier` in [server/sshClient.ts](../server/sshClient.ts); output size limits; parsers |
-| Server → Docker | Privilege set by the endpoint you configure | Socket proxy (`POST=0` read-only by default); optional stack/container control routes use SSH/local `docker` argv execution, refuse `READ_ONLY=true`, require `HOMELAB_TERMINAL_PIN` when set, and block stopping `the-house-tour` itself |
+| Server → Docker | Privilege set by the endpoint you configure | Socket proxy (`POST=0` read-only by default); optional stack/container control routes use SSH/local `docker` argv execution, refuse `READ_ONLY=true`, require `HOMELAB_TERMINAL_PIN` when set, and block stopping `porchlight` itself |
 | Server → external APIs | Responses untrusted | Timeouts, schema validation, size limits |
 | Operator → config/data/keys | Fully trusted (A4) | File permissions on the host |
 
@@ -117,7 +117,7 @@ Every operation that can change a monitored system, or reveal more than telemetr
 | Container logs | `WS /ws/logs`, `GET /api/logs/:serverId/:container` | Auth, allowed Origin; container name validated | Simulated in demo mode |
 | List, read and download files | `GET /api/files/*` | Auth, PIN if set (rate-limited); sensitive-file denylist | Simulated in demo mode |
 | Upload a file | `POST /api/files/upload` | Auth, allowed Origin, PIN if set; 25 MB limit; an existing file is replaced only with `overwrite=1` (symlinks and directories never) | `READ_ONLY=true`, demo mode |
-| Control Docker stacks & containers | `POST /api/stacks/control`, `POST /api/containers/control` | Auth, allowed Origin, PIN if set (rate-limited); strict name allowlist; blocks controlling `the-house-tour` unless `ALLOW_SELF_CONTROL=true` | `READ_ONLY=true`; simulated in demo mode |
+| Control Docker stacks & containers | `POST /api/stacks/control`, `POST /api/containers/control` | Auth, allowed Origin, PIN if set (rate-limited); strict name allowlist; blocks controlling `porchlight` unless `ALLOW_SELF_CONTROL=true` | `READ_ONLY=true`; simulated in demo mode |
 | Read scheduled jobs, logs & scripts | `GET /api/jobs`, `GET /api/jobs/logs`, `GET /api/jobs/script` | Auth; logs and scripts require PIN if set; script path and unit/cron ID allowlists; sensitive filenames refused | Simulated in demo mode |
 | Manage scheduled jobs & scripts | `POST /api/jobs`, `PATCH /api/jobs/:serverId/:cronId`, `PUT /api/jobs/script`, `POST /api/jobs/action` | Auth, allowed Origin, PIN if set (rate-limited); cron/unit/script allowlists; atomic backup writes; `sudo -n systemctl` for timers | `READ_ONLY=true`; simulated in demo mode |
 | Store integration credentials | `POST /api/secrets` | Auth, allowed Origin, mutation rate limit; key allowlist | `READ_ONLY=true` |
@@ -131,7 +131,7 @@ The Security Audit runs a fixed set of read-only commands over SSH. Some of them
 (`ufw status`, `sshd -T`, `nft list ruleset`, `ss -tulnp`, `smartctl -H`); without passwordless
 sudo they report reduced evidence. Container/stack control and scheduled-job mutations are
 gated behind `READ_ONLY=true` and `HOMELAB_TERMINAL_PIN` (when configured), and stopping
-`the-house-tour` from inside itself is refused unless `ALLOW_SELF_CONTROL=true`.
+`porchlight` from inside itself is refused unless `ALLOW_SELF_CONTROL=true`.
 
 ## Threats and controls
 

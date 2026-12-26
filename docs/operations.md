@@ -1,6 +1,6 @@
 # Operations guide
 
-This guide covers deploying, securing, upgrading and troubleshooting The House Tour. Key and
+This guide covers deploying, securing, upgrading and troubleshooting Porchlight. Key and
 environment-variable reference: [configuration.md](configuration.md). Security model and trust
 boundaries: [threat-model.md](threat-model.md).
 
@@ -21,10 +21,10 @@ boundaries: [threat-model.md](threat-model.md).
 You only need Docker. The demo uses synthetic data and contacts no infrastructure.
 
 ```bash
-docker run --rm --name the-house-tour-demo \
+docker run --rm --name porchlight-demo \
   -p 127.0.0.1:3000:3000 -e HOST=0.0.0.0 -e DEMO_MODE=true \
   --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
-  ghcr.io/hardiksethi22/the-house-tour:latest
+  ghcr.io/hardiksethi22/porchlight:latest
 ```
 
 Open <http://127.0.0.1:3000>. Inside the container the server binds `0.0.0.0` so that Docker
@@ -39,7 +39,7 @@ You can also run the demo without Docker:
 npm ci && DEMO_MODE=true npm run dev     # http://localhost:5173
 ```
 
-The static demo at <https://hardiksethi22.github.io/the-house-tour/> runs entirely in the
+The static demo at <https://hardiksethi22.github.io/porchlight/> runs entirely in the
 browser.
 
 ## Production deployment
@@ -48,8 +48,8 @@ The supported deployment is Docker Compose on a Linux host that is a member of y
 Images are published for `linux/amd64` and `linux/arm64`.
 
 ```bash
-mkdir -p the-house-tour/config the-house-tour/data && cd the-house-tour
-base=https://raw.githubusercontent.com/hardiksethi22/the-house-tour/main
+mkdir -p porchlight/config porchlight/data && cd porchlight
+base=https://raw.githubusercontent.com/hardiksethi22/porchlight/main
 curl -fsSLO "$base/docker-compose.yml"
 curl -fsSL "$base/config/config.example.yaml" -o config/config.yaml
 curl -fsSL "$base/.env.example" -o .env
@@ -186,7 +186,7 @@ SSH powers remote metrics, the Security Audit, terminals and the file browser.
   evidence instead of failing. To grant only those commands, use a sudoers rule such as:
 
   ```text
-  # /etc/sudoers.d/the-house-tour (validate with: visudo -cf /etc/sudoers.d/the-house-tour)
+  # /etc/sudoers.d/porchlight (validate with: visudo -cf /etc/sudoers.d/porchlight)
   tht ALL=(root) NOPASSWD: /usr/sbin/ufw status, /usr/sbin/ufw status verbose, /usr/sbin/sshd -T, /usr/sbin/nft list ruleset, /usr/bin/ss -tulnp
   ```
 
@@ -216,7 +216,7 @@ Image tags:
 | `sha-<commit>` | An exact build of a commit, useful for rolling back to a known build. |
 
 Images carry an SBOM and SLSA provenance attestation. To check them:
-`docker buildx imagetools inspect ghcr.io/hardiksethi22/the-house-tour:X.Y.Z --format '{{json .Provenance}}'`.
+`docker buildx imagetools inspect ghcr.io/hardiksethi22/porchlight:X.Y.Z --format '{{json .Provenance}}'`.
 
 To upgrade:
 

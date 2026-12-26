@@ -18,7 +18,7 @@ export const GitHubStarLink: React.FC<{ compact?: boolean; className?: string }>
     href={PROJECT_REPO_URL}
     target="_blank"
     rel="noopener noreferrer"
-    title="Star The House Tour on GitHub"
+    title="Star Porchlight on GitHub"
     aria-label={compact ? 'Star on GitHub (opens in a new tab)' : undefined}
     className={`group inline-flex items-center justify-center gap-1.5 rounded-xl text-[11px] font-medium ink-3 hover:ink-1 transition-colors ${className}`}
   >

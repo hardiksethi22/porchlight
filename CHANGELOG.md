@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to The House Tour are documented here. The format follows
+All notable changes to Porchlight are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/). While the version is `0.x`, minor
 releases may contain behaviour changes; they are always listed under **Changed**.
@@ -84,7 +84,7 @@ releases may contain behaviour changes; they are always listed under **Changed**
 - Security Audit no longer reports an unreachable host as "firewall inactive"
   with remediation commands. Transport failures mark the node unreachable and
   produce a single "Audit could not reach" finding.
-- Public-exposure findings state that probes originate from the House Tour
+- Public-exposure findings state that probes originate from Porchlight
   server, not from the internet.
 - Tailmesh reports posture-gated rules (`srcPosture`, `defaultSrcPosture`,
   inferred `autogroup:admin`) as conditional with reasons; IPv6 CIDR selectors
@@ -202,5 +202,5 @@ Initial open-source release: multi-host dashboard, Docker monitoring, Tailmesh
 topology and policy analysis, Security Audit, Privacy Mode, SSH terminal, file
 explorer and demo mode.
 
-[Unreleased]: https://github.com/hardiksethi22/the-house-tour/compare/ad68494...HEAD
-[0.1.0]: https://github.com/hardiksethi22/the-house-tour/commit/ad68494
+[Unreleased]: https://github.com/hardiksethi22/porchlight/compare/ad68494...HEAD
+[0.1.0]: https://github.com/hardiksethi22/porchlight/commit/ad68494

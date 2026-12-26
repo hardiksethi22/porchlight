@@ -1,6 +1,6 @@
 # Code of Conduct
 
-The House Tour is a small project maintained in people's spare time. We want everyone who uses
+Porchlight is a small project maintained in people's spare time. We want everyone who uses
 it or contributes to it to be treated with respect.
 
 ## Expected behavior

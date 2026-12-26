@@ -1,4 +1,4 @@
-# The House Tour
+# Porchlight
 
 **Tailscale-aware homelab ops, read-only security audit, and one-keystroke Privacy Mode.**
 
@@ -8,18 +8,18 @@ diagrams, and secure remote administration (SSH, files, and scheduled jobs). Pre
 `Ctrl+Shift+P` anywhere to redact IPs, hostnames, tailnet names, users, and paths before
 sharing a screenshot.
 
-[![Docker image](https://github.com/hardiksethi22/the-house-tour/actions/workflows/docker.yml/badge.svg)](https://github.com/hardiksethi22/the-house-tour/actions/workflows/docker.yml)
-[![Static demo](https://github.com/hardiksethi22/the-house-tour/actions/workflows/pages.yml/badge.svg)](https://github.com/hardiksethi22/the-house-tour/actions/workflows/pages.yml)
+[![Docker image](https://github.com/hardiksethi22/porchlight/actions/workflows/docker.yml/badge.svg)](https://github.com/hardiksethi22/porchlight/actions/workflows/docker.yml)
+[![Static demo](https://github.com/hardiksethi22/porchlight/actions/workflows/pages.yml/badge.svg)](https://github.com/hardiksethi22/porchlight/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**[Try the live demo →](https://hardiksethi22.github.io/the-house-tour/)** It runs entirely in
+**[Try the live demo →](https://hardiksethi22.github.io/porchlight/)** It runs entirely in
 your browser with simulated data: no backend, no sign-up, and nothing it shows is real
 infrastructure. Press `⌘⇧P` / `Ctrl+Shift+P` there to see Privacy Mode.
 
 ![Cluster overview](docs/screenshots/overview.png)
 
 - [What it does](#what-it-does)
-- [Why The House Tour](#why-the-house-tour)
+- [Why Porchlight](#why-porchlight)
 - [Quick start](#quick-start)
 - [Supported infrastructure](#supported-infrastructure)
 - [Configuration](#configuration)
@@ -81,11 +81,11 @@ and service shown is synthetic.
 
 </details>
 
-## Why The House Tour
+## Why Porchlight
 
 Homelab tools tend to cover one layer each. Some are launchers (Homepage, Homarr, Dashy), some
 manage containers (Portainer), some monitor hosts (Beszel), and some stream logs (Dozzle). The
-House Tour does not replace them; it can link to them. What it adds is the connection between
+Porchlight does not replace them; it can link to them. What it adds is the connection between
 the layers:
 
 - **Network-aware.** Tailscale is a first-class data source, not just a link. You see which
@@ -110,7 +110,7 @@ the layers:
 ```bash
 docker run --rm -p 127.0.0.1:3000:3000 -e HOST=0.0.0.0 -e DEMO_MODE=true \
   --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
-  ghcr.io/hardiksethi22/the-house-tour:latest
+  ghcr.io/hardiksethi22/porchlight:latest
 ```
 
 Open <http://127.0.0.1:3000>. The server warns that it is unauthenticated on a non-loopback
@@ -120,8 +120,8 @@ only, and in this state the server refuses to switch to live mode.
 **Production** runs on Docker Compose on a Linux host in your tailnet:
 
 ```bash
-mkdir -p the-house-tour/config the-house-tour/data && cd the-house-tour
-base=https://raw.githubusercontent.com/hardiksethi22/the-house-tour/main
+mkdir -p porchlight/config porchlight/data && cd porchlight
+base=https://raw.githubusercontent.com/hardiksethi22/porchlight/main
 curl -fsSLO "$base/docker-compose.yml"
 curl -fsSL "$base/config/config.example.yaml" -o config/config.yaml
 curl -fsSL "$base/.env.example" -o .env
@@ -138,7 +138,7 @@ access through Tailscale Serve, a reverse proxy with SSO, or the built-in passwo
 **From source** (Node.js 22):
 
 ```bash
-git clone https://github.com/hardiksethi22/the-house-tour.git && cd the-house-tour
+git clone https://github.com/hardiksethi22/porchlight.git && cd porchlight
 npm ci
 DEMO_MODE=true npm run dev     # http://localhost:5173
 ```
@@ -148,7 +148,7 @@ DEMO_MODE=true npm run dev     # http://localhost:5173
 | Area | Supported |
 | --- | --- |
 | Monitored hosts | Linux over SSH, Android via Termux over SSH, and the Linux host running the dashboard (read through `/proc` and `/hostfs` mounts). SSH supports `ProxyJump`. |
-| Docker | Docker Engine API over TCP (ideally through the included read-only [socket proxy](docker-compose.yml)), a Unix socket, or the `docker` CLI over SSH. Read-only by default when using the socket proxy or `READ_ONLY=true`; optional start/stop/restart actions require SSH or local shell access, respect `READ_ONLY=true` and `HOMELAB_TERMINAL_PIN`, and block self-control of `the-house-tour`. |
+| Docker | Docker Engine API over TCP (ideally through the included read-only [socket proxy](docker-compose.yml)), a Unix socket, or the `docker` CLI over SSH. Read-only by default when using the socket proxy or `READ_ONLY=true`; optional start/stop/restart actions require SSH or local shell access, respect `READ_ONLY=true` and `HOMELAB_TERMINAL_PIN`, and block self-control of `porchlight`. |
 | Tailscale | `tailscale status --json` on the dashboard host or on a chosen node over SSH. ACL policy from a local HuJSON file or the Tailscale API (`acls` and `grants`). |
 | App insights | Immich, Jellyfin, qBittorrent, Radarr, Sonarr, Prowlarr, Seerr, Uptime Kuma, WUD, Beszel, Nextcloud, Vaultwarden, n8n, Syncthing, AdGuard Home, Dozzle, Frigate and WatchYourLAN. Any other HTTP service gets basic health checks. |
 | Deployment | Container images for `linux/amd64` and `linux/arm64` on GHCR. Compose uses host networking, which requires Docker on Linux. |
@@ -199,7 +199,7 @@ server refuses to start and names the offending key, for example
 
 ## Security model
 
-The House Tour is an administration tool: **anyone who can use it can open SSH sessions and
+Porchlight is an administration tool: **anyone who can use it can open SSH sessions and
 browse files as your configured SSH users.** Treat access to it like SSH access to your hosts.
 
 - **Private by default.** The server binds `127.0.0.1`. It refuses to start in live mode on any
@@ -239,7 +239,7 @@ risks. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.m
 
 ## Project status
 
-The House Tour is **pre-1.0** and is developed by a single maintainer for a real multi-node
+Porchlight is **pre-1.0** and is developed by a single maintainer for a real multi-node
 homelab.
 
 - Releases will follow [semantic versioning](https://semver.org/), starting with `v0.x`.

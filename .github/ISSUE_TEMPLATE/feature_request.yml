@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The House Tour focuses on observing and securely administering a self-hosted, Tailscale-connected homelab. Please read [PRODUCT.md](https://github.com/hardiksethi22/the-house-tour/blob/main/PRODUCT.md) first. Requests that need a paid or mandatory cloud service, or that weaken a security default, are unlikely to be accepted.
+        Porchlight focuses on observing and securely administering a self-hosted, Tailscale-connected homelab. Please read [PRODUCT.md](https://github.com/hardiksethi22/porchlight/blob/main/PRODUCT.md) first. Requests that need a paid or mandatory cloud service, or that weaken a security default, are unlikely to be accepted.
   - type: textarea
     id: problem
     attributes:

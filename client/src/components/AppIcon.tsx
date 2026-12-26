@@ -178,6 +178,7 @@ const GENERIC_APP_TINTS: Record<string, string> = {
   filedrop: '#ec8c52',
   termix: '#4f94ea',
   hermes: '#9b7ef2',
+  porchlight: '#42b89a',
   'the-house-tour': '#42b89a',
   'upload-cloud': '#ec8c52',
   terminal: '#4f94ea',

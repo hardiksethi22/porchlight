@@ -1,6 +1,6 @@
 # Performance and resource usage
 
-The House Tour is meant to run on small homelab hardware next to the services it watches. This
+Porchlight is meant to run on small homelab hardware next to the services it watches. This
 document records what has been measured, how, and what has **not** been measured. All numbers
 were produced by the scripts in [`scripts/bench/`](../scripts/bench) and can be reproduced on any
 machine with the commands at the end.

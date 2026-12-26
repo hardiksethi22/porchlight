@@ -7,7 +7,7 @@ body:
       value: |
         Thanks for taking the time to report this.
 
-        **Security issues:** do not file them here. Follow [SECURITY.md](https://github.com/hardiksethi22/the-house-tour/blob/main/SECURITY.md) instead.
+        **Security issues:** do not file them here. Follow [SECURITY.md](https://github.com/hardiksethi22/porchlight/blob/main/SECURITY.md) instead.
 
         **Redact your infrastructure:** replace real IP addresses, hostnames, tailnet names, usernames and paths with placeholders before you paste logs or screenshots. Demo mode or Privacy Mode (⌘⇧P / Ctrl+Shift+P) helps with screenshots.
   - type: textarea
