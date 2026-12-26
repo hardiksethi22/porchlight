@@ -93,9 +93,29 @@ export function isInfraSidecarContainer(name: string, image: string): boolean {
   return false;
 }
 
-export function inferWebPort(ports: string[], fallbackSelfPort?: number): number | null {
+export interface InferWebPortOptions {
+  /** Unpublished container ports already published by another container on the same host. */
+  excludePrivatePorts?: ReadonlySet<number>;
+  /** Published host ports known to be bound exclusively to loopback (127.0.0.0/8, ::1, localhost). */
+  excludePublishedPorts?: ReadonlySet<number>;
+}
+
+function isLoopbackIp(ip?: string): boolean {
+  if (!ip) return false;
+  const normalized = ip.trim().toLowerCase().replace(/^\[|\]$/g, '');
+  return normalized === 'localhost' || normalized === '::1' || normalized.startsWith('127.');
+}
+
+export function inferWebPort(
+  ports: string[],
+  fallbackSelfPort?: number,
+  options?: InferWebPortOptions,
+): number | null {
   const publishedTcp: number[] = [];
+  const cliLoopbackPub = new Set<number>();
+  const cliReachablePub = new Set<number>();
   const privateTcp: number[] = [];
+  let sawExcludedLoopback = false;
 
   for (const raw of ports) {
     const p = raw.trim();
@@ -103,20 +123,41 @@ export function inferWebPort(ports: string[], fallbackSelfPort?: number): number
     const pub = p.match(/^(\d+):(\d+)(?:\/(tcp|udp))?$/i);
     if (pub) {
       if ((pub[3] || 'tcp').toLowerCase() !== 'tcp') continue;
-      publishedTcp.push(Number(pub[1]));
+      const port = Number(pub[1]);
+      if (options?.excludePublishedPorts?.has(port)) {
+        sawExcludedLoopback = true;
+        continue;
+      }
+      publishedTcp.push(port);
       continue;
     }
-    // Docker CLI format: "0.0.0.0:8083->80/tcp" or "[::]:8083->80/tcp"
-    const cliPub = p.match(/(?:\]|[\d.]+):(\d+)->(\d+)(?:\/(tcp|udp))?$/i);
+    // Docker CLI format: "0.0.0.0:8083->80/tcp", "[::]:8083->80/tcp", "127.0.0.1:3010->80/tcp"
+    const cliPub = p.match(/^(\[[^\]]+\]|[^:\s]+):(\d+)->(\d+)(?:\/(tcp|udp))?$/i);
     if (cliPub) {
-      if ((cliPub[3] || 'tcp').toLowerCase() !== 'tcp') continue;
-      publishedTcp.push(Number(cliPub[1]));
+      if ((cliPub[4] || 'tcp').toLowerCase() !== 'tcp') continue;
+      const port = Number(cliPub[2]);
+      if (options?.excludePublishedPorts?.has(port)) {
+        sawExcludedLoopback = true;
+        continue;
+      }
+      if (isLoopbackIp(cliPub[1])) {
+        cliLoopbackPub.add(port);
+      } else {
+        cliReachablePub.add(port);
+        publishedTcp.push(port);
+      }
       continue;
     }
     const priv = p.match(/^(\d+)(?:\/(tcp|udp))?$/i);
     if (priv && (priv[2] || 'tcp').toLowerCase() === 'tcp') {
-      privateTcp.push(Number(priv[1]));
+      const port = Number(priv[1]);
+      if (options?.excludePrivatePorts?.has(port)) continue;
+      privateTcp.push(port);
     }
+  }
+
+  for (const port of cliLoopbackPub) {
+    if (!cliReachablePub.has(port)) sawExcludedLoopback = true;
   }
 
   const pickBest = (candidates: number[]): number | null => {
@@ -133,6 +174,9 @@ export function inferWebPort(ports: string[], fallbackSelfPort?: number): number
   if (fromPublished) return fromPublished;
 
   if (fallbackSelfPort) return fallbackSelfPort;
+
+  // Do not fall back to an unpublished internal port when the only published bindings are loopback-only.
+  if (sawExcludedLoopback && publishedTcp.length === 0) return null;
 
   return pickBest(privateTcp);
 }
@@ -240,7 +284,24 @@ export function buildAutoDiscoveredApps(
       candidateSelfPort && !publishedElsewhere.has(candidateSelfPort)
         ? candidateSelfPort
         : undefined;
-    const webPort = inferWebPort(c.ports, selfPort);
+    const loopbackOnlyPorts = new Set<number>();
+    if (c.portBindings && c.portBindings.length > 0) {
+      const byPublicPort = new Map<number, { hasReachable: boolean; hasLoopback: boolean }>();
+      for (const b of c.portBindings) {
+        if ((b.type || 'tcp').toLowerCase() !== 'tcp' || !b.publicPort) continue;
+        const entry = byPublicPort.get(b.publicPort) ?? { hasReachable: false, hasLoopback: false };
+        if (isLoopbackIp(b.ip)) entry.hasLoopback = true;
+        else entry.hasReachable = true;
+        byPublicPort.set(b.publicPort, entry);
+      }
+      for (const [port, flags] of byPublicPort) {
+        if (flags.hasLoopback && !flags.hasReachable) loopbackOnlyPorts.add(port);
+      }
+    }
+    const webPort = inferWebPort(c.ports, selfPort, {
+      excludePrivatePorts: publishedElsewhere,
+      excludePublishedPorts: loopbackOnlyPorts,
+    });
     const previousApp = previousByKey.get(`${c.serverId}:${c.name.trim().toLowerCase()}`);
 
     // Avoid generating broken HTTP cards for headless or non-web-port containers unless previously discovered.
