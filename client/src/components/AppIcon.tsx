@@ -480,3 +480,23 @@ export const ACCENT_STYLES: Record<
     bar: 'from-[#9e7d3c] to-[#c9a359]',
   },
 };
+
+/** Minimal geometric Porchlight lantern emblem with warm champagne filament glow. */
+export const PorchlightMark: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" className={className}>
+    <path
+      d="M7.5 8h9l-1.1 10.5H8.6L7.5 8Z"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M5.5 8h13M9.5 4.8h5L15.6 8H8.4l1.1-3.2ZM9.2 18.5h5.6"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <circle cx="12" cy="13" r="2" className="fill-amber-300" />
+  </svg>
+);

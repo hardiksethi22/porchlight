@@ -29,8 +29,8 @@
     --surface-border-strong: rgba(255, 255, 255, 0.16);
     --surface-specular: rgba(255, 255, 255, 0.22);
     --surface-specular-low: rgba(164, 200, 255, 0.08);
-    --refract-rim-a: rgba(255, 255, 255, 0.30);
-    --refract-rim-b: rgba(145, 195, 255, 0.16);
+    --refract-rim-a: rgba(255, 242, 218, 0.30);
+    --refract-rim-b: rgba(145, 195, 255, 0.18);
     --refract-rim-fade: rgba(255, 255, 255, 0.03);
     --focus-ring: rgba(141, 199, 255, 0.78);
     --selection-bg: rgba(141, 199, 255, 0.24);

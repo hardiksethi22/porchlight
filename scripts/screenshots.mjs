@@ -17,7 +17,7 @@ import { chromium } from '@playwright/test';
 const PORT = Number(process.env.SCREENSHOT_PORT || 3940);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const OUT_DIR = 'docs/screenshots';
-const VIEWS = ['overview', 'apps', 'flows', 'tailmesh', 'audit', 'servers'];
+const VIEWS = ['overview', 'apps', 'flows', 'tailmesh', 'audit', 'servers', 'jobs'];
 const SETTLE_MS = 3000;
 
 if (!fs.existsSync('dist/server/server/index.js')) {

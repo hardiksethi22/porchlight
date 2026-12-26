@@ -8,7 +8,6 @@ import {
   GitBranch,
   HardDrive,
   LayoutDashboard,
-  Network,
   PanelLeftClose,
   PanelLeftOpen,
   Share2,
@@ -18,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { BrandConfig } from '../../../shared/types';
 import { usePrivacy } from '../utils/privacy';
+import { PorchlightMark } from './AppIcon';
 import { FreshnessIndicator, streamStateLabel, type StreamState } from './FreshnessIndicator';
 import { GitHubStarLink } from './GitHubStarLink';
 
@@ -196,8 +196,8 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
               title={`${displayBrand} · Go to Home`}
               className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group"
             >
-              <span className="surface-chip flex h-8 w-8 shrink-0 items-center justify-center rounded-xl group-hover:border-white/30 transition-colors duration-150">
-                <Network className="w-4 h-4 ink-1" />
+              <span className="surface-chip flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-amber-300/20 group-hover:border-amber-300/35 transition-[border-color,background-color] duration-150">
+                <PorchlightMark className="w-[18px] h-[18px] ink-1" />
               </span>
               {!slim && (
                 <span className="truncate text-sm font-semibold tracking-tight ink-1 group-hover:text-white transition-colors duration-150">

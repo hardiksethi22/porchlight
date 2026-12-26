@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Lock } from 'lucide-react';
 import type { BackdropTheme } from '../../../shared/types';
+import { PorchlightMark } from './AppIcon';
 import { CozyBackdrop } from './CozyBackdrop';
 
 interface LoginScreenProps {
@@ -37,8 +37,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       <CozyBackdrop theme={theme} />
       <div className="liquid-glass animate-modal-in w-full max-w-sm rounded-3xl p-6 space-y-4 shadow-2xl">
         <div className="flex items-center gap-2.5">
-          <div className="surface-chip flex h-9 w-9 items-center justify-center rounded-xl">
-            <Lock className="w-4 h-4 ink-1" />
+          <div className="surface-chip flex h-9 w-9 items-center justify-center rounded-xl border-amber-300/20">
+            <PorchlightMark className="w-5 h-5 ink-1" />
           </div>
           <div>
             <h1 className="text-sm font-semibold ink-1">Porchlight</h1>

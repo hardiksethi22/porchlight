@@ -23,16 +23,17 @@ const BACKDROP_STYLES: Record<
 > = {
   graphite: {
     base: '#06080d',
+    // Subtle warm champagne "porchlight" wash meeting cool midnight sapphire depth.
     primaryMist:
-      'radial-gradient(68% 52% at 14% -8%, rgba(112, 162, 245, 0.14) 0%, transparent 72%)',
+      'radial-gradient(58% 44% at 10% -6%, rgba(240, 198, 122, 0.085) 0%, rgba(112, 162, 245, 0.095) 42%, transparent 74%)',
     secondaryMist:
       'radial-gradient(58% 48% at 88% 102%, rgba(80, 188, 160, 0.10) 0%, transparent 74%)',
     aurora: [
-      'radial-gradient(closest-side at 50% 50%, rgba(88, 146, 242, 0.28) 0%, rgba(88, 146, 242, 0.18) 26%, rgba(88, 146, 242, 0.07) 54%, rgba(88, 146, 242, 0.015) 78%, transparent 100%)',
-      'radial-gradient(closest-side at 50% 50%, rgba(132, 108, 232, 0.22) 0%, rgba(132, 108, 232, 0.14) 26%, rgba(132, 108, 232, 0.055) 54%, rgba(132, 108, 232, 0.012) 78%, transparent 100%)',
-      'radial-gradient(closest-side at 50% 50%, rgba(62, 186, 162, 0.20) 0%, rgba(62, 186, 162, 0.12) 26%, rgba(62, 186, 162, 0.048) 54%, rgba(62, 186, 162, 0.01) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(88, 146, 242, 0.27) 0%, rgba(88, 146, 242, 0.17) 26%, rgba(88, 146, 242, 0.065) 54%, rgba(88, 146, 242, 0.014) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(232, 186, 110, 0.11) 0%, rgba(132, 108, 232, 0.14) 30%, rgba(132, 108, 232, 0.05) 56%, rgba(132, 108, 232, 0.01) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(62, 186, 162, 0.19) 0%, rgba(62, 186, 162, 0.11) 26%, rgba(62, 186, 162, 0.045) 54%, rgba(62, 186, 162, 0.01) 78%, transparent 100%)',
     ],
-    grid: 'rgba(180, 204, 240, 0.026)',
+    grid: 'rgba(186, 206, 240, 0.022)',
   },
   obsidian: {
     base: '#020305',

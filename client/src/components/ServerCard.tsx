@@ -159,7 +159,7 @@ export const ServerCard: React.FC<ServerCardProps> = ({
                 </div>
               )}
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <span
                     title={
                       online && !probeUnavailable
@@ -183,6 +183,15 @@ export const ServerCard: React.FC<ServerCardProps> = ({
                   <h2 className="truncate text-[15px] font-semibold tracking-tight ink-1">
                     {displayName}
                   </h2>
+                </div>
+                <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
+                  <p className="truncate text-xs ink-3">
+                    {!online && tailnetUp
+                      ? `Tailnet ${telemetry?.tailnetEndpoint ? privacy.redactText(telemetry.tailnetEndpoint).toLowerCase() : 'active'}${lastSeenRel ? ` · seen ${lastSeenRel}` : ''}`
+                      : !online && lastSeenRel
+                        ? `Offline · last seen ${lastSeenRel}`
+                        : `${telemetry?.uptime || server.os} · ${server.role}`}
+                  </p>
                   {routeBadge && (
                     <span
                       title={`Connection route: ${privacy.redactText(routeBadge.label)}`}
@@ -194,13 +203,6 @@ export const ServerCard: React.FC<ServerCardProps> = ({
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 truncate text-xs ink-3">
-                  {!online && tailnetUp
-                    ? `Tailnet ${telemetry?.tailnetEndpoint ? privacy.redactText(telemetry.tailnetEndpoint).toLowerCase() : 'active'}${lastSeenRel ? ` · seen ${lastSeenRel}` : ''}`
-                    : !online && lastSeenRel
-                      ? `Offline · last seen ${lastSeenRel}`
-                      : `${telemetry?.uptime || server.os} · ${server.role}`}
-                </p>
               </div>
             </div>
 
