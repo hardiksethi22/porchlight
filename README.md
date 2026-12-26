@@ -1,10 +1,12 @@
 # The House Tour
 
-**Your entire homelab, one command center.**
+**Tailscale-aware homelab ops, read-only security audit, and one-keystroke Privacy Mode.**
 
-A self-hosted operations dashboard for distributed infrastructure. It combines host and container
-observability, Tailscale network topology, a read-only security audit and secure remote
-administration in one config-driven app.
+A single config-driven dashboard (no agents, no database) that connects your Tailscale mesh and
+ACL reachability matrix with host/container health, read-only security findings, stack flow
+diagrams, and secure remote administration (SSH, files, and scheduled jobs). Press `⌘⇧P` /
+`Ctrl+Shift+P` anywhere to redact IPs, hostnames, tailnet names, users, and paths before
+sharing a screenshot.
 
 [![Docker image](https://github.com/hardiksethi22/the-house-tour/actions/workflows/docker.yml/badge.svg)](https://github.com/hardiksethi22/the-house-tour/actions/workflows/docker.yml)
 [![Static demo](https://github.com/hardiksethi22/the-house-tour/actions/workflows/pages.yml/badge.svg)](https://github.com/hardiksethi22/the-house-tour/actions/workflows/pages.yml)
@@ -148,7 +150,7 @@ DEMO_MODE=true npm run dev     # http://localhost:5173
 | Monitored hosts | Linux over SSH, Android via Termux over SSH, and the Linux host running the dashboard (read through `/proc` and `/hostfs` mounts). SSH supports `ProxyJump`. |
 | Docker | Docker Engine API over TCP (ideally through the included read-only [socket proxy](docker-compose.yml)), a Unix socket, or the `docker` CLI over SSH. Read-only by default when using the socket proxy or `READ_ONLY=true`; optional start/stop/restart actions require SSH or local shell access, respect `READ_ONLY=true` and `HOMELAB_TERMINAL_PIN`, and block self-control of `the-house-tour`. |
 | Tailscale | `tailscale status --json` on the dashboard host or on a chosen node over SSH. ACL policy from a local HuJSON file or the Tailscale API (`acls` and `grants`). |
-| App insights | Immich, Jellyfin, qBittorrent, Radarr, Sonarr, Prowlarr, Seerr, Uptime Kuma, WUD, Beszel, Nextcloud, Vaultwarden, n8n, Syncthing, AdGuard Home and Dozzle. Any other HTTP service gets basic health checks. |
+| App insights | Immich, Jellyfin, qBittorrent, Radarr, Sonarr, Prowlarr, Seerr, Uptime Kuma, WUD, Beszel, Nextcloud, Vaultwarden, n8n, Syncthing, AdGuard Home, Dozzle, Frigate and WatchYourLAN. Any other HTTP service gets basic health checks. |
 | Deployment | Container images for `linux/amd64` and `linux/arm64` on GHCR. Compose uses host networking, which requires Docker on Linux. |
 | Browsers | Built for current evergreen browsers on desktop and mobile. End-to-end journeys and axe scans run in Chromium (desktop and Pixel 7 viewports), Firefox and WebKit (Safari engine) on every CI run; real-device Safari on iOS is not tested automatically. |
 
