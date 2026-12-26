@@ -796,7 +796,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         {/* Scrollable Workspace Content */}
         <main
           ref={mainRef}
-          className={`scroll-pane flex-1 min-h-0 overflow-y-auto overflow-x-clip px-3.5 sm:px-6 space-y-5 sm:space-y-6 ${
+          className={`scroll-pane scroll-edge-mask flex-1 min-h-0 overflow-y-auto overflow-x-clip px-3.5 sm:px-6 space-y-5 sm:space-y-6 ${
             page === 'terminals'
               ? 'pt-3 sm:pt-5 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:pb-4'
               : `pt-3.5 sm:pt-6 ${bottomPaddingClass}`
@@ -851,29 +851,6 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                       onControlStack={onControlStack}
                     />
 
-                    <OverviewWidgets
-                      servers={config.servers}
-                      hosts={hosts}
-                      containers={containers}
-                      apps={combinedApps}
-                      appHealth={appHealth}
-                      appInsights={appInsights}
-                      cpuHistory={cpuHistory}
-                      adguard={overview?.adguard}
-                      syncthing={overview?.syncthing}
-                      demoMode={config.demoMode}
-                      staticMode={staticDemo}
-                      onOpenLogs={openLogs}
-                      onNavigateJobs={() => {
-                        setJobsHostFilter(null);
-                        navigate('jobs');
-                      }}
-                      onNavigateServers={() => {
-                        setServersSectionTab('nodes');
-                        navigate('servers');
-                      }}
-                    />
-
                     <section className="@container">
                       <div className={`grid gap-4 ${serverGridCols}`}>
                         {config.servers.map((server) => (
@@ -904,6 +881,29 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                         ))}
                       </div>
                     </section>
+
+                    <OverviewWidgets
+                      servers={config.servers}
+                      hosts={hosts}
+                      containers={containers}
+                      apps={combinedApps}
+                      appHealth={appHealth}
+                      appInsights={appInsights}
+                      cpuHistory={cpuHistory}
+                      adguard={overview?.adguard}
+                      syncthing={overview?.syncthing}
+                      demoMode={config.demoMode}
+                      staticMode={staticDemo}
+                      onOpenLogs={openLogs}
+                      onNavigateJobs={() => {
+                        setJobsHostFilter(null);
+                        navigate('jobs');
+                      }}
+                      onNavigateServers={() => {
+                        setServersSectionTab('nodes');
+                        navigate('servers');
+                      }}
+                    />
                   </>
                 )}
 

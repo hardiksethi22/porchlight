@@ -159,7 +159,7 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 @sm:grid-cols-3 @[46rem]:grid-cols-6 gap-2.5">
+      <div className="glass-dock rounded-[24px] p-2 sm:p-2.5 grid grid-cols-2 @sm:grid-cols-3 @[46rem]:grid-cols-6 gap-1.5">
         {dockApps.map((app) => {
           const linked = app.containerName
             ? containerByKey.get(containerKey(app.serverId, app.containerName))
@@ -186,7 +186,7 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
           return (
             <div
               key={app.id}
-              className="glass-tile card-interactive group relative rounded-[20px] px-3 py-3 flex flex-col items-center text-center gap-2 overflow-hidden"
+              className="group relative rounded-[18px] px-2.5 py-2.5 flex flex-col items-center text-center gap-2 overflow-hidden transition-[background-color,transform] duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.06] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 active:scale-[0.97]"
             >
               {onToggleFavorite && hasPinned && (
                 <button

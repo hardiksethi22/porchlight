@@ -7,109 +7,129 @@
   :root[data-theme="graphite"] {
     --bg-dim: 0;
     --flow-speed: 2.0s;
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
     --ease-fluid: var(--ease-out);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-    --bg-canvas: #08090c;
-    --surface-rail: rgba(15, 16, 21, 0.72);
-    --surface-chrome: rgba(12, 13, 18, 0.96);
-    --surface-terminal-chrome: rgba(16, 17, 23, 0.94);
-    --surface-panel-header: rgba(255, 255, 255, 0.036);
-    --surface-card: rgba(24, 25, 31, 0.64);
-    --surface-subcard: rgba(255, 255, 255, 0.032);
-    --surface-chip: rgba(255, 255, 255, 0.048);
-    --surface-chip-hover: rgba(255, 255, 255, 0.088);
-    --surface-pill: rgba(255, 255, 255, 0.10);
-    --surface-pill-hover: rgba(255, 255, 255, 0.155);
-    --surface-canvas: rgba(10, 11, 15, 0.78);
+    --bg-canvas: #06080d;
+    --surface-rail: rgba(12, 14, 21, 0.56);
+    --surface-chrome: rgba(9, 11, 17, 0.68);
+    --surface-terminal-chrome: rgba(13, 15, 22, 0.90);
+    --surface-panel-header: rgba(255, 255, 255, 0.032);
+    --surface-card: rgba(19, 22, 31, 0.48);
+    --surface-subcard: rgba(255, 255, 255, 0.028);
+    --surface-chip: rgba(255, 255, 255, 0.046);
+    --surface-chip-hover: rgba(255, 255, 255, 0.092);
+    --surface-pill: rgba(255, 255, 255, 0.11);
+    --surface-pill-hover: rgba(255, 255, 255, 0.165);
+    --surface-canvas: rgba(8, 10, 15, 0.72);
 
-    --surface-border: rgba(255, 255, 255, 0.085);
-    --surface-border-strong: rgba(255, 255, 255, 0.155);
-    --surface-specular: rgba(255, 255, 255, 0.13);
-    --focus-ring: rgba(141, 199, 255, 0.72);
+    --surface-border: rgba(255, 255, 255, 0.075);
+    --surface-border-strong: rgba(255, 255, 255, 0.16);
+    --surface-specular: rgba(255, 255, 255, 0.22);
+    --surface-specular-low: rgba(164, 200, 255, 0.08);
+    --refract-rim-a: rgba(255, 255, 255, 0.30);
+    --refract-rim-b: rgba(145, 195, 255, 0.16);
+    --refract-rim-fade: rgba(255, 255, 255, 0.03);
+    --focus-ring: rgba(141, 199, 255, 0.78);
     --selection-bg: rgba(141, 199, 255, 0.24);
-    --selection-ink: #f5f5f7;
+    --selection-ink: #f5f7fb;
 
-    --ink-1: #f5f5f7;
-    --ink-2: rgba(235, 235, 245, 0.76);
-    --ink-3: rgba(235, 235, 245, 0.58);
+    --ink-1: #f5f7fb;
+    --ink-2: rgba(235, 238, 248, 0.80);
+    --ink-3: rgba(226, 231, 245, 0.61);
 
-    --edge-label-bg: rgba(22, 23, 29, 0.92);
-    --edge-label-ink: #f0f0f5;
+    --edge-label-bg: rgba(16, 19, 27, 0.90);
+    --edge-label-ink: #f2f4fa;
   }
 
   :root[data-theme="obsidian"] {
-    --bg-canvas: #030305;
-    --surface-rail: rgba(10, 10, 13, 0.76);
-    --surface-chrome: rgba(7, 7, 10, 0.96);
-    --surface-terminal-chrome: rgba(11, 11, 15, 0.96);
-    --surface-panel-header: rgba(255, 255, 255, 0.03);
-    --surface-card: rgba(17, 17, 21, 0.70);
-    --surface-subcard: rgba(255, 255, 255, 0.028);
-    --surface-chip: rgba(255, 255, 255, 0.044);
-    --surface-chip-hover: rgba(255, 255, 255, 0.082);
-    --surface-pill: rgba(255, 255, 255, 0.095);
-    --surface-pill-hover: rgba(255, 255, 255, 0.15);
-    --surface-canvas: rgba(7, 7, 10, 0.84);
+    --bg-canvas: #020305;
+    --surface-rail: rgba(8, 9, 13, 0.62);
+    --surface-chrome: rgba(5, 6, 9, 0.72);
+    --surface-terminal-chrome: rgba(10, 11, 15, 0.94);
+    --surface-panel-header: rgba(255, 255, 255, 0.028);
+    --surface-card: rgba(14, 15, 20, 0.56);
+    --surface-subcard: rgba(255, 255, 255, 0.024);
+    --surface-chip: rgba(255, 255, 255, 0.042);
+    --surface-chip-hover: rgba(255, 255, 255, 0.088);
+    --surface-pill: rgba(255, 255, 255, 0.105);
+    --surface-pill-hover: rgba(255, 255, 255, 0.16);
+    --surface-canvas: rgba(6, 7, 10, 0.80);
 
-    --surface-border: rgba(255, 255, 255, 0.075);
-    --surface-border-strong: rgba(255, 255, 255, 0.14);
-    --surface-specular: rgba(255, 255, 255, 0.11);
+    --surface-border: rgba(255, 255, 255, 0.068);
+    --surface-border-strong: rgba(255, 255, 255, 0.145);
+    --surface-specular: rgba(255, 255, 255, 0.18);
+    --surface-specular-low: rgba(190, 205, 255, 0.06);
+    --refract-rim-a: rgba(255, 255, 255, 0.24);
+    --refract-rim-b: rgba(180, 198, 255, 0.12);
+    --refract-rim-fade: rgba(255, 255, 255, 0.02);
   }
 
   :root[data-theme="warm-charcoal"] {
-    --bg-canvas: #0c0b0a;
-    --surface-rail: rgba(20, 18, 16, 0.74);
-    --surface-chrome: rgba(16, 14, 12, 0.96);
-    --surface-terminal-chrome: rgba(21, 18, 16, 0.94);
-    --surface-panel-header: rgba(255, 248, 238, 0.038);
-    --surface-card: rgba(28, 25, 22, 0.66);
-    --surface-subcard: rgba(255, 248, 238, 0.032);
-    --surface-chip: rgba(255, 248, 238, 0.05);
-    --surface-chip-hover: rgba(255, 248, 238, 0.09);
-    --surface-pill: rgba(255, 248, 238, 0.105);
-    --surface-pill-hover: rgba(255, 248, 238, 0.16);
-    --surface-canvas: rgba(14, 13, 11, 0.80);
+    --bg-canvas: #0b0a09;
+    --surface-rail: rgba(19, 16, 14, 0.58);
+    --surface-chrome: rgba(14, 12, 10, 0.70);
+    --surface-terminal-chrome: rgba(19, 17, 14, 0.92);
+    --surface-panel-header: rgba(255, 248, 238, 0.034);
+    --surface-card: rgba(26, 23, 20, 0.50);
+    --surface-subcard: rgba(255, 248, 238, 0.028);
+    --surface-chip: rgba(255, 248, 238, 0.048);
+    --surface-chip-hover: rgba(255, 248, 238, 0.094);
+    --surface-pill: rgba(255, 248, 238, 0.115);
+    --surface-pill-hover: rgba(255, 248, 238, 0.17);
+    --surface-canvas: rgba(13, 11, 10, 0.76);
+    --surface-border: rgba(255, 245, 230, 0.078);
+    --surface-border-strong: rgba(255, 245, 230, 0.16);
+    --surface-specular: rgba(255, 246, 232, 0.22);
+    --surface-specular-low: rgba(242, 196, 148, 0.09);
+    --refract-rim-a: rgba(255, 244, 224, 0.28);
+    --refract-rim-b: rgba(242, 186, 130, 0.16);
+    --refract-rim-fade: rgba(255, 240, 215, 0.025);
     --selection-bg: rgba(240, 200, 155, 0.24);
     --selection-ink: #f7f4ef;
 
     --ink-1: #f7f4ef;
-    --ink-2: rgba(240, 234, 225, 0.76);
-    --ink-3: rgba(240, 234, 225, 0.58);
+    --ink-2: rgba(242, 236, 227, 0.80);
+    --ink-3: rgba(235, 226, 214, 0.62);
 
-    --edge-label-bg: rgba(28, 25, 22, 0.92);
-    --edge-label-ink: #efeae2;
+    --edge-label-bg: rgba(25, 22, 19, 0.90);
+    --edge-label-ink: #f2ede5;
   }
 
   :root[data-theme="white"] {
     color-scheme: light;
-    --bg-canvas: #f3f6fb;
-    --surface-rail: rgba(255, 255, 255, 0.72);
-    --surface-chrome: rgba(255, 255, 255, 0.96);
-    --surface-terminal-chrome: rgba(248, 250, 253, 0.94);
-    --surface-panel-header: rgba(15, 23, 42, 0.036);
-    --surface-card: rgba(255, 255, 255, 0.78);
-    --surface-subcard: rgba(255, 255, 255, 0.56);
-    --surface-chip: rgba(15, 23, 42, 0.045);
-    --surface-chip-hover: rgba(15, 23, 42, 0.085);
-    --surface-pill: rgba(255, 255, 255, 0.92);
-    --surface-pill-hover: #ffffff;
-    --surface-canvas: rgba(246, 248, 252, 0.86);
+    --bg-canvas: #eef3fa;
+    --surface-rail: rgba(255, 255, 255, 0.56);
+    --surface-chrome: rgba(248, 251, 255, 0.68);
+    --surface-terminal-chrome: rgba(246, 249, 253, 0.92);
+    --surface-panel-header: rgba(15, 23, 42, 0.032);
+    --surface-card: rgba(255, 255, 255, 0.58);
+    --surface-subcard: rgba(255, 255, 255, 0.44);
+    --surface-chip: rgba(15, 23, 42, 0.04);
+    --surface-chip-hover: rgba(15, 23, 42, 0.08);
+    --surface-pill: rgba(255, 255, 255, 0.84);
+    --surface-pill-hover: rgba(255, 255, 255, 0.98);
+    --surface-canvas: rgba(244, 247, 252, 0.82);
 
-    --surface-border: rgba(15, 23, 42, 0.09);
-    --surface-border-strong: rgba(15, 23, 42, 0.16);
-    --surface-specular: rgba(255, 255, 255, 0.96);
-    --ring-track: rgba(15, 23, 42, 0.085);
+    --surface-border: rgba(15, 23, 42, 0.075);
+    --surface-border-strong: rgba(15, 23, 42, 0.145);
+    --surface-specular: rgba(255, 255, 255, 0.98);
+    --surface-specular-low: rgba(96, 165, 250, 0.12);
+    --refract-rim-a: rgba(255, 255, 255, 0.98);
+    --refract-rim-b: rgba(147, 197, 253, 0.42);
+    --refract-rim-fade: rgba(15, 23, 42, 0.04);
+    --ring-track: rgba(15, 23, 42, 0.08);
     --focus-ring: rgba(37, 99, 235, 0.65);
     --selection-bg: rgba(37, 99, 235, 0.16);
     --selection-ink: #0f172a;
 
     --ink-1: #0f172a;
-    --ink-2: rgba(15, 23, 42, 0.76);
+    --ink-2: rgba(15, 23, 42, 0.78);
     --ink-3: rgba(15, 23, 42, 0.62);
 
-    --edge-label-bg: rgba(255, 255, 255, 0.94);
+    --edge-label-bg: rgba(255, 255, 255, 0.92);
     --edge-label-ink: #0f172a;
   }
 
@@ -191,46 +211,98 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Apple frosted window chrome (Sidebars, Topbar, Inspector) */
+  /* Apple frosted window chrome (Sidebars, Inspector) */
   .glass-rail {
-    background: var(--surface-rail);
-    -webkit-backdrop-filter: blur(28px) saturate(165%);
-    backdrop-filter: blur(28px) saturate(165%);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.004) 40%, rgba(255, 255, 255, 0.014) 100%),
+      var(--surface-rail);
+    -webkit-backdrop-filter: blur(34px) saturate(190%) contrast(1.03);
+    backdrop-filter: blur(34px) saturate(190%) contrast(1.03);
   }
 
-  /* High-opacity sticky/fixed navigation chrome to prevent scroll bleed-through */
+  /* Translucent floating top/bottom chrome so content visibly refracts underneath */
   .glass-chrome {
-    background: var(--surface-chrome);
-    -webkit-backdrop-filter: blur(22px) saturate(165%);
-    backdrop-filter: blur(22px) saturate(165%);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 100%),
+      var(--surface-chrome);
+    -webkit-backdrop-filter: blur(30px) saturate(195%) contrast(1.04);
+    backdrop-filter: blur(30px) saturate(195%) contrast(1.04);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
   }
 
-  .glass-terminal-chrome {
-    background: var(--surface-terminal-chrome);
-    border-color: var(--surface-border);
+  /* Sleek unified toolbar capsule grouping secondary topbar actions without pill clutter */
+  .glass-toolbar-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--surface-chip);
+    border: 1px solid var(--surface-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
-  .panel-header-surface {
-    background: var(--surface-panel-header);
+  /* Floating macOS-style single-tray dock (replaces 6 nested boxed cards on Overview) */
+  .glass-dock {
+    position: relative;
+    background:
+      radial-gradient(90% 140% at 15% -20%, rgba(255, 255, 255, 0.085) 0%, transparent 55%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.012) 100%),
+      var(--surface-card);
+    -webkit-backdrop-filter: blur(32px) saturate(195%) contrast(1.04);
+    backdrop-filter: blur(32px) saturate(195%) contrast(1.04);
+    border: 1px solid var(--surface-border);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.28),
+      0 20px 44px -22px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 var(--surface-specular),
+      inset 0 -1px 0 var(--surface-specular-low);
   }
 
-  .scrollbar-none {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .scrollbar-none::-webkit-scrollbar {
-    display: none;
+  @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+    .liquid-glass::after,
+    .glass-dock::after,
+    .glass-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        142deg,
+        var(--refract-rim-a) 0%,
+        var(--refract-rim-fade) 28%,
+        transparent 52%,
+        var(--refract-rim-fade) 76%,
+        var(--refract-rim-b) 100%
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.78;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .liquid-glass:hover::after,
+      .glass-tile:hover::after,
+      .group:hover > .glass-tile::after {
+        opacity: 1;
+      }
+    }
   }
 
   /* Recessed quiet glass control well */
   .surface-chip {
     background: var(--surface-chip);
     border: 1px solid var(--surface-border);
-    transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+    transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-spring);
   }
 
   .surface-chip:active {
-    transform: scale(0.975);
+    transform: scale(0.965);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -240,19 +312,22 @@
     }
   }
 
-  /* Primary Apple Liquid Glass surface */
+  /* Primary Liquid Glass 2.0 surface with optical meniscus rim & directional catch-light */
   .liquid-glass {
+    position: relative;
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.048) 0%, rgba(255, 255, 255, 0.008) 100%),
+      radial-gradient(120% 80% at 12% -10%, rgba(255, 255, 255, 0.068) 0%, transparent 56%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.046) 0%, rgba(255, 255, 255, 0.008) 55%, rgba(255, 255, 255, 0.018) 100%),
       var(--surface-card);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
-    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(185%) contrast(1.03);
+    backdrop-filter: blur(28px) saturate(185%) contrast(1.03);
     border: 1px solid var(--surface-border);
     box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.36),
-      0 18px 40px -20px rgba(0, 0, 0, 0.72),
-      inset 0 1px 0 var(--surface-specular);
-    transition: border-color 200ms var(--ease-out), transform 200ms var(--ease-out);
+      0 1px 2px rgba(0, 0, 0, 0.34),
+      0 18px 42px -22px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 var(--surface-specular),
+      inset 0 -1px 0 var(--surface-specular-low);
+    transition: border-color 200ms var(--ease-out), transform 220ms var(--ease-out);
   }
 
   /* Quiet nested hairline surface */
@@ -298,6 +373,29 @@
   .scroll-pane {
     overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
+  }
+
+  /* Soft scroll-edge dissolve under the floating translucent topbar */
+  .scroll-edge-mask {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0px, #000 18px, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0px, #000 18px, #000 100%);
+  }
+
+  .glass-terminal-chrome {
+    background: var(--surface-terminal-chrome);
+    border-color: var(--surface-border);
+  }
+
+  .panel-header-surface {
+    background: var(--surface-panel-header);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 
   .refract-rim {
@@ -367,15 +465,35 @@
     border-color: rgba(244, 63, 94, 0.28);
   }
 
-  /* Apple Daylight Frost White Liquid Glass overrides */
-  [data-theme="white"] .liquid-glass {
+  /* Apple Daylight Frost White Liquid Glass 2.0 overrides */
+  [data-theme="white"] .glass-dock {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.68) 100%),
+      radial-gradient(90% 140% at 15% -20%, rgba(255, 255, 255, 0.96) 0%, transparent 55%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 100%),
       var(--surface-card);
     box-shadow:
       0 1px 2px rgba(15, 23, 42, 0.05),
-      0 14px 34px -14px rgba(15, 23, 42, 0.12),
-      inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      0 16px 36px -16px rgba(15, 23, 42, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(147, 197, 253, 0.24);
+  }
+
+  [data-theme="white"] .glass-toolbar-group {
+    background: rgba(15, 23, 42, 0.04);
+    border-color: rgba(15, 23, 42, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  [data-theme="white"] .liquid-glass {
+    background:
+      radial-gradient(120% 80% at 12% -10%, rgba(255, 255, 255, 0.96) 0%, transparent 56%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.62) 100%),
+      var(--surface-card);
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.05),
+      0 14px 34px -16px rgba(15, 23, 42, 0.13),
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(147, 197, 253, 0.22);
   }
 
   [data-theme="white"] .liquid-glass-subtle {
@@ -485,7 +603,7 @@
 @keyframes panelEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.992);
+    transform: translate3d(0, 8px, 0) scale(0.992);
   }
   to {
     opacity: 1;
@@ -496,7 +614,7 @@
 @keyframes popoverEnter {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.955);
   }
   to {
     opacity: 1;
@@ -507,33 +625,33 @@
 @keyframes modalEnter {
   from {
     opacity: 0;
-    transform: scale(0.975) translateY(6px);
+    transform: translate3d(0, 8px, 0) scale(0.972);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes drawerEnter {
   from {
     opacity: 0;
-    transform: translateX(18px);
+    transform: translate3d(20px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes sheetEnter {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translate3d(0, 26px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -577,11 +695,17 @@
 @media (prefers-reduced-transparency: reduce) {
   .glass-rail,
   .glass-chrome,
+  .glass-dock,
   .liquid-glass,
   .glass-tile {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     background: var(--bg-canvas) !important;
+  }
+  .liquid-glass::after,
+  .glass-dock::after,
+  .glass-tile::after {
+    display: none !important;
   }
 }
 
@@ -915,52 +1039,50 @@ button,
     }
   }
 
-  /* Brighter glass for primary tiles (apps). Adds a top specular line and deeper blur. */
+  /* Optical Glass 2.0 surface for primary tiles (apps) with top specular meniscus. */
   .glass-tile {
     position: relative;
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.062) 0%, rgba(255, 255, 255, 0.018) 38%, rgba(255, 255, 255, 0.004) 100%),
+      radial-gradient(110% 90% at 10% -8%, rgba(255, 255, 255, 0.08) 0%, transparent 56%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.056) 0%, rgba(255, 255, 255, 0.014) 42%, rgba(255, 255, 255, 0.008) 100%),
       var(--surface-card);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(185%) contrast(1.03);
+    backdrop-filter: blur(26px) saturate(185%) contrast(1.03);
     border: 1px solid var(--surface-border);
     box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.32),
-      0 12px 30px -18px rgba(0, 0, 0, 0.66),
-      inset 0 1px 0 var(--surface-specular);
+      0 1px 2px rgba(0, 0, 0, 0.30),
+      0 14px 32px -18px rgba(0, 0, 0, 0.68),
+      inset 0 1px 0 var(--surface-specular),
+      inset 0 -1px 0 var(--surface-specular-low);
     transition:
-      border-color 180ms var(--ease-out),
-      background-color 180ms var(--ease-out);
+      border-color 200ms var(--ease-out),
+      background-color 200ms var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .group:hover > .glass-tile,
     .glass-tile:hover {
       border-color: var(--surface-border-strong);
-      box-shadow:
-        0 2px 4px rgba(0, 0, 0, 0.32),
-        0 20px 40px -20px rgba(0, 0, 0, 0.74),
-        0 0 0 1px rgba(255, 255, 255, 0.04),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
   }
 
-  /* Interactive card hover/press declared after .glass-tile so crisp transform timing always wins. */
+  /* Compositor-only hover/press declared after .glass-tile for crisp 60/120Hz feel. */
   .card-interactive {
     transition:
-      border-color 180ms var(--ease-out),
-      transform 140ms var(--ease-out);
+      border-color 190ms var(--ease-out),
+      transform 220ms var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .card-interactive:hover {
-      transform: translateY(-2px);
+      transform: translate3d(0, -2px, 0);
       border-color: var(--surface-border-strong);
     }
   }
 
   .card-interactive:active {
     transform: scale(0.985);
+    transition-duration: 120ms;
   }
 
   /* Segmented glass control (iOS style) */
@@ -1298,6 +1420,7 @@ button,
   .animate-float-slow,
   .liquid-glass,
   .liquid-glass-subtle,
+  .glass-dock,
   .liquid-pill,
   .surface-chip,
   .card-interactive,
@@ -1305,6 +1428,9 @@ button,
   .touch-target-lg,
   .brand-tile,
   .glass-tile,
+  .liquid-glass::after,
+  .glass-dock::after,
+  .glass-tile::after,
   .tile-actions,
   .glass-slider,
   .glass-slider::-webkit-slider-thumb,
@@ -1375,6 +1501,7 @@ button,
 /* High contrast forced-colors mode */
 @media (forced-colors: active) {
   .liquid-glass,
+  .glass-dock,
   .liquid-pill,
   .surface-chip {
     border: 1px solid CanvasText;

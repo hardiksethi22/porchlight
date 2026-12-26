@@ -182,7 +182,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
       <div className="flex h-full flex-col justify-between">
         {/* Top Brand + Collapse */}
         <div
-          className={`shrink-0 px-3.5 pb-3 border-b border-white/[0.06] ${
+          className={`shrink-0 px-3.5 pb-3 border-b border-white/[0.045] ${
             isMobileDrawer ? 'pt-[max(1rem,env(safe-area-inset-top,0px))]' : 'pt-4'
           }`}
         >
@@ -357,7 +357,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
 
         {/* Bottom Tools Dock */}
         <div
-          className={`shrink-0 p-2.5 border-t border-white/[0.06] ${
+          className={`shrink-0 p-2.5 border-t border-white/[0.045] ${
             isMobileDrawer ? 'pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]' : ''
           }`}
         >
@@ -368,9 +368,9 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
               if (isMobileDrawer) onCloseMobile();
             }}
             title="Hardware Rack Blueprint"
-            className={`surface-chip flex w-full items-center ${
+            className={`flex w-full items-center ${
               slim ? 'justify-center p-2.5' : 'justify-center gap-1.5 px-3 py-2'
-            } rounded-xl text-xs font-medium ink-2 hover:ink-1 cursor-pointer transition`}
+            } rounded-xl text-xs font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97]`}
           >
             <Compass className="w-4 h-4 shrink-0" />
             {!slim && <span>Rack Blueprint</span>}
@@ -388,7 +388,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
     <>
       {/* Desktop Permanent Docked Rail */}
       <aside
-        className={`glass-rail hidden lg:flex flex-col shrink-0 h-full border-r border-white/[0.08] motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-[var(--ease-out)] ${
+        className={`glass-rail hidden lg:flex flex-col shrink-0 h-full border-r border-white/[0.045] motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-[var(--ease-out)] ${
           collapsed ? 'w-[70px]' : 'w-[224px]'
         }`}
       >

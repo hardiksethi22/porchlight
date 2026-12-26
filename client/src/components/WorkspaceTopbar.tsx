@@ -65,7 +65,7 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
   const privacy = usePrivacy();
 
   return (
-    <header className="glass-chrome shrink-0 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-6 border-b border-white/[0.08] z-40">
+    <header className="glass-chrome shrink-0 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-6 border-b border-white/[0.045] z-40">
       <div className="h-14 flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <button
@@ -145,11 +145,13 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
                   : 'Tour: interactive feature walkthrough'
               }
               aria-pressed={tourOpen}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-full h-9 px-2.5 text-xs font-medium border cursor-pointer transition ${
-                tourOpen ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full h-8 px-2.5 text-xs font-medium cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+                tourOpen
+                  ? 'liquid-pill ink-1'
+                  : 'text-[#8dc7ff] hover:bg-white/[0.06]'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#8dc7ff] shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span className="text-[11px] sm:text-xs">
                 {/* Trailing space keeps "Tour 1/9" one phrase for the accessible-name check (WCAG 2.5.3). */}
                 <span className="hidden sm:inline">Tour{tourOpen ? ' ' : ''}</span>
@@ -161,42 +163,6 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
               </span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={onOpenDoctor}
-            title="Run Cluster Doctor diagnostics (DNS, Docker, Syncthing & Edge)"
-            aria-label="Open Cluster Doctor diagnostics"
-            className="hidden sm:inline-flex surface-chip relative items-center justify-center gap-1.5 rounded-full border h-9 px-2.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer transition"
-          >
-            <Stethoscope className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Doctor</span>
-            {doctorAlertTone !== 'none' && (
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 rounded-full ${
-                  doctorAlertTone === 'fail' ? 'bg-rose-400' : 'bg-amber-400'
-                }`}
-              />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={privacy.toggle}
-            title="Privacy / Screenshot Redaction Mode (⌘⇧P / Ctrl+Shift+P)"
-            // Accessible name must contain the visible "Privacy"/"Masked" text (WCAG 2.5.3).
-            aria-label={privacy.enabled ? 'Masked: Privacy Mode on' : 'Privacy Mode'}
-            aria-pressed={privacy.enabled}
-            aria-keyshortcuts="Meta+Shift+P Control+Shift+P"
-            className={`hidden sm:inline-flex items-center justify-center gap-1.5 rounded-full h-9 px-2.5 text-xs font-medium border cursor-pointer transition ${
-              privacy.enabled
-                ? 'pill-ok'
-                : 'surface-chip ink-2 hover:ink-1'
-            }`}
-          >
-            {privacy.enabled ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-            <span className="hidden md:inline">{privacy.enabled ? 'Masked' : 'Privacy'}</span>
-          </button>
 
           <button
             type="button"
@@ -210,43 +176,82 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
             <span className="sr-only sm:not-sr-only font-medium">Search</span>
             <kbd
               aria-hidden="true"
-              className="surface-chip hidden md:inline rounded px-1.5 py-0.5 text-[10px] font-sans ink-2"
+              className="hidden md:inline rounded bg-white/[0.07] px-1.5 py-0.5 text-[10px] font-sans ink-2"
             >
               ⌘ K
             </kbd>
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="liquid-pill inline-flex items-center justify-center rounded-full h-9 w-9 cursor-pointer"
-            title="Settings — Appearance, Themes & Integrations"
-            aria-label="Settings"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onRefresh}
-            className="hidden sm:inline-flex liquid-pill items-center justify-center rounded-full h-9 w-9 cursor-pointer"
-            title="Refresh metrics now"
-            aria-label="Refresh metrics"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-          </button>
-
-          {onLogout && (
+          <div className="glass-toolbar-group p-0.5 sm:p-[3px]" role="group" aria-label="Workspace actions">
             <button
               type="button"
-              onClick={onLogout}
-              className="hidden sm:inline-flex surface-chip items-center justify-center rounded-full h-9 w-9 ink-2 hover:ink-1 cursor-pointer"
-              title="Sign out"
-              aria-label="Sign out"
+              onClick={onOpenDoctor}
+              title="Run Cluster Doctor diagnostics (DNS, Docker, Syncthing & Edge)"
+              aria-label="Open Cluster Doctor diagnostics"
+              className="hidden sm:inline-flex relative items-center justify-center gap-1.5 rounded-full h-7 px-2.5 text-xs font-medium ink-2 hover:bg-white/[0.07] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96]"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <Stethoscope className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Doctor</span>
+              {doctorAlertTone !== 'none' && (
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    doctorAlertTone === 'fail' ? 'bg-rose-400' : 'bg-amber-400'
+                  }`}
+                />
+              )}
             </button>
-          )}
+
+            <button
+              type="button"
+              onClick={privacy.toggle}
+              title="Privacy / Screenshot Redaction Mode (⌘⇧P / Ctrl+Shift+P)"
+              // Accessible name must contain the visible "Privacy"/"Masked" text (WCAG 2.5.3).
+              aria-label={privacy.enabled ? 'Masked: Privacy Mode on' : 'Privacy Mode'}
+              aria-pressed={privacy.enabled}
+              aria-keyshortcuts="Meta+Shift+P Control+Shift+P"
+              className={`hidden sm:inline-flex items-center justify-center gap-1.5 rounded-full h-7 px-2.5 text-xs font-medium cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96] ${
+                privacy.enabled
+                  ? 'pill-ok border'
+                  : 'ink-2 hover:bg-white/[0.07] hover:ink-1'
+              }`}
+            >
+              {privacy.enabled ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              <span className="hidden md:inline">{privacy.enabled ? 'Masked' : 'Privacy'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              className="inline-flex items-center justify-center rounded-full h-8 w-8 sm:h-7 sm:w-7 ink-2 hover:bg-white/[0.07] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96]"
+              title="Settings — Appearance, Themes & Integrations"
+              aria-label="Settings"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onRefresh}
+              className="hidden sm:inline-flex items-center justify-center rounded-full h-7 w-7 ink-2 hover:bg-white/[0.07] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96]"
+              title="Refresh metrics now"
+              aria-label="Refresh metrics"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            </button>
+
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="hidden sm:inline-flex items-center justify-center rounded-full h-7 w-7 ink-2 hover:bg-white/[0.07] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96]"
+                title="Sign out"
+                aria-label="Sign out"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </header>

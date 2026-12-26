@@ -250,7 +250,7 @@ export const ServerCard: React.FC<ServerCardProps> = ({
           </div>
 
           {/* Clean Hairline Trend + Summary Meta */}
-          <div className="mt-3.5 border-t border-white/[0.06] pt-2.5 space-y-2" onClick={(e) => e.stopPropagation()}>
+          <div className="mt-3.5 border-t border-white/[0.045] pt-2.5 space-y-2" onClick={(e) => e.stopPropagation()}>
             <AreaSparkline values={cpuHistory} stroke={accent.stroke} label={`${displayName} CPU history`} />
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs ink-3 tabular-nums">
               {metaItems.map((m, idx) => (
@@ -290,14 +290,14 @@ export const ServerCard: React.FC<ServerCardProps> = ({
         {/* Unified Ghost Footer Actions */}
         <div
           onClick={(e) => e.stopPropagation()}
-          className="mt-3 flex flex-wrap items-center gap-1 pt-2 border-t border-white/[0.06]"
+          className="mt-3 flex flex-wrap items-center gap-0.5 pt-2 border-t border-white/[0.045]"
         >
           {!readOnly && server.sshEnabled && (
             <button
               type="button"
               onClick={() => onOpenTerminal(server)}
               title="Open SSH shell"
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 active:bg-white/[0.09] cursor-pointer transition whitespace-nowrap"
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 active:bg-white/[0.09] cursor-pointer transition-[background-color,color] duration-150 whitespace-nowrap"
             >
               <Terminal className="w-3.5 h-3.5" />
               SSH
@@ -307,7 +307,7 @@ export const ServerCard: React.FC<ServerCardProps> = ({
             type="button"
             onClick={() => onBrowseFiles(server)}
             title="Browse files via SSH / local FS"
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 active:bg-white/[0.09] cursor-pointer transition whitespace-nowrap"
+            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 active:bg-white/[0.09] cursor-pointer transition-[background-color,color] duration-150 whitespace-nowrap"
           >
             <FolderOpen className="w-3.5 h-3.5" />
             Files
@@ -317,7 +317,7 @@ export const ServerCard: React.FC<ServerCardProps> = ({
               type="button"
               onClick={() => onOpenJobs(server.id)}
               title={`Manage scheduled jobs on ${displayName}`}
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 active:bg-white/[0.09] cursor-pointer transition whitespace-nowrap"
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 active:bg-white/[0.09] cursor-pointer transition-[background-color,color] duration-150 whitespace-nowrap"
             >
               <CalendarClock className="w-3.5 h-3.5" />
               Jobs
@@ -329,7 +329,7 @@ export const ServerCard: React.FC<ServerCardProps> = ({
               title={`Open ${
                 server.externalLinks.consoleLabel || (server.externalLinks.casaosUrl ? 'CasaOS' : 'Console')
               } on ${displayName}`}
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 active:bg-white/[0.09] transition whitespace-nowrap"
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 active:bg-white/[0.09] transition-[background-color,color] duration-150 whitespace-nowrap"
             >
               <AppIcon name={server.externalLinks.consoleIcon || 'layout-grid'} className="w-3.5 h-3.5" />
               {server.externalLinks.consoleLabel || (server.externalLinks.casaosUrl ? 'CasaOS' : 'Console')}
@@ -339,7 +339,7 @@ export const ServerCard: React.FC<ServerCardProps> = ({
             type="button"
             onClick={() => setDetailsOpen(true)}
             title="Inspect full host telemetry, swap & disks"
-            className="ml-auto inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium ink-2 hover:ink-1 hover:bg-white/[0.06] active:bg-white/[0.09] transition cursor-pointer whitespace-nowrap"
+            className="ml-auto inline-flex min-h-[32px] items-center gap-0.5 rounded-lg px-2 py-1 text-[11.5px] font-medium ink-2 hover:ink-1 hover:bg-white/[0.06] active:bg-white/[0.09] transition-[background-color,color] duration-150 cursor-pointer whitespace-nowrap"
           >
             Inspect <ArrowUpRight className="w-3.5 h-3.5" />
           </button>

@@ -383,7 +383,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
         className="liquid-glass rounded-2xl grid grid-cols-2 lg:grid-cols-4 overflow-hidden"
       >
         {/* 1. Compute */}
-        <div className="px-3.5 py-3 sm:px-5 sm:py-4 flex flex-col justify-between gap-2 border-r border-b lg:border-b-0 border-white/[0.07] min-w-0">
+        <div className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col justify-between gap-2 border-r border-b lg:border-b-0 border-white/[0.05] min-w-0">
           <div className="flex items-center justify-between gap-1 text-xs ink-3">
             <span className="inline-flex items-center gap-1.5 font-medium truncate">
               <Cpu className="w-3.5 h-3.5 text-[#8ab4e8] shrink-0" />
@@ -417,7 +417,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
         {/* 2. Memory */}
         <div
           title={`${stats.runningContainers}/${stats.totalContainers} containers running across cluster`}
-          className="px-3.5 py-3 sm:px-5 sm:py-4 flex flex-col justify-between gap-2 border-b lg:border-b-0 lg:border-r border-white/[0.07] min-w-0"
+          className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col justify-between gap-2 border-b lg:border-b-0 lg:border-r border-white/[0.05] min-w-0"
         >
           <div className="flex items-center justify-between gap-1 text-xs ink-3">
             <span className="inline-flex items-center gap-1.5 font-medium truncate">
@@ -449,7 +449,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
         <button
           type="button"
           onClick={() => onNavigateServers()}
-          className="px-3.5 py-3 sm:px-5 sm:py-4 flex flex-col justify-between gap-2 text-left border-r border-white/[0.07] hover:bg-white/[0.03] active:bg-white/[0.05] transition cursor-pointer min-w-0"
+          className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col justify-between gap-2 text-left border-r border-white/[0.05] hover:bg-white/[0.03] active:bg-white/[0.05] transition-[background-color,transform] duration-150 ease-[var(--ease-out)] cursor-pointer min-w-0"
         >
           <div className="flex items-center justify-between w-full gap-1 text-xs ink-3">
             <span className="inline-flex items-center gap-1.5 font-medium truncate">
@@ -484,7 +484,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
           type="button"
           onClick={() => setServicesDrawerOpen(true)}
           title={`Inspect ${stats.reachableCount}/${stats.totalApps} reachable services`}
-          className="px-3.5 py-3 sm:px-5 sm:py-4 flex flex-col justify-between gap-2 text-left hover:bg-white/[0.03] active:bg-white/[0.05] transition cursor-pointer min-w-0"
+          className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col justify-between gap-2 text-left hover:bg-white/[0.03] active:bg-white/[0.05] transition-[background-color,transform] duration-150 ease-[var(--ease-out)] cursor-pointer min-w-0"
         >
           <div className="flex items-center justify-between w-full gap-1 text-xs ink-3">
             <span className="inline-flex items-center gap-1.5 font-medium truncate">
@@ -536,7 +536,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
         {/* Unified Cluster Attention Triage + Tailmesh Link Strip */}
         <div
           aria-label="Cluster attention"
-          className="col-span-2 lg:col-span-4 border-t border-white/[0.07] px-3.5 sm:px-5 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-xs"
+          className="col-span-2 lg:col-span-4 border-t border-white/[0.05] px-3.5 sm:px-5 py-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-xs"
         >
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
             {attentionItems.length > 0 ? (

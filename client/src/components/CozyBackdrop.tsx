@@ -22,56 +22,56 @@ const BACKDROP_STYLES: Record<
   { base: string; primaryMist: string; secondaryMist: string; aurora: string[]; grid: string }
 > = {
   graphite: {
-    base: '#08090c',
+    base: '#06080d',
     primaryMist:
-      'radial-gradient(65% 45% at 18% -5%, rgba(164, 194, 235, 0.085) 0%, transparent 72%)',
+      'radial-gradient(68% 52% at 14% -8%, rgba(112, 162, 245, 0.14) 0%, transparent 72%)',
     secondaryMist:
-      'radial-gradient(55% 45% at 88% 100%, rgba(122, 168, 152, 0.055) 0%, transparent 74%)',
+      'radial-gradient(58% 48% at 88% 102%, rgba(80, 188, 160, 0.10) 0%, transparent 74%)',
     aurora: [
-      'radial-gradient(closest-side at 50% 50%, rgba(92, 142, 232, 0.20) 0%, rgba(92, 142, 232, 0.13) 26%, rgba(92, 142, 232, 0.05) 54%, rgba(92, 142, 232, 0.012) 78%, transparent 100%)',
-      'radial-gradient(closest-side at 50% 50%, rgba(130, 108, 220, 0.16) 0%, rgba(130, 108, 220, 0.10) 26%, rgba(130, 108, 220, 0.04) 54%, rgba(130, 108, 220, 0.01) 78%, transparent 100%)',
-      'radial-gradient(closest-side at 50% 50%, rgba(72, 178, 156, 0.14) 0%, rgba(72, 178, 156, 0.09) 26%, rgba(72, 178, 156, 0.035) 54%, rgba(72, 178, 156, 0.008) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(88, 146, 242, 0.28) 0%, rgba(88, 146, 242, 0.18) 26%, rgba(88, 146, 242, 0.07) 54%, rgba(88, 146, 242, 0.015) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(132, 108, 232, 0.22) 0%, rgba(132, 108, 232, 0.14) 26%, rgba(132, 108, 232, 0.055) 54%, rgba(132, 108, 232, 0.012) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(62, 186, 162, 0.20) 0%, rgba(62, 186, 162, 0.12) 26%, rgba(62, 186, 162, 0.048) 54%, rgba(62, 186, 162, 0.01) 78%, transparent 100%)',
     ],
-    grid: 'rgba(180, 200, 235, 0.05)',
+    grid: 'rgba(180, 204, 240, 0.026)',
   },
   obsidian: {
-    base: '#030305',
+    base: '#020305',
     primaryMist:
-      'radial-gradient(70% 42% at 50% -10%, rgba(255, 255, 255, 0.055) 0%, transparent 72%)',
+      'radial-gradient(70% 46% at 50% -10%, rgba(200, 214, 255, 0.09) 0%, transparent 72%)',
     secondaryMist:
-      'radial-gradient(50% 40% at 82% 95%, rgba(180, 192, 220, 0.035) 0%, transparent 74%)',
+      'radial-gradient(54% 44% at 84% 96%, rgba(164, 184, 224, 0.06) 0%, transparent 74%)',
     aurora: [
-      'radial-gradient(closest-side at 50% 50%, rgba(160, 176, 255, 0.16) 0%, rgba(160, 176, 255, 0.10) 26%, rgba(160, 176, 255, 0.04) 54%, rgba(160, 176, 255, 0.01) 78%, transparent 100%)',
-      'radial-gradient(closest-side at 50% 50%, rgba(230, 152, 200, 0.11) 0%, rgba(230, 152, 200, 0.07) 26%, rgba(230, 152, 200, 0.028) 54%, rgba(230, 152, 200, 0.007) 78%, transparent 100%)',
-      'radial-gradient(closest-side at 50% 50%, rgba(120, 190, 235, 0.11) 0%, rgba(120, 190, 235, 0.07) 26%, rgba(120, 190, 235, 0.028) 54%, rgba(120, 190, 235, 0.007) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(154, 174, 255, 0.22) 0%, rgba(154, 174, 255, 0.13) 26%, rgba(154, 174, 255, 0.05) 54%, rgba(154, 174, 255, 0.012) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(224, 148, 198, 0.15) 0%, rgba(224, 148, 198, 0.09) 26%, rgba(224, 148, 198, 0.036) 54%, rgba(224, 148, 198, 0.008) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(114, 192, 240, 0.15) 0%, rgba(114, 192, 240, 0.09) 26%, rgba(114, 192, 240, 0.036) 54%, rgba(114, 192, 240, 0.008) 78%, transparent 100%)',
     ],
-    grid: 'rgba(210, 220, 245, 0.045)',
+    grid: 'rgba(210, 220, 245, 0.024)',
   },
   'warm-charcoal': {
-    base: '#0c0b0a',
+    base: '#0b0a09',
     primaryMist:
-      'radial-gradient(65% 45% at 22% -5%, rgba(244, 214, 180, 0.075) 0%, transparent 72%)',
+      'radial-gradient(68% 48% at 20% -6%, rgba(244, 206, 158, 0.13) 0%, transparent 72%)',
     secondaryMist:
-      'radial-gradient(55% 45% at 85% 98%, rgba(212, 164, 132, 0.05) 0%, transparent 74%)',
+      'radial-gradient(56% 46% at 86% 98%, rgba(218, 158, 128, 0.09) 0%, transparent 74%)',
     aurora: [
-      'radial-gradient(closest-side at 50% 50%, rgba(238, 176, 118, 0.16) 0%, rgba(238, 176, 118, 0.10) 26%, rgba(238, 176, 118, 0.04) 54%, rgba(238, 176, 118, 0.01) 78%, transparent 100%)',
-      'radial-gradient(closest-side at 50% 50%, rgba(222, 130, 150, 0.11) 0%, rgba(222, 130, 150, 0.07) 26%, rgba(222, 130, 150, 0.028) 54%, rgba(222, 130, 150, 0.007) 78%, transparent 100%)',
-      'radial-gradient(closest-side at 50% 50%, rgba(196, 170, 104, 0.11) 0%, rgba(196, 170, 104, 0.07) 26%, rgba(196, 170, 104, 0.028) 54%, rgba(196, 170, 104, 0.007) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(242, 174, 108, 0.24) 0%, rgba(242, 174, 108, 0.14) 26%, rgba(242, 174, 108, 0.055) 54%, rgba(242, 174, 108, 0.012) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(224, 128, 148, 0.16) 0%, rgba(224, 128, 148, 0.09) 26%, rgba(224, 128, 148, 0.036) 54%, rgba(224, 128, 148, 0.008) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(202, 172, 98, 0.15) 0%, rgba(202, 172, 98, 0.09) 26%, rgba(202, 172, 98, 0.034) 54%, rgba(202, 172, 98, 0.008) 78%, transparent 100%)',
     ],
-    grid: 'rgba(244, 220, 196, 0.05)',
+    grid: 'rgba(244, 220, 196, 0.025)',
   },
   white: {
-    base: 'linear-gradient(155deg, #f8fafd 0%, #eef2f8 52%, #f4f6fb 100%)',
+    base: 'linear-gradient(155deg, #f8fbff 0%, #eaf0f8 52%, #f3f6fc 100%)',
     primaryMist:
-      'radial-gradient(68% 52% at 14% -8%, rgba(96, 165, 250, 0.16) 0%, transparent 72%)',
+      'radial-gradient(68% 52% at 14% -8%, rgba(96, 165, 250, 0.22) 0%, transparent 72%)',
     secondaryMist:
-      'radial-gradient(58% 48% at 88% 100%, rgba(52, 211, 153, 0.12) 0%, transparent 74%)',
+      'radial-gradient(58% 48% at 88% 100%, rgba(52, 211, 153, 0.18) 0%, transparent 74%)',
     aurora: [
-      'radial-gradient(closest-side at 50% 50%, rgba(96, 165, 250, 0.20) 0%, rgba(96, 165, 250, 0.13) 26%, rgba(96, 165, 250, 0.05) 54%, rgba(96, 165, 250, 0.012) 78%, transparent 100%)',
-      'radial-gradient(closest-side at 50% 50%, rgba(168, 130, 250, 0.16) 0%, rgba(168, 130, 250, 0.10) 26%, rgba(168, 130, 250, 0.04) 54%, rgba(168, 130, 250, 0.01) 78%, transparent 100%)',
-      'radial-gradient(closest-side at 50% 50%, rgba(52, 211, 153, 0.14) 0%, rgba(52, 211, 153, 0.09) 26%, rgba(52, 211, 153, 0.035) 54%, rgba(52, 211, 153, 0.008) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(96, 165, 250, 0.26) 0%, rgba(96, 165, 250, 0.16) 26%, rgba(96, 165, 250, 0.06) 54%, rgba(96, 165, 250, 0.015) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(168, 130, 250, 0.20) 0%, rgba(168, 130, 250, 0.12) 26%, rgba(168, 130, 250, 0.048) 54%, rgba(168, 130, 250, 0.012) 78%, transparent 100%)',
+      'radial-gradient(closest-side at 50% 50%, rgba(52, 211, 153, 0.18) 0%, rgba(52, 211, 153, 0.11) 26%, rgba(52, 211, 153, 0.042) 54%, rgba(52, 211, 153, 0.01) 78%, transparent 100%)',
     ],
-    grid: 'rgba(15, 23, 42, 0.045)',
+    grid: 'rgba(15, 23, 42, 0.026)',
   },
 };
 
@@ -108,7 +108,7 @@ export const CozyBackdrop: React.FC<BackdropProps> = ({ theme }) => {
         className="absolute inset-0 cozy-grid"
         style={{
           backgroundImage: `linear-gradient(${palette.grid} 1px, transparent 1px), linear-gradient(90deg, ${palette.grid} 1px, transparent 1px)`,
-          backgroundSize: '56px 56px',
+          backgroundSize: '64px 64px',
         }}
       />
       <div

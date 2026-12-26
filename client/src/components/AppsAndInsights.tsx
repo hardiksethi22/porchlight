@@ -429,8 +429,8 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
 
   return (
     <div className="@container space-y-5">
-      {/* Unified Filter & Control Bar */}
-      <div className="glass-tile card-interactive rounded-[22px] p-3 sm:p-4 flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3">
+      {/* Unified Filter & Control Bar — floats cleanly over canvas without nested box chrome */}
+      <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 px-0.5">
         {/* Host Pills + Category Pills */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 min-w-0 lg:flex-1">
           {hostOptions.length > 1 && (
