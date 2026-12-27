@@ -47,6 +47,9 @@ const {
   pingTailmeshPeer,
   recordIsolationProbeResults,
 } = tailmesh;
+const { fetchTailscaleLiveSources, invalidateTailscaleOverviewCache } = await import(
+  '../server/collectors/tailscaleOverview.js'
+);
 
 const API_KEY = 'test-tailscale-token-do-not-leak';
 
@@ -870,5 +873,17 @@ describe('background path probing', () => {
 
     await collectTailmeshSnapshot(config, true, true);
     expect(pingCalls()).toHaveLength(2);
+  });
+
+  it('backs off after local tailscale CLI ENOENT until caches are invalidated', async () => {
+    const config = makeConfig();
+    await fetchTailscaleLiveSources(config);
+    await fetchTailscaleLiveSources(config);
+    const tailscaleCalls = () => mocks.execFileAsync.mock.calls.filter((c) => c[0] === 'tailscale');
+    expect(tailscaleCalls()).toHaveLength(1);
+
+    invalidateTailscaleOverviewCache();
+    await fetchTailscaleLiveSources(config);
+    expect(tailscaleCalls()).toHaveLength(2);
   });
 });

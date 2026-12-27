@@ -744,6 +744,15 @@ describe('Service Health Presentation & Cluster Attention Triage', () => {
     expect(mediaStates).toEqual([
       { serverId: 'home-node', stack: 'media-stack', total: 3, running: 0, killed: true },
     ]);
+    // Recreated-but-never-started containers (`created`) alongside `exited` still count as stopped.
+    expect(
+      getMediaStackStates([
+        { ...sampleContainer, id: 'home-node-jellyfin', name: 'jellyfin', project: 'media-stack', state: 'created' },
+        { ...sampleContainer, id: 'home-node-seerr', name: 'seerr', project: 'media-stack', state: 'exited' },
+      ]),
+    ).toEqual([
+      { serverId: 'home-node', stack: 'media-stack', total: 2, running: 0, killed: true },
+    ]);
     const killedSet = new Set(mediaStates.filter((s) => s.killed).map((s) => s.serverId));
     expect(isKilledMediaStackContainer(killedContainers[0], killedSet)).toBe(true);
     expect(isKilledMediaStackContainer(killedContainers[2], killedSet)).toBe(true);

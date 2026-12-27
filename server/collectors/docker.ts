@@ -463,7 +463,7 @@ export async function collectContainersViaDockerApi(server: ServerConfig, docker
         rememberContainerPorts(server.id, item.Id, cleanName, ports);
       }
     }
-    const state = (['running', 'exited', 'paused', 'restarting', 'dead'].includes(item.State)
+    const state = (['running', 'exited', 'created', 'paused', 'restarting', 'dead'].includes(item.State)
       ? item.State
       : 'unknown') as ContainerInfo['state'];
 
@@ -589,7 +589,7 @@ async function collectContainersViaSsh(server: ServerConfig): Promise<ContainerI
         };
       })
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
-    const state = (['running', 'exited', 'paused', 'restarting', 'dead'].includes(stateRaw)
+    const state = (['running', 'exited', 'created', 'paused', 'restarting', 'dead'].includes(stateRaw)
       ? stateRaw
       : 'unknown') as ContainerInfo['state'];
     if (ports.length > 0) {

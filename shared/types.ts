@@ -293,7 +293,7 @@ export interface ContainerInfo {
   image: string;
   imageDigest?: string;
   imageUpdate?: ContainerImageUpdate;
-  state: 'running' | 'exited' | 'paused' | 'restarting' | 'dead' | 'unknown';
+  state: 'running' | 'exited' | 'created' | 'paused' | 'restarting' | 'dead' | 'unknown';
   status: string;
   health: 'healthy' | 'unhealthy' | 'starting' | 'none';
   project?: string;

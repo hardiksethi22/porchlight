@@ -64,6 +64,7 @@ export function clearTailmeshCaches(): void {
   lastPathProbeAt = 0;
   activePathProbe = null;
   clearTailmeshPingState();
+  invalidateTailscaleOverviewCache();
   latestIsolationByRuleId.clear();
 }
 

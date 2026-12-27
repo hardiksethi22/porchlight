@@ -466,9 +466,9 @@ export class TelemetryService {
     if (this.tailscaleWatchTimer || !this.pollingEnabled || this.listeners.size === 0) return;
     this.tailscaleWatchTimer = setInterval(() => {
       if (!this.pollingEnabled || this.listeners.size === 0 || this.demoMode) return;
-      // Fast 2.5s watch for local tailscale CLI (IPC), or 5s bounded watch for remote SSH fallback
+      // Fast 2.5s watch only for local `tailscale` IPC; remote SSH/API fallback already refreshes on pollIntervalMs.
       const tailscaleCache = getTailscaleOverviewCache();
-      if (tailscaleCache && tailscaleCache.viaLocalCli === false && Date.now() - tailscaleCache.fetchedAt < Math.min(this.pollIntervalMs, 5000)) {
+      if (!tailscaleCache || tailscaleCache.viaLocalCli !== true) {
         return;
       }
       void this.refreshTailscaleNow();
