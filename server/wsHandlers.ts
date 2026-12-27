@@ -408,14 +408,17 @@ async function handleLogsConnection(
 }
 
 export function attachWebSockets(
-  server: import('node:http').Server,
+  serverOrServers: import('node:http').Server | Array<import('node:http').Server>,
   config: HomelabConfig,
   telemetry: TelemetryService,
+  existingWss?: WebSocketServer,
 ): WebSocketServer {
-  const wss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD_BYTES });
+  const wss = existingWss ?? new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD_BYTES });
   const rateLimiter = getAuthRateLimiterForRuntime(telemetry);
+  const servers = Array.isArray(serverOrServers) ? serverOrServers : [serverOrServers];
 
-  server.on('upgrade', (req, socket, head) => {
+  for (const server of servers) {
+    server.on('upgrade', (req, socket, head) => {
     const pathname = new URL(req.url || '/', 'http://localhost').pathname;
     if (pathname !== '/ws/ssh' && pathname !== '/ws/logs') {
       socket.destroy();
@@ -462,5 +465,6 @@ export function attachWebSockets(
       }
     });
   });
+  }
   return wss;
 }

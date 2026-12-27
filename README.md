@@ -202,7 +202,7 @@ server refuses to start and names the offending key, for example
 Porchlight is an administration tool: **anyone who can use it can open SSH sessions and
 browse files as your configured SSH users.** Treat access to it like SSH access to your hosts.
 
-- **Private by default.** The server binds `127.0.0.1`. It refuses to start in live mode on any
+- **Private by default.** The server binds `127.0.0.1` and `::1` (falling back to `127.0.0.1` if IPv6 is unavailable). It refuses to start in live mode on any
   other address unless authentication is configured: Tailscale or reverse-proxy identity
   headers (`TRUST_PROXY_AUTH`, accepted only from `TRUSTED_PROXY_IPS`), or a password
   (`ADMIN_PASSWORD_HASH`).

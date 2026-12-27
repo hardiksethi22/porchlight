@@ -29,9 +29,43 @@ export function getAuthMode(): 'none' | 'proxy' | 'password' {
   return 'none';
 }
 
-export function getBindHost(): string {
+export const DEFAULT_BIND_HOSTS = ['127.0.0.1', '::1'] as const;
+
+function parseExplicitBindHost(rawHost: string): string {
+  const trimmed = rawHost.trim();
+  if (trimmed.startsWith('[') || trimmed.endsWith(']')) {
+    if (!trimmed.startsWith('[') || !trimmed.endsWith(']')) {
+      throw new Error(
+        `Invalid bracketed IPv6 HOST value "${trimmed}". Use e.g. HOST=[::1] or HOST=::1 without a port (use PORT=...).`,
+      );
+    }
+    const inner = trimmed.slice(1, -1);
+    const zoneIdx = inner.indexOf('%');
+    const addrOnly = zoneIdx > 0 ? inner.slice(0, zoneIdx) : inner;
+    if (!addrOnly || net.isIPv6(addrOnly) === false) {
+      throw new Error(
+        `Invalid bracketed IPv6 HOST value "${trimmed}". Use e.g. HOST=[::1] or HOST=::1 without a port (use PORT=...).`,
+      );
+    }
+    return inner;
+  }
+  return trimmed;
+}
+
+export function formatHostForUrl(host: string): string {
+  return host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
+}
+
+export function getBindHosts(): string[] {
   const host = process.env.HOST?.trim();
-  return host || '127.0.0.1';
+  if (!host) {
+    return [...DEFAULT_BIND_HOSTS];
+  }
+  return [parseExplicitBindHost(host)];
+}
+
+export function getBindHost(): string {
+  return getBindHosts()[0];
 }
 
 export function isAllowInsecureNoAuth(): boolean {
@@ -50,7 +84,11 @@ export function canSwitchLiveMode(): { allowed: boolean; reason?: string } {
   if (isReadOnlyMode()) {
     return { allowed: false, reason: 'Mode switching is disabled in READ_ONLY mode' };
   }
-  if (getAuthMode() === 'none' && !isLoopbackHost(getBindHost()) && !isAllowInsecureNoAuth()) {
+  if (
+    getAuthMode() === 'none' &&
+    !getBindHosts().every(isLoopbackHost) &&
+    !isAllowInsecureNoAuth()
+  ) {
     return {
       allowed: false,
       reason: 'Switching from demo mode to live mode requires authentication or loopback binding',
@@ -60,36 +98,57 @@ export function canSwitchLiveMode(): { allowed: boolean; reason?: string } {
 }
 
 export function validateStartupSecurity(options: {
-  bindHost: string;
+  bindHost?: string;
+  bindHosts?: string[];
   demoMode: boolean;
 }): { warning?: string } {
-  if (getAuthMode() !== 'none' || isLoopbackHost(options.bindHost)) {
+  const hosts =
+    options.bindHosts && options.bindHosts.length > 0
+      ? options.bindHosts.map(parseExplicitBindHost)
+      : options.bindHost
+        ? [parseExplicitBindHost(options.bindHost)]
+        : getBindHosts();
+  const nonLoopback = hosts.filter((h) => !isLoopbackHost(h));
+  if (getAuthMode() !== 'none' || nonLoopback.length === 0) {
     return {};
   }
+  const offending = nonLoopback.join(', ');
 
   if (options.demoMode && !isAllowInsecureNoAuth()) {
     return {
-      warning: `[homelab-dashboard] WARNING: Starting in DEMO_MODE on non-loopback host (${options.bindHost}) without authentication; switching to live mode is blocked.`,
+      warning: `[homelab-dashboard] WARNING: Starting in DEMO_MODE on non-loopback host (${offending}) without authentication; switching to live mode is blocked.`,
     };
   }
 
   if (isAllowInsecureNoAuth()) {
     return {
-      warning: `[homelab-dashboard] LOUD SECURITY WARNING: Starting WITHOUT authentication on non-loopback host (${options.bindHost}) because ALLOW_INSECURE_NO_AUTH=true. Note READ_ONLY does not hide files/logs; configure ADMIN_PASSWORD_HASH or TRUST_PROXY_AUTH=true as soon as possible.`,
+      warning: `[homelab-dashboard] LOUD SECURITY WARNING: Starting WITHOUT authentication on non-loopback host (${offending}) because ALLOW_INSECURE_NO_AUTH=true. Note READ_ONLY does not hide files/logs; configure ADMIN_PASSWORD_HASH or TRUST_PROXY_AUTH=true as soon as possible.`,
     };
   }
 
   throw new Error(
     [
-      `[homelab-dashboard] Refusing to start: authentication is disabled (no ADMIN_PASSWORD_HASH and TRUST_PROXY_AUTH=false) while HOST=${options.bindHost} is non-loopback.`,
+      `[homelab-dashboard] Refusing to start: authentication is disabled (no ADMIN_PASSWORD_HASH and TRUST_PROXY_AUTH=false) while HOST=${offending} is non-loopback.`,
       `Note: READ_ONLY=true is NOT a substitute for authentication because logs, telemetry, and files remain readable.`,
       `Fix one of:`,
-      `  1) Leave HOST=127.0.0.1 and proxy via Caddy or Tailscale Serve, OR`,
+      `  1) Leave HOST unset (binds 127.0.0.1 and ::1) and proxy via Caddy or Tailscale Serve, OR`,
       `  2) Set ADMIN_PASSWORD_HASH (via npm run hash-password) or TRUST_PROXY_AUTH=true with TRUSTED_PROXY_IPS, OR`,
       `  3) Set DEMO_MODE=true (live switching blocked), OR`,
       `  4) Explicitly opt in with ALLOW_INSECURE_NO_AUTH=true (unsafe).`,
     ].join('\n'),
   );
+}
+
+function canonicalizeIpv6(addr: string): string {
+  try {
+    const normalized = new URL(`http://[${addr}]/`).hostname.toLowerCase();
+    if (normalized.startsWith('[') && normalized.endsWith(']')) {
+      return normalized.slice(1, -1);
+    }
+  } catch {
+    // Keep original string if URL parsing fails
+  }
+  return addr;
 }
 
 export function normalizeIp(rawIp?: string): string {
@@ -106,6 +165,15 @@ export function normalizeIp(rawIp?: string): string {
     const mapped = clean.slice('::ffff:'.length);
     if (net.isIPv4(mapped)) {
       return mapped;
+    }
+  }
+  if (net.isIPv6(clean)) {
+    clean = canonicalizeIpv6(clean);
+    const mappedHex = clean.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (mappedHex) {
+      const hi = parseInt(mappedHex[1], 16);
+      const lo = parseInt(mappedHex[2], 16);
+      return `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
     }
   }
   return clean;
@@ -430,7 +498,8 @@ export function parseHostHeader(rawHost?: string | string[]): ParsedHostHeader |
 
   if (bracketedIpv6) {
     if (net.isIP(rawHostPart) !== 6) return null;
-    return { hostWithBrackets: `[${rawHostPart}]`, hostname: rawHostPart, port };
+    const canonical = canonicalizeIpv6(rawHostPart);
+    return { hostWithBrackets: `[${canonical}]`, hostname: canonical, port };
   }
 
   // Reject decimal/hex/octal integer host tricks; allow exact IPv4 literals or valid DNS hostnames

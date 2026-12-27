@@ -7,6 +7,17 @@ releases may contain behaviour changes; they are always listed under **Changed**
 
 ## [Unreleased]
 
+### Changed
+
+- When `HOST` is unset or empty, the server now binds both `127.0.0.1` and
+  `::1` (falling back to `127.0.0.1` with a warning if IPv6 loopback is
+  unavailable). Existing `.env` or `docker-compose.yml` settings that
+  explicitly set `HOST=127.0.0.1` stay IPv4-only until unset or cleared.
+- Explicit bracketed IPv6 `HOST` values (for example `HOST=[::1]` or a
+  Tailscale IPv6 address) are now accepted without a port, and the container
+  `HEALTHCHECK` probes both `127.0.0.1` and `[::1]` when `HOST` is unset or
+  wildcard.
+
 ### Added
 
 - A **Star on GitHub** link in the navigation rail (icon-only when collapsed)

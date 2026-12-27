@@ -9,9 +9,10 @@ import {
   canSwitchLiveMode,
   createSessionToken,
   evaluateRequestAuth,
+  formatHostForUrl,
   getAdminPasswordHash,
   getAuthMode,
-  getBindHost,
+  getBindHosts,
   isAllowedHost,
   isAllowedOrigin,
   isReadOnlyMode,
@@ -559,6 +560,101 @@ function loadDotEnvIfPresent(envPath = path.resolve(process.cwd(), '.env')): voi
   }
 }
 
+export interface BoundServers {
+  servers: http.Server[];
+  boundHosts: string[];
+  port: number;
+  ipv6FallbackWarning?: string;
+}
+
+const IPV6_UNAVAILABLE_CODES = new Set(['EAFNOSUPPORT', 'EADDRNOTAVAIL', 'EPROTONOSUPPORT']);
+
+function bindSingleServer(
+  server: http.Server,
+  port: number,
+  host: string,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const onError = (err: NodeJS.ErrnoException) => {
+      server.off('listening', onListening);
+      reject(err);
+    };
+    const onListening = () => {
+      server.off('error', onError);
+      resolve();
+    };
+    server.once('error', onError);
+    server.once('listening', onListening);
+    server.listen(port, host);
+  });
+}
+
+function closeServers(servers: http.Server[]): Promise<void> {
+  return Promise.all(
+    servers.map(
+      (srv) =>
+        new Promise<void>((resolve) => {
+          srv.close(() => resolve());
+          srv.closeAllConnections?.();
+        }),
+    ),
+  ).then(() => undefined);
+}
+
+export async function listenOnHosts(
+  app: Express,
+  hosts: string[],
+  port: number,
+  options?: {
+    allowSecondaryIpv6Fallback?: boolean;
+    createServer?: (handler: Express) => http.Server;
+    onServer?: (server: http.Server) => void;
+  },
+): Promise<BoundServers> {
+  const createServer = options?.createServer ?? ((handler) => http.createServer(handler));
+  const servers: http.Server[] = [];
+  const boundHosts: string[] = [];
+  let actualPort = port;
+  let ipv6FallbackWarning: string | undefined;
+
+  for (let i = 0; i < hosts.length; i++) {
+    const host = hosts[i];
+    const srv = createServer(app);
+    options?.onServer?.(srv);
+    try {
+      await bindSingleServer(srv, actualPort, host);
+      if (i === 0) {
+        const addr = srv.address();
+        if (addr && typeof addr !== 'string') {
+          actualPort = addr.port;
+        }
+      }
+      servers.push(srv);
+      boundHosts.push(host);
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (
+        i > 0 &&
+        options?.allowSecondaryIpv6Fallback &&
+        host === '::1' &&
+        code &&
+        IPV6_UNAVAILABLE_CODES.has(code)
+      ) {
+        ipv6FallbackWarning = `[homelab-dashboard] IPv6 loopback [::1] unavailable (${code}); continuing on ${formatHostForUrl(boundHosts[0])}:${actualPort}`;
+        continue;
+      }
+      await closeServers(servers);
+      const tagged = Object.assign(err instanceof Error ? err : new Error(String(err)), {
+        bindHost: host,
+        bindPort: actualPort,
+      });
+      throw tagged;
+    }
+  }
+
+  return { servers, boundHosts, port: actualPort, ipv6FallbackWarning };
+}
+
 const isMain =
   process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
 
@@ -581,11 +677,17 @@ if (isMain) {
     process.exit(1);
   }
   const port = Number(process.env.PORT) || 3000;
-  const host = getBindHost();
+  let hosts: string[];
+  try {
+    hosts = getBindHosts();
+  } catch (err) {
+    fatal('Configuration error', err);
+  }
+  const allowSecondaryIpv6Fallback = !process.env.HOST?.trim();
   const initialDemoMode = loaded.config.demoMode || process.env.DEMO_MODE === 'true' || process.env.HOMELAB_DEMO === 'true';
 
   try {
-    const check = validateStartupSecurity({ bindHost: host, demoMode: initialDemoMode });
+    const check = validateStartupSecurity({ bindHosts: hosts, demoMode: initialDemoMode });
     if (check.warning) {
       logger.warn(check.warning);
     }
@@ -594,47 +696,76 @@ if (isMain) {
   }
 
   const { app, telemetry, config } = createAppRuntime(loaded);
-  const server = http.createServer(app);
+  let wss: ReturnType<typeof attachWebSockets> | undefined;
 
-  const wss = attachWebSockets(server, config, telemetry);
+  void listenOnHosts(app, hosts, port, {
+    allowSecondaryIpv6Fallback,
+    onServer: (srv) => {
+      wss = attachWebSockets(srv, config, telemetry, wss);
+    },
+  })
+    .then((bound) => {
+      if (bound.ipv6FallbackWarning) {
+        logger.warn(bound.ipv6FallbackWarning);
+      }
+      for (let i = 0; i < bound.servers.length; i++) {
+        const srv = bound.servers[i];
+        const boundHost = bound.boundHosts[i];
+        srv.on('error', (err: NodeJS.ErrnoException) => {
+          fatal(`Server error on ${formatHostForUrl(boundHost)}:${bound.port}`, err);
+        });
+      }
+      telemetry.startPolling();
+      const urls = bound.boundHosts.map((h) => `http://${formatHostForUrl(h)}:${bound.port}`).join(', ');
+      logger.info(
+        `[homelab-dashboard] listening on ${urls} (config: ${loaded.configPath}, mode: ${telemetry.isDemoMode() ? 'demo' : 'live'}, readOnly: ${isReadOnlyMode()}, auth: ${getAuthMode()})`,
+      );
 
-  server.on('error', (err: NodeJS.ErrnoException) => {
-    const where = `${host.includes(':') ? `[${host}]` : host}:${port}`;
-    if (err.code === 'EADDRINUSE') fatal(`${where} is already in use; stop the other process or set PORT`);
-    if (err.code === 'EADDRNOTAVAIL') fatal(`${host} is not an address of this machine; check HOST`);
-    if (err.code === 'EACCES') fatal(`Permission denied binding ${where}; use a port above 1023`);
-    fatal(`Cannot listen on ${where}`, err);
-  });
-
-  server.listen(port, host, () => {
-    telemetry.startPolling();
-    const displayHost = host.includes(':') ? `[${host}]` : host;
-    logger.info(
-      `[homelab-dashboard] listening on http://${displayHost}:${port} (config: ${loaded.configPath}, mode: ${telemetry.isDemoMode() ? 'demo' : 'live'}, readOnly: ${isReadOnlyMode()}, auth: ${getAuthMode()})`,
-    );
-  });
-
-  let shuttingDown = false;
-  const shutdown = (signal: NodeJS.Signals) => {
-    if (shuttingDown) return;
-    shuttingDown = true;
-    logger.info(`[homelab-dashboard] ${signal} received, shutting down`);
-    telemetry.stop();
-    for (const client of wss.clients) {
-      client.close(1001, 'Server shutting down');
-    }
-    server.close(() => process.exit(0));
-    server.closeIdleConnections();
-    // SSE streams never finish on their own; give in-flight requests a moment, then cut them.
-    setTimeout(() => {
-      server.closeAllConnections();
-      for (const client of wss.clients) client.terminate();
-    }, 1500).unref();
-    setTimeout(() => {
-      logger.error('[homelab-dashboard] forced exit after shutdown timeout');
-      process.exit(1);
-    }, 5000).unref();
-  };
-  process.on('SIGTERM', shutdown);
-  process.on('SIGINT', shutdown);
+      let shuttingDown = false;
+      const shutdown = (signal: NodeJS.Signals) => {
+        if (shuttingDown) return;
+        shuttingDown = true;
+        logger.info(`[homelab-dashboard] ${signal} received, shutting down`);
+        telemetry.stop();
+        if (wss) {
+          for (const client of wss.clients) {
+            client.close(1001, 'Server shutting down');
+          }
+        }
+        let remaining = bound.servers.length;
+        if (remaining === 0) process.exit(0);
+        for (const srv of bound.servers) {
+          srv.close(() => {
+            remaining -= 1;
+            if (remaining === 0) process.exit(0);
+          });
+          srv.closeIdleConnections();
+        }
+        // SSE streams never finish on their own; give in-flight requests a moment, then cut them.
+        setTimeout(() => {
+          for (const srv of bound.servers) srv.closeAllConnections();
+          if (wss) {
+            for (const client of wss.clients) client.terminate();
+          }
+        }, 1500).unref();
+        setTimeout(() => {
+          logger.error('[homelab-dashboard] forced exit after shutdown timeout');
+          process.exit(1);
+        }, 5000).unref();
+      };
+      process.on('SIGTERM', shutdown);
+      process.on('SIGINT', shutdown);
+    })
+    .catch((err: NodeJS.ErrnoException & { bindHost?: string; bindPort?: number }) => {
+      const bindHost = err.bindHost ?? hosts[0];
+      const bindPort = err.bindPort ?? port;
+      const where = `${formatHostForUrl(bindHost)}:${bindPort}`;
+      if (err.code === 'EADDRINUSE') fatal(`${where} is already in use; stop the other process or set PORT`);
+      if (err.code === 'EADDRNOTAVAIL') fatal(`${bindHost} is not an address of this machine; check HOST`);
+      if (err.code === 'EAFNOSUPPORT' || err.code === 'EPROTONOSUPPORT') {
+        fatal(`${bindHost} uses an unsupported address family on this host; check HOST`);
+      }
+      if (err.code === 'EACCES') fatal(`Permission denied binding ${where}; use a port above 1023`);
+      fatal(`Cannot listen on ${where}`, err);
+    });
 }

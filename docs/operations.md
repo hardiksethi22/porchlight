@@ -89,13 +89,15 @@ show.
 
 ## Choosing how users reach the dashboard
 
-The server binds `127.0.0.1` by default. **It refuses to start in live mode on any other address
-unless authentication is configured.** `ALLOW_INSECURE_NO_AUTH=true` overrides this; do not use
-it. Pick one of the three patterns below.
+The server binds `127.0.0.1` and `::1` by default (falling back to `127.0.0.1` if IPv6 is
+unavailable). **Existing installs with `HOST=127.0.0.1` in `.env` or `docker-compose.yml` stay
+IPv4-only until you remove or clear `HOST`.** **It refuses to start in live mode on any other
+address unless authentication is configured.** `ALLOW_INSECURE_NO_AUTH=true` overrides this; do not
+use it. Pick one of the three patterns below.
 
 ### A. Tailscale Serve with tailnet identity (recommended)
 
-Keep `HOST=127.0.0.1` and let Tailscale terminate HTTPS and identify the user:
+Leave `HOST` unset (binds `127.0.0.1` and `::1`) and let Tailscale terminate HTTPS and identify the user:
 
 ```bash
 tailscale serve --bg 3000      # https://<machine>.<tailnet>.ts.net
@@ -113,7 +115,7 @@ rejected, and the dashboard is not designed for the public internet.
 
 ### B. Reverse proxy with single sign-on (Caddy, Traefik or nginx with Authelia/Authentik)
 
-Keep `HOST=127.0.0.1` and run the proxy on the same host. Set `TRUST_PROXY_AUTH=true` and
+Leave `HOST` unset (binds `127.0.0.1` and `::1`) and run the proxy on the same host. Set `TRUST_PROXY_AUTH=true` and
 `TRUSTED_PROXY_IPS` to the proxy's address. The proxy **must** remove any client-supplied
 `Remote-User`, `X-Forwarded-User` and `Tailscale-User-Login` headers. It may set them only after
 authentication succeeds. Your SSO provider's integration guide has proxy-specific snippets.
@@ -130,7 +132,7 @@ npm run hash-password -- 'a long passphrase'     # from a checkout; add --scrypt
 
 ```env
 ADMIN_PASSWORD_HASH='$2b$10$...'     # single quotes: compose would expand $ otherwise
-HOST=100.x.y.z                       # the host's Tailscale IP, or 127.0.0.1 behind a TLS proxy
+HOST=100.x.y.z                       # the host's Tailscale IPv4 or IPv6 (e.g. fd7a:115c:a1e0::1), or leave unset behind a TLS proxy
 ```
 
 - The session cookie is `HttpOnly` and `SameSite=Lax`, and lasts 24 hours.
@@ -273,7 +275,7 @@ RAM and a fraction of one CPU core for a homelab of up to about 25 hosts, then c
 
 | Symptom | Cause and fix |
 | --- | --- |
-| `Refusing to start: authentication is disabled … HOST=… is non-loopback` | Configure auth (see [access patterns](#choosing-how-users-reach-the-dashboard)) or bind `127.0.0.1`. |
+| `Refusing to start: authentication is disabled … HOST=… is non-loopback` | Configure auth (see [access patterns](#choosing-how-users-reach-the-dashboard)) or leave `HOST` unset (binds `127.0.0.1` and `::1`). |
 | `Configuration error: …` | The message names the file and the YAML path, for example `nodes.0`. See [validation errors](configuration.md#validation-errors). |
 | `Port 3000 on … is already in use` | Another process holds the port. Stop it or set `PORT`. |
 | HTTP 403 `Forbidden Host header` | The hostname you browse to is not allowed without auth. Add it to `ALLOWED_HOSTS` or enable auth. |
