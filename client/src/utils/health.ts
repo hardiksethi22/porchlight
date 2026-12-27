@@ -243,7 +243,7 @@ export interface MediaStackState {
 
 /**
  * Summarizes `media-stack` compose state per server; treats a multi-container stack as
- * intentionally standby/killed when all containers are exited cleanly.
+ * intentionally standby/killed when all containers are stopped (`exited` or `created`).
  */
 export function getMediaStackStates(containers: ReadonlyArray<ContainerInfo>): MediaStackState[] {
   const byServer = new Map<string, ContainerInfo[]>();
@@ -256,7 +256,10 @@ export function getMediaStackStates(containers: ReadonlyArray<ContainerInfo>): M
   const out: MediaStackState[] = [];
   for (const [serverId, items] of byServer.entries()) {
     const running = items.filter((c) => c.state === 'running').length;
-    const killed = items.length >= 2 && running === 0 && items.every((c) => c.state === 'exited');
+    const killed =
+      items.length >= 2 &&
+      running === 0 &&
+      items.every((c) => c.state === 'exited' || c.state === 'created');
     out.push({ serverId, stack: 'media-stack', total: items.length, running, killed });
   }
   return out;

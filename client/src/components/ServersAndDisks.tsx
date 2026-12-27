@@ -1077,7 +1077,9 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                     <div className="flex items-center gap-2 shrink-0">
                       {group.stack === 'media-stack' && onControlStack && (() => {
                         const runningCount = group.items.filter((i) => i.state === 'running').length;
-                        const isStopped = runningCount === 0 && group.items.every((i) => i.state === 'exited');
+                        const isStopped =
+                          runningCount === 0 &&
+                          group.items.every((i) => i.state === 'exited' || i.state === 'created');
                         const key = `${group.serverId}:${group.stack}`;
                         const busy = togglingStackKey === key;
                         return (
