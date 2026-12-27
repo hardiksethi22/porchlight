@@ -26,6 +26,7 @@ import {
   parseAndroidEdgeHealth,
   parseLinuxHostHealthReport,
   parseProbeOutput,
+  readLocalLinuxFastProbe,
   SMART_PROBE_SCRIPT,
 } from './hostProbe.js';
 
@@ -132,12 +133,10 @@ export async function collectServerLive(
 
   try {
     let probeRaw = '';
-    const fastProbeScript = buildFastProbeScript(server.metricsMode, server.platform);
     if (server.metricsMode === 'local-linux' && process.platform === 'linux') {
-      const { stdout } = await execFileAsync('sh', ['-c', fastProbeScript], { timeout: 4000 });
-      probeRaw = stdout;
+      probeRaw = readLocalLinuxFastProbe();
     } else if (server.ssh?.enabled) {
-      probeRaw = await execSshCommand(server, fastProbeScript, 4500);
+      probeRaw = await execSshCommand(server, buildFastProbeScript(server.metricsMode, server.platform), 4500);
     } else {
       throw new Error('No local Linux procfs or SSH metrics transport configured');
     }

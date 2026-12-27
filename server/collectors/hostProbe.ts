@@ -1,4 +1,6 @@
 // Host probe shell scripts and the pure parsers that turn their output into HostTelemetry.
+import fs from 'node:fs';
+import path from 'node:path';
 import type {
   ContainerInfo,
   DiskMountHealth,
@@ -53,6 +55,76 @@ export function buildFastProbeScript(
     return TERMUX_FAST_PROBE_SCRIPT;
   }
   return LINUX_FAST_PROBE_SCRIPT;
+}
+
+function readOptionalText(filePath: string): string {
+  try {
+    return fs.readFileSync(filePath, 'utf8').trim();
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * In-process equivalent of LINUX_FAST_PROBE_SCRIPT for local-linux nodes so each
+ * poll reads /proc and /sys directly without forking sh/cat/head.
+ */
+export function readLocalLinuxFastProbe(
+  procRoot = fs.existsSync('/host/proc') ? '/host/proc' : '/proc',
+  sysRoot = '/sys',
+): string {
+  const uptime = readOptionalText(path.join(procRoot, 'uptime'));
+  const load = readOptionalText(path.join(procRoot, 'loadavg'));
+  const statRaw = readOptionalText(path.join(procRoot, 'stat'));
+  const statFirstLine = statRaw ? statRaw.split(/\r?\n/, 1)[0] : '';
+  const mem = readOptionalText(path.join(procRoot, 'meminfo'));
+  const temp =
+    readOptionalText(path.join(sysRoot, 'class/thermal/thermal_zone0/temp')) ||
+    readOptionalText(path.join(sysRoot, 'class/thermal/thermal_zone1/temp'));
+
+  let batt = '';
+  const powerSupplyDir = path.join(sysRoot, 'class/power_supply');
+  try {
+    const entries = fs.readdirSync(powerSupplyDir).filter((name) => name.startsWith('BAT')).sort();
+    for (const name of entries) {
+      const base = path.join(powerSupplyDir, name);
+      const capacity = readOptionalText(path.join(base, 'capacity'));
+      if (!capacity) continue;
+      const pct = Number(capacity);
+      if (!Number.isFinite(pct)) continue;
+      batt = JSON.stringify({
+        percentage: pct,
+        status: readOptionalText(path.join(base, 'status')) || 'UNKNOWN',
+        full:
+          readOptionalText(path.join(base, 'charge_full')) ||
+          readOptionalText(path.join(base, 'energy_full')),
+        design:
+          readOptionalText(path.join(base, 'charge_full_design')) ||
+          readOptionalText(path.join(base, 'energy_full_design')),
+        cycles: readOptionalText(path.join(base, 'cycle_count')),
+        voltageUv: readOptionalText(path.join(base, 'voltage_now')),
+        health: readOptionalText(path.join(base, 'health')),
+      });
+      break;
+    }
+  } catch {
+    // No battery directory on VMs/servers
+  }
+
+  return [
+    '__UPTIME__',
+    uptime,
+    '__LOAD__',
+    load,
+    '__STAT__',
+    statFirstLine,
+    '__MEM__',
+    mem,
+    '__TEMP__',
+    temp,
+    '__BATT__',
+    batt,
+  ].join('\n');
 }
 
 export const DISK_PROBE_SCRIPT =

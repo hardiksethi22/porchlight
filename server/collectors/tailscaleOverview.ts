@@ -10,11 +10,14 @@ import { applyRecentTailmeshProbeToPeers } from './tailmesh/pingState.js';
 const execFileAsync = promisify(execFile);
 
 const TAILSCALE_CACHE_TTL_MS = 2 * 1000;
+const LOCAL_TAILSCALE_ENOENT_COOLDOWN_MS = 5 * 60 * 1000;
 
 let tailscaleCache: { peers: TailscaleLivePeer[]; fetchedAt: number; viaLocalCli?: boolean } | null = null;
+let localTailscaleMissingUntil = 0;
 
 export function invalidateTailscaleOverviewCache(): void {
   tailscaleCache = null;
+  localTailscaleMissingUntil = 0;
 }
 
 export function getTailscaleOverviewCache(): typeof tailscaleCache {
@@ -313,16 +316,21 @@ export async function fetchTailscaleLiveSources(config: HomelabConfig): Promise<
   }
 
   // 2. Local tailscale CLI (skip cleanly if binary is absent in Alpine container)
-  try {
-    const { stdout } = await execFileAsync('tailscale', ['status', '--json'], { timeout: 2500 });
-    const parsed = parseTailscaleStatusJson(stdout);
-    if (parsed.length > 0) {
-      return { peers: parsed, source: 'local-cli', viaLocalCli: true, warnings };
-    }
-  } catch (err) {
-    const code = err && typeof err === 'object' && 'code' in err ? String((err as { code?: string }).code) : '';
-    if (code !== 'ENOENT') {
-      warnings.push('Local tailscale CLI unavailable or daemon not running; checking remote SSH fallback.');
+  if (Date.now() >= localTailscaleMissingUntil) {
+    try {
+      const { stdout } = await execFileAsync('tailscale', ['status', '--json'], { timeout: 2500 });
+      localTailscaleMissingUntil = 0;
+      const parsed = parseTailscaleStatusJson(stdout);
+      if (parsed.length > 0) {
+        return { peers: parsed, source: 'local-cli', viaLocalCli: true, warnings };
+      }
+    } catch (err) {
+      const code = err && typeof err === 'object' && 'code' in err ? String((err as { code?: string }).code) : '';
+      if (code === 'ENOENT') {
+        localTailscaleMissingUntil = Date.now() + LOCAL_TAILSCALE_ENOENT_COOLDOWN_MS;
+      } else {
+        warnings.push('Local tailscale CLI unavailable or daemon not running; checking remote SSH fallback.');
+      }
     }
   }
 

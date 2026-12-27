@@ -1,6 +1,9 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { HostTelemetry, ServerConfig } from '../shared/types.js';
-import { parseProbeOutput } from '../server/collectors/hostProbe.js';
+import { parseProbeOutput, readLocalLinuxFastProbe } from '../server/collectors/hostProbe.js';
 import {
   formatPercent,
   hasLiveHostMetrics,
@@ -238,5 +241,44 @@ describe('parseProbeOutput battery and SMART health', () => {
     expect(parsed.batteryVoltageMv).toBe(3890);
     expect(parsed.batteryHealthPercent).toBeUndefined();
     expect(parsed.android?.batteryHealth).toBe('Good');
+  });
+
+  it('reads local Linux /proc and /sys files in-process without spawning a shell', () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'porchlight-proc-'));
+    try {
+      const procDir = path.join(tmpRoot, 'proc');
+      const sysDir = path.join(tmpRoot, 'sys');
+      const tz1 = path.join(sysDir, 'class/thermal/thermal_zone1');
+      const bat0 = path.join(sysDir, 'class/power_supply/BAT0');
+      fs.mkdirSync(procDir, { recursive: true });
+      fs.mkdirSync(tz1, { recursive: true });
+      fs.mkdirSync(bat0, { recursive: true });
+
+      fs.writeFileSync(path.join(procDir, 'uptime'), '3661.5 10000.0\n');
+      fs.writeFileSync(path.join(procDir, 'loadavg'), '0.42 0.35 0.28 1/120 999\n');
+      fs.writeFileSync(path.join(procDir, 'stat'), 'cpu  1000 0 500 8000 500 0 0 0 0 0\ncpu0 500 0 250 4000 250 0 0 0 0 0\n');
+      fs.writeFileSync(path.join(procDir, 'meminfo'), 'MemTotal:        8000000 kB\nMemAvailable:    6000000 kB\n');
+      fs.writeFileSync(path.join(tz1, 'temp'), '43000\n');
+      fs.writeFileSync(path.join(bat0, 'capacity'), '84\n');
+      fs.writeFileSync(path.join(bat0, 'status'), 'Discharging\n');
+      fs.writeFileSync(path.join(bat0, 'energy_full'), '42000000\n');
+      fs.writeFileSync(path.join(bat0, 'energy_full_design'), '50000000\n');
+      fs.writeFileSync(path.join(bat0, 'cycle_count'), '12\n');
+      fs.writeFileSync(path.join(bat0, 'voltage_now'), '11800000\n');
+
+      const raw = readLocalLinuxFastProbe(procDir, sysDir);
+      expect(raw).not.toContain('cpu0');
+      const parsed = parseProbeOutput({ ...linuxServer, id: 'local-proc-test' }, raw, []);
+      expect(parsed.loadAvg).toEqual([0.42, 0.35, 0.28]);
+      expect(parsed.memoryPercent).toBe(25);
+      expect(parsed.temperatureC).toBe(43);
+      expect(parsed.batteryPercent).toBe(84);
+      expect(parsed.batteryStatus).toBe('Discharging');
+      expect(parsed.batteryHealthPercent).toBe(84);
+      expect(parsed.batteryCycles).toBe(12);
+      expect(parsed.batteryVoltageMv).toBe(11800);
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 });
