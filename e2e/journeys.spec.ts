@@ -10,7 +10,8 @@ const DESKTOP_PAGES = [
   { label: 'Nodes & Disks', hash: '#/servers' },
   { label: 'Jobs', hash: '#/jobs' },
   { label: 'Files', hash: '#/files' },
-  { label: 'Terminals', hash: '#/terminals' },
+  // READ_ONLY defaults to true, so the Terminals tab is relabeled Logs.
+  { label: 'Logs', hash: '#/terminals' },
 ];
 
 async function expectViewSettled(page: Page) {
@@ -199,11 +200,13 @@ test.describe('desktop journeys', () => {
 
   test('uploading over an existing file asks before replacing it', async ({ page, consoleGuard }) => {
     consoleGuard.allow(/409/);
-    // Uploads are disabled in Demo Mode, so present a writable config and stub the upload endpoint.
+    // Uploads are disabled in Demo Mode and default read-only mode, so present a writable config and stub the upload endpoint.
     await page.route('**/api/config*', async (route) => {
       const res = await route.fetch();
-      await route.fulfill({ response: res, json: { ...(await res.json()), demoMode: false } });
+      await route.fulfill({ response: res, json: { ...(await res.json()), demoMode: false, readOnly: false } });
     });
+    // The E2E server itself runs READ_ONLY=true, so stub poll-interval sync while presenting a writable config.
+    await page.route('**/api/poll-interval*', (route) => route.fulfill({ json: { ok: true } }));
     const uploads: string[] = [];
     await page.route('**/api/files/upload*', (route) => {
       const params = new URL(route.request().url()).searchParams;

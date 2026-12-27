@@ -131,7 +131,7 @@ async function until(check: () => boolean, label: string): Promise<void> {
 
 beforeAll(async () => {
   delete process.env.HOMELAB_TERMINAL_PIN;
-  delete process.env.READ_ONLY;
+  process.env.READ_ONLY = 'false';
   httpServer = http.createServer((_req, res) => res.end());
   wss = attachWebSockets(httpServer, config, telemetry);
   await new Promise<void>((resolve) => httpServer.listen(0, '127.0.0.1', () => resolve()));

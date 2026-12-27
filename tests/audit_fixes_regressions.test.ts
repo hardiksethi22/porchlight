@@ -110,6 +110,8 @@ describe('audit fix regressions', () => {
   });
 
   it('enforces PIN on container/stack/jobs routes, blocks self-stop, and validates login/mode/pin payloads', async () => {
+    const prevReadOnly = process.env.READ_ONLY;
+    process.env.READ_ONLY = 'false';
     process.env.HOMELAB_TERMINAL_PIN = '2468';
     process.env.ADMIN_PASSWORD_HASH = hashPasswordScrypt('hunter2');
     delete process.env.ALLOW_SELF_CONTROL;
@@ -210,6 +212,8 @@ describe('audit fix regressions', () => {
       await fetch(`${base}/api/auth/logout`, { method: 'POST', headers: { Cookie: cookie } });
       expect((await fetch(`${base}/api/config`, { headers: { Cookie: cookie } })).status).toBe(401);
     } finally {
+      if (prevReadOnly === undefined) delete process.env.READ_ONLY;
+      else process.env.READ_ONLY = prevReadOnly;
       await new Promise<void>((r) => server.close(() => r()));
     }
   });

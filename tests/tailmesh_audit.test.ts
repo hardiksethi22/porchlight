@@ -832,6 +832,7 @@ describe('Security Audit Check Modules', () => {
       },
     };
     try {
+      process.env.READ_ONLY = 'false';
       const r1 = await runSecurityAudit(cfg, { dataDir: tmpDir });
       expect(r1.counts.total).toBeGreaterThanOrEqual(1);
       expect(loadAuditHistory(tmpDir).length).toBe(1);
@@ -993,7 +994,7 @@ describe('Config Schema Extensions, Path Guard & API Integration', () => {
       prevReadOnlyEnv = process.env.READ_ONLY;
       process.env.HOMELAB_CONFIG = path.resolve(process.cwd(), 'config/config.example.yaml');
       process.env.DEMO_MODE = 'true';
-      delete process.env.READ_ONLY;
+      process.env.READ_ONLY = 'false';
 
       const loaded = loadHomelabConfig(process.cwd());
       const runtime = createAppRuntime(loaded);
@@ -1124,7 +1125,7 @@ describe('Config Schema Extensions, Path Guard & API Integration', () => {
         });
         expect(roRun.status).toBe(200);
       } finally {
-        delete process.env.READ_ONLY;
+        process.env.READ_ONLY = 'false';
       }
     });
   });

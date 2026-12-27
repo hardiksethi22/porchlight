@@ -32,7 +32,6 @@ import { GlassSelect } from './GlassSelect';
 import { formatMemoryMb } from '../utils/format';
 import { getServiceHealthPresentation } from '../utils/health';
 import { usePrivacy } from '../utils/privacy';
-import { buildStaticDemoJobsSnapshot, STATIC_DEMO_CONFIG } from '../utils/staticDemo';
 
 export type WidgetKind =
   | 'cpu-trend'
@@ -182,12 +181,16 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
   const hasJobsWidget = widgets.some((w) => w.kind === 'jobs-pulse');
   useEffect(() => {
     if (!hasJobsWidget) return;
+    let cancelled = false;
     if (staticMode) {
-      setJobsSnap(buildStaticDemoJobsSnapshot({ ...STATIC_DEMO_CONFIG, servers }));
-      return;
+      void import('../utils/staticDemo').then(({ buildStaticDemoJobsSnapshot, STATIC_DEMO_CONFIG }) => {
+        if (!cancelled) setJobsSnap(buildStaticDemoJobsSnapshot({ ...STATIC_DEMO_CONFIG, servers }));
+      });
+      return () => {
+        cancelled = true;
+      };
     }
     const qs = demoMode ? '?demo=1' : '';
-    let cancelled = false;
     void fetch(`/api/jobs${qs}`)
       .then((r) => (r.ok ? (r.json() as Promise<JobsSnapshot>) : null))
       .then((data) => {

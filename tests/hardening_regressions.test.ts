@@ -155,7 +155,7 @@ describe('HTTP security headers and error handling', () => {
   });
 
   it('validates request bodies for secrets and diagnostics before acting', async () => {
-    await withDemoServer({}, async (baseUrl) => {
+    await withDemoServer({ READ_ONLY: 'false' }, async (baseUrl) => {
       const badSecret = await fetch(`${baseUrl}/api/secrets`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

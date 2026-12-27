@@ -1,12 +1,12 @@
 # Porchlight
 
-**Tailscale-aware homelab ops, read-only security audit, and one-keystroke Privacy Mode.**
+**Tailscale-aware homelab observability and read-only security audit, with opt-in remote ops.**
 
-A single config-driven dashboard (no agents, no database) that connects your Tailscale mesh and
-ACL reachability matrix with host/container health, read-only security findings, stack flow
-diagrams, and secure remote administration (SSH, files, and scheduled jobs). Press `⌘⇧P` /
-`Ctrl+Shift+P` anywhere to redact IPs, hostnames, tailnet names, users, and paths before
-sharing a screenshot.
+A single config-driven dashboard (no agents, no database) built around your Tailscale mesh,
+ACL reachability matrix, read-only security findings, and host/container health. **Read-only by
+default (`READ_ONLY=true`)** — interactive SSH terminals, file uploads, job edits, and container
+controls stay off until you explicitly opt in with `READ_ONLY=false`. Press `⌘⇧P` / `Ctrl+Shift+P`
+anywhere to redact IPs, hostnames, tailnet names, users, and paths before sharing a screenshot.
 
 [![Docker image](https://github.com/hardiksethi22/porchlight/actions/workflows/docker.yml/badge.svg)](https://github.com/hardiksethi22/porchlight/actions/workflows/docker.yml)
 [![Static demo](https://github.com/hardiksethi22/porchlight/actions/workflows/pages.yml/badge.svg)](https://github.com/hardiksethi22/porchlight/actions/workflows/pages.yml)
@@ -39,9 +39,9 @@ infrastructure. Press `⌘⇧P` / `Ctrl+Shift+P` there to see Privacy Mode.
 | **Tailmesh** | Your tailnet as a live graph: direct and relayed (DERP) connections, subnet routers, offline peers, on-demand `tailscale ping`, and a reachability matrix derived from your ACL policy. |
 | **Security Audit** | Read-only checks across hosts: firewall exposure, effective `sshd` settings, wildcard listeners, Docker socket exposure and your own isolation assertions. Each finding has evidence, history and copyable remediation commands. Findings can be acknowledged with an expiry. |
 | **Servers & Disks** | Per-host hardware, disk and NFS mount health, and SMART status where it is available. |
-| **Jobs** | Scheduled job viewer and manager for systemd timers and user crontabs: trigger, stop, pause, edit, inspect logs, and edit scripts (disabled in `READ_ONLY` mode; PIN-gated when `HOMELAB_TERMINAL_PIN` is set). |
-| **Files** | A file browser for configured hosts with previews, downloads and uploads, guarded against path traversal and symlink escapes. Uploads never silently replace an existing file. Sensitive files (`.env`, private keys and tokens) are refused by default. |
-| **Terminals** | In-browser SSH sessions to configured hosts, with strict host-key verification, idle timeouts and an optional PIN. |
+| **Jobs** | Scheduled job viewer and manager for systemd timers and user crontabs: inspect schedules and logs read-only by default; trigger, stop, pause, edit, and edit scripts when you opt in (`READ_ONLY=false`; PIN-gated when `HOMELAB_TERMINAL_PIN` is set). |
+| **Files** | A file browser for configured hosts with previews and downloads, guarded against path traversal and symlink escapes. Uploads are opt-in (`READ_ONLY=false`) and never silently replace an existing file. Sensitive files (`.env`, private keys and tokens) are refused by default. |
+| **Terminals** | Opt-in in-browser SSH sessions (`READ_ONLY=false`) to configured hosts, with strict host-key verification, idle timeouts and an optional PIN. |
 
 Across all views:
 
@@ -126,7 +126,7 @@ curl -fsSLO "$base/docker-compose.yml"
 curl -fsSL "$base/config/config.example.yaml" -o config/config.yaml
 curl -fsSL "$base/.env.example" -o .env
 sudo chown 1000:1000 data
-# Edit config/config.yaml and .env (DEMO_MODE=false, THT_VERSION, an access method), then:
+# Edit config/config.yaml and .env (DEMO_MODE=false, PORCHLIGHT_VERSION=0.1.0, an access method), then:
 docker compose --profile docker-proxy up -d
 curl -fsS http://127.0.0.1:3000/api/health
 ```
@@ -213,8 +213,9 @@ browse files as your configured SSH users.** Treat access to it like SSH access 
   - SSH host keys are verified strictly.
   - File access is confined, with sensitive files refused.
   - A strict Content Security Policy applies.
-  - `READ_ONLY=true` disables terminals, uploads and settings changes, and
-    `HOMELAB_TERMINAL_PIN` adds a second factor for terminals and files.
+  - `READ_ONLY=true` is the **default**: terminals, uploads, job edits, container controls, and
+    settings changes stay disabled unless you explicitly set `READ_ONLY=false`.
+    `HOMELAB_TERMINAL_PIN` adds a second factor when remote ops are enabled.
 - **Least privilege.** The container runs as a non-root user on a read-only filesystem with all
   capabilities dropped. Docker access goes through a socket proxy that only allows reads.
   Raw access to the Docker socket is equivalent to root, so avoid mounting it directly.

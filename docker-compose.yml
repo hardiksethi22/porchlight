@@ -1,7 +1,8 @@
 services:
   porchlight:
-    # Pin a release (e.g. THT_VERSION=1.2.0) for reproducible upgrades and rollbacks.
-    image: ghcr.io/hardiksethi22/porchlight:${THT_VERSION:-latest}
+    # Pin a release (e.g. PORCHLIGHT_VERSION=0.1.0) for reproducible upgrades and rollbacks.
+    # THT_VERSION is kept as a legacy fallback for existing .env files.
+    image: ghcr.io/hardiksethi22/porchlight:${PORCHLIGHT_VERSION:-${THT_VERSION:-latest}}
     build: .
     container_name: porchlight
     restart: unless-stopped
@@ -23,7 +24,7 @@ services:
       - HOMELAB_SECRETS=${HOMELAB_SECRETS:-/app/data/secrets.json}
       # Set DEMO_MODE=true for an instant zero-dependency mock preview
       - DEMO_MODE=${DEMO_MODE:-false}
-      - READ_ONLY=${READ_ONLY:-false}
+      - READ_ONLY=${READ_ONLY:-true}
       - TRUST_PROXY_AUTH=${TRUST_PROXY_AUTH:-false}
       - TRUSTED_PROXY_IPS=${TRUSTED_PROXY_IPS:-127.0.0.1,::1}
       - ADMIN_PASSWORD_HASH=${ADMIN_PASSWORD_HASH:-}

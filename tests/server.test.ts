@@ -763,11 +763,14 @@ describe('HTTP, SSE & WebSocket Integration (Demo Mode)', () => {
   let stopTelemetry: () => void;
 
   let prevConfigEnv: string | undefined;
+  let prevReadOnlyEnv: string | undefined;
 
   beforeAll(async () => {
     prevConfigEnv = process.env.HOMELAB_CONFIG;
+    prevReadOnlyEnv = process.env.READ_ONLY;
     process.env.HOMELAB_CONFIG = path.resolve(process.cwd(), 'config/homelab.example.yaml');
     process.env.HOMELAB_DEMO = 'true';
+    process.env.READ_ONLY = 'false';
     const loaded = loadHomelabConfig(process.cwd());
     const runtime = createAppRuntime(loaded);
     stopTelemetry = () => runtime.telemetry.stop();
@@ -788,6 +791,8 @@ describe('HTTP, SSE & WebSocket Integration (Demo Mode)', () => {
     delete process.env.HOMELAB_DEMO;
     if (prevConfigEnv === undefined) delete process.env.HOMELAB_CONFIG;
     else process.env.HOMELAB_CONFIG = prevConfigEnv;
+    if (prevReadOnlyEnv === undefined) delete process.env.READ_ONLY;
+    else process.env.READ_ONLY = prevReadOnlyEnv;
     stopTelemetry?.();
     await new Promise<void>((resolve) => server.close(() => resolve()));
   });

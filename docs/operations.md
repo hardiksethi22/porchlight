@@ -60,7 +60,7 @@ sudo chown 1000:1000 data            # the container runs as uid 1000 (node)
    [configuration.md](configuration.md).
 2. Edit `.env`:
    - Set `DEMO_MODE=false`.
-   - Pin a version with `THT_VERSION=X.Y.Z`.
+   - Pin a version with `PORCHLIGHT_VERSION=X.Y.Z` (legacy `THT_VERSION` still falls back).
    - Choose an access pattern (next section).
 3. Make sure `~/.ssh/known_hosts` on the Docker host contains every monitored host; see
    [SSH access](#ssh-access).
@@ -222,7 +222,7 @@ To upgrade:
 
 ```bash
 cp -a data "data.bak.$(date +%F)"          # credentials and audit history
-sed -i 's/^THT_VERSION=.*/THT_VERSION=X.Y.Z/' .env
+sed -i 's/^PORCHLIGHT_VERSION=.*/PORCHLIGHT_VERSION=X.Y.Z/' .env
 docker compose pull && docker compose up -d
 curl -fsS http://127.0.0.1:3000/api/health && docker compose logs --tail 50
 ```
@@ -230,7 +230,7 @@ curl -fsS http://127.0.0.1:3000/api/health && docker compose logs --tail 50
 Read the [CHANGELOG](../CHANGELOG.md) first. Breaking changes and configuration changes are listed
 there.
 
-To roll back, set `THT_VERSION` back to the previous version and run `docker compose up -d`. If
+To roll back, set `PORCHLIGHT_VERSION` back to the previous version and run `docker compose up -d`. If
 the newer version wrote to `data/`, restore the backup taken before the upgrade. Configuration
 remains backward compatible across releases unless the CHANGELOG says otherwise.
 

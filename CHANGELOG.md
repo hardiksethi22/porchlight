@@ -21,7 +21,7 @@ releases may contain behaviour changes; they are always listed under **Changed**
 - Issue forms and a pull request template.
 - `npm run bench:scale` and `npm run bench:idle` reproduce the published
   performance measurements with synthetic data.
-- `THT_VERSION` in `.env.example` pins the compose image version.
+- `PORCHLIGHT_VERSION` in `.env.example` pins the compose image version (`THT_VERSION` remains a legacy fallback).
 
 ### Security
 
@@ -193,7 +193,7 @@ releases may contain behaviour changes; they are always listed under **Changed**
   Include every hostname you browse to.
 - If you run a customised compose file that writes outside `/app/data` (or
   `/tmp`), either keep `read_only: false` or mount that path as a volume.
-- Pin an image with `THT_VERSION=<version> docker compose up -d`; roll back by
+- Pin an image with `PORCHLIGHT_VERSION=<version> docker compose up -d`; roll back by
   setting the previous version. See [docs/operations.md](docs/operations.md).
 
 ## [0.1.0] - 2026-12-04

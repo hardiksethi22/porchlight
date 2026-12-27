@@ -22,40 +22,26 @@ import {
   verifyPasswordHash,
 } from './auth.js';
 import { fetchAppIcon } from './appIcons.js';
-import { clearAppIconCache } from './appIcons.js';
 import { clearBeszelMetricsCache } from './beszelMetrics.js';
 import { compressJsonResponses, openEventStream } from './compression.js';
-import { createDockerClient, invalidateServerCaches, TelemetryService } from './collectors.js';
+import { TelemetryService } from './collectors.js';
 import { loadHomelabConfig, sanitizeConfig } from './config.js';
-import { buildDemoDiagnosticsReport, buildDemoLogs, buildDemoOverview } from './demoData.js';
+import { buildDemoDiagnosticsReport, buildDemoOverview } from './demoData.js';
 import { getLatestDiagnosticsReport, runHomelabDiagnostics } from './diagnostics.js';
-import { DockerStreamDemuxer } from './dockerDemux.js';
-import {
-  downloadServerFile,
-  FileExistsError,
-  listServerFiles,
-  MAX_UPLOAD_BYTES,
-  readServerFile,
-  uploadServerFile,
-  validateUploadFilename,
-} from './files.js';
-import { buildFileDownloadHeaders, fileErrorStatus, securityHeaders } from './httpSecurity.js';
+import { securityHeaders } from './httpSecurity.js';
 import { clearWudCache } from './imageUpdates.js';
 import { logger } from './logger.js';
 import { getAuthRateLimiterForRuntime, getClientRateLimitIp } from './rateLimit.js';
 import { ALLOWED_SECRET_KEYS, getConfiguredSecretKeys, getEnvSecretKeys, saveSecrets } from './secrets.js';
-import { execSshCommand, setSshClusterServers } from './sshClient.js';
+import { setSshClusterServers } from './sshClient.js';
 import { isHashedAsset, precompressedAssets } from './staticAssets.js';
 import { registerAuditRoutes } from './routes/audit.js';
+import { registerContainerRoutes } from './routes/containers.js';
+import { registerFileRoutes } from './routes/files.js';
 import { registerJobsRoutes } from './routes/jobs.js';
 import { registerTailmeshRoutes } from './routes/tailmesh.js';
 import { NodeIdSchema } from './validation.js';
-import {
-  controlDockerContainers,
-  controlDockerStack,
-  SAFE_CONTAINER_NAME_RE,
-} from './stackControl.js';
-import { attachWebSockets, CONTAINER_NAME_RE, verifyTerminalPin } from './wsHandlers.js';
+import { attachWebSockets, verifyTerminalPin } from './wsHandlers.js';
 
 const SecretsUpdateSchema = z
   .object(
@@ -76,35 +62,6 @@ const PollIntervalSchema = z.object({ intervalMs: z.number().int().min(3000).max
 const LoginSchema = z.object({ password: z.string().min(1).max(1024) });
 const ModeSchema = z.object({ demoMode: z.boolean() });
 const PinVerifySchema = z.object({ pin: z.string().max(256).optional() });
-
-const SELF_PROTECTED_CONTAINERS = new Set(['porchlight', 'the-house-tour']);
-
-function isSelfControlBlocked(names: string[]): string | null {
-  if (process.env.ALLOW_SELF_CONTROL === 'true' || process.env.ALLOW_SELF_CONTROL === '1') {
-    return null;
-  }
-  const hit = names.find((n) => SELF_PROTECTED_CONTAINERS.has(n.trim().toLowerCase()));
-  return hit ?? null;
-}
-
-const StackControlSchema = z.object({
-  serverId: NodeIdSchema,
-  stack: NodeIdSchema,
-  action: z.enum(['stop', 'start']),
-});
-
-const ContainerControlSchema = z.object({
-  targets: z
-    .array(
-      z.object({
-        serverId: NodeIdSchema,
-        containerName: z.string().regex(SAFE_CONTAINER_NAME_RE, 'Invalid container name'),
-      }),
-    )
-    .min(1, 'Select at least one container')
-    .max(32, 'Too many containers in a single batch'),
-  action: z.enum(['stop', 'start', 'restart']),
-});
 
 /** Upper bound on operator-facing error detail returned to authenticated clients. */
 const MAX_ERROR_MESSAGE_CHARS = 500;
@@ -446,119 +403,18 @@ export function createAppRuntime(loaded = loadHomelabConfig()): AppRuntime {
     }
   });
 
-  app.post('/api/stacks/control', mutationLimiter, async (req, res) => {
-    if (isReadOnlyMode()) {
-      res.status(403).json({ error: 'Stack control is disabled in READ_ONLY mode' });
-      return;
+  const requireFilePin = (req: express.Request, res: express.Response): boolean => {
+    const pin = req.get('x-terminal-pin') ?? (typeof req.query.pin === 'string' ? req.query.pin : undefined);
+    const result = checkPinAttempt(req, res, pin);
+    if (!result.allowed) return false;
+    if (!result.valid) {
+      res.status(401).json({ error: 'Terminal PIN required' });
+      return false;
     }
-    if (!requireFilePin(req, res)) return;
-    const parsed = StackControlSchema.safeParse(req.body ?? {});
-    if (!parsed.success) {
-      res.status(400).json({ error: firstZodIssue(parsed.error) });
-      return;
-    }
-    const { serverId, stack, action } = parsed.data;
-    if (action === 'stop' && isSelfControlBlocked([stack])) {
-      res.status(400).json({
-        error: `Stopping stack '${stack}' from inside the dashboard is blocked (set ALLOW_SELF_CONTROL=true to override).`,
-      });
-      return;
-    }
-    const server = config.servers.find((s) => s.id === serverId);
-    if (!server || server.docker.mode === 'none') {
-      res.status(404).json({ error: 'Docker-enabled server not found' });
-      return;
-    }
-    if (isReqDemo(req)) {
-      res.json({ ok: true, demoMode: true, serverId, stack, action, configFiles: [] });
-      return;
-    }
-    try {
-      const result = await controlDockerStack(server, stack, action);
-      clearAppIconCache();
-      invalidateServerCaches(server.id);
-      const overview = await telemetry.getOverview(true, { fresh: true });
-      res.json({ ok: true, ...result, overview });
-    } catch (err) {
-      const msg = errorMessage(err);
-      const status = msg.toLowerCase().includes('not found') ? 404 : 502;
-      res.status(status).json({ error: msg });
-    }
-  });
+    return true;
+  };
 
-  app.post('/api/containers/control', mutationLimiter, async (req, res) => {
-    if (isReadOnlyMode()) {
-      res.status(403).json({ error: 'Container control is disabled in READ_ONLY mode' });
-      return;
-    }
-    if (!requireFilePin(req, res)) return;
-    const parsed = ContainerControlSchema.safeParse(req.body ?? {});
-    if (!parsed.success) {
-      res.status(400).json({ error: firstZodIssue(parsed.error) });
-      return;
-    }
-    const { targets, action } = parsed.data;
-    if (action === 'stop' || action === 'restart') {
-      const blocked = isSelfControlBlocked(targets.map((t) => t.containerName));
-      if (blocked) {
-        res.status(400).json({
-          error: `Controlling dashboard container '${blocked}' (${action}) from inside itself is blocked (set ALLOW_SELF_CONTROL=true to override).`,
-        });
-        return;
-      }
-    }
-    const grouped = new Map<string, string[]>();
-    for (const t of targets) {
-      const list = grouped.get(t.serverId) ?? [];
-      if (!list.includes(t.containerName)) list.push(t.containerName);
-      grouped.set(t.serverId, list);
-    }
-
-    if (isReqDemo(req)) {
-      res.json({
-        ok: true,
-        demoMode: true,
-        action,
-        results: Array.from(grouped.entries()).map(([serverId, containerNames]) => ({
-          serverId,
-          containerNames,
-          ok: true,
-        })),
-      });
-      return;
-    }
-
-    const entries = Array.from(grouped.entries());
-    const settled = await Promise.all(
-      entries.map(async ([serverId, containerNames]) => {
-        const server = config.servers.find((s) => s.id === serverId);
-        if (!server || server.docker.mode === 'none') {
-          return { serverId, containerNames, ok: false, error: 'Docker-enabled server not found' };
-        }
-        try {
-          await controlDockerContainers(server, containerNames, action);
-          clearAppIconCache();
-          invalidateServerCaches(server.id);
-          return { serverId, containerNames, ok: true };
-        } catch (err) {
-          return { serverId, containerNames, ok: false, error: errorMessage(err) };
-        }
-      }),
-    );
-
-    const anyOk = settled.some((r) => r.ok);
-    const allOk = settled.every((r) => r.ok);
-    let overview;
-    if (anyOk) {
-      overview = await telemetry.getOverview(true, { fresh: true }).catch(() => undefined);
-    }
-    res.status(anyOk ? 200 : 502).json({
-      ok: allOk,
-      action,
-      results: settled,
-      ...(overview ? { overview } : {}),
-    });
-  });
+  registerContainerRoutes(app, config, telemetry, isReqDemo, requireFilePin, mutationLimiter, errorMessage);
 
   app.get('/api/adguard', async (req, res) => {
     try {
@@ -614,192 +470,7 @@ export function createAppRuntime(loaded = loadHomelabConfig()): AppRuntime {
     }
   });
 
-  app.get('/api/logs/:serverId/:container', async (req, res) => {
-    const { serverId, container } = req.params;
-    const tail = Math.min(1000, Math.max(10, Number(req.query.tail) || 150));
-    const server = config.servers.find((s) => s.id === serverId);
-
-    if (!server || !CONTAINER_NAME_RE.test(container)) {
-      res.status(400).json({ error: 'Invalid serverId or container name' });
-      return;
-    }
-
-    if (isReqDemo(req)) {
-      res.json({ lines: buildDemoLogs(container, serverId), source: 'demo' });
-      return;
-    }
-
-    const docker = createDockerClient(server);
-    if (docker) {
-      try {
-        const raw = (await docker.getContainer(container).logs({
-          follow: false,
-          stdout: true,
-          stderr: true,
-          tail,
-          timestamps: true,
-        })) as unknown as Buffer;
-        const demuxer = new DockerStreamDemuxer();
-        const chunks = demuxer.push(Buffer.isBuffer(raw) ? raw : Buffer.from(raw));
-        const rest = demuxer.flush();
-        if (rest) chunks.push(rest);
-        const lines = chunks.join('').split(/\r?\n/).filter(Boolean);
-        res.json({ lines, source: 'docker-api' });
-        return;
-      } catch {
-        // Fallback to SSH if socket-proxy blocks /logs
-      }
-    }
-
-    if (server.ssh?.enabled) {
-      try {
-        const out = await execSshCommand(
-          server,
-          `docker logs --tail ${tail} --timestamps '${container}' 2>&1`,
-          7000,
-        );
-        res.json({ lines: out.split(/\r?\n/).filter(Boolean), source: 'ssh' });
-        return;
-      } catch (err) {
-        res.status(502).json({ error: errorMessage(err) });
-        return;
-      }
-    }
-
-    res.status(503).json({ error: 'No log transport available for this server' });
-  });
-
-  const requireFilePin = (req: express.Request, res: express.Response): boolean => {
-    const pin = req.get('x-terminal-pin') ?? (typeof req.query.pin === 'string' ? req.query.pin : undefined);
-    const result = checkPinAttempt(req, res, pin);
-    if (!result.allowed) return false;
-    if (!result.valid) {
-      res.status(401).json({ error: 'Terminal PIN required' });
-      return false;
-    }
-    return true;
-  };
-
-  app.get('/api/files/list', mutationLimiter, async (req, res) => {
-    if (!requireFilePin(req, res)) return;
-    const serverId = typeof req.query.serverId === 'string' ? req.query.serverId : '';
-    const rawPath = typeof req.query.path === 'string' ? req.query.path : undefined;
-    const server = config.servers.find((s) => s.id === serverId);
-    if (!server) {
-      res.status(400).json({ error: 'Unknown serverId' });
-      return;
-    }
-    try {
-      const payload = await listServerFiles(config, server, rawPath, isReqDemo(req));
-      res.json(payload);
-    } catch (err) {
-      res.status(fileErrorStatus(err)).json({ error: errorMessage(err) });
-    }
-  });
-
-  app.get('/api/files/read', mutationLimiter, async (req, res) => {
-    if (!requireFilePin(req, res)) return;
-    const serverId = typeof req.query.serverId === 'string' ? req.query.serverId : '';
-    const rawPath = typeof req.query.path === 'string' ? req.query.path : '';
-    const server = config.servers.find((s) => s.id === serverId);
-    if (!server || !rawPath.trim()) {
-      res.status(400).json({ error: 'serverId and path are required' });
-      return;
-    }
-    try {
-      const payload = await readServerFile(config, server, rawPath, isReqDemo(req));
-      res.json(payload);
-    } catch (err) {
-      res.status(fileErrorStatus(err)).json({ error: errorMessage(err) });
-    }
-  });
-
-  app.get('/api/files/download', mutationLimiter, async (req, res) => {
-    if (!requireFilePin(req, res)) return;
-    const serverId = typeof req.query.serverId === 'string' ? req.query.serverId : '';
-    const rawPath = typeof req.query.path === 'string' ? req.query.path : '';
-    const inline = req.query.inline === '1';
-    const server = config.servers.find((s) => s.id === serverId);
-    if (!server || !rawPath.trim()) {
-      res.status(400).json({ error: 'serverId and path are required' });
-      return;
-    }
-    try {
-      const file = await downloadServerFile(config, server, rawPath, isReqDemo(req));
-      // Remote file content is untrusted: only raster images may render inline, and the
-      // sandbox CSP stops HTML/SVG from executing script in the dashboard origin.
-      const disposition = buildFileDownloadHeaders(file.name, file.mimeType, inline);
-      for (const [key, value] of Object.entries(disposition)) {
-        res.setHeader(key, value);
-      }
-      res.send(file.data);
-    } catch (err) {
-      res.status(fileErrorStatus(err)).json({ error: errorMessage(err) });
-    }
-  });
-
-  app.post(
-    '/api/files/upload',
-    mutationLimiter,
-    express.raw({ type: () => true, limit: MAX_UPLOAD_BYTES + 1024 }),
-    async (req, res) => {
-      if (isReadOnlyMode()) {
-        res.status(403).json({ error: 'File uploads disabled in READ_ONLY mode' });
-        return;
-      }
-      if (!requireFilePin(req, res)) return;
-      if (isReqDemo(req)) {
-        res.status(403).json({ error: 'File uploads are disabled in Demo Mode' });
-        return;
-      }
-
-      const serverId = typeof req.query.serverId === 'string' ? req.query.serverId : '';
-      const rawDir = typeof req.query.path === 'string' ? req.query.path : '~';
-      const rawFilename = typeof req.query.filename === 'string' ? req.query.filename : '';
-      const server = config.servers.find((s) => s.id === serverId);
-
-      if (!server || !rawFilename.trim()) {
-        res.status(400).json({ error: 'serverId and filename are required' });
-        return;
-      }
-
-      let safeName: string;
-      try {
-        safeName = validateUploadFilename(rawFilename);
-      } catch (err) {
-        res.status(400).json({ error: err instanceof Error ? err.message : 'Invalid filename' });
-        return;
-      }
-
-      const rawBody: unknown = req.body;
-      const data =
-        typeof rawBody === 'object' && rawBody !== null && !Array.isArray(rawBody) && Buffer.isBuffer(rawBody)
-          ? Buffer.from(rawBody)
-          : Buffer.alloc(0);
-      if (data.length > MAX_UPLOAD_BYTES) {
-        res.status(413).json({
-          error: `File exceeds ${Math.round(MAX_UPLOAD_BYTES / (1024 * 1024))} MB upload limit`,
-        });
-        return;
-      }
-
-      const overwrite =
-        typeof req.query.overwrite === 'string' &&
-        (req.query.overwrite === '1' || req.query.overwrite === 'true');
-      try {
-        const result = await uploadServerFile(config, server, rawDir, safeName, data, false, { overwrite });
-        res.status(201).json({ ok: true, ...result });
-      } catch (err) {
-        if (err instanceof FileExistsError) {
-          res.status(409).json({ error: err.message, code: err.code });
-          return;
-        }
-        const msg = errorMessage(err);
-        const status = msg.toLowerCase().includes('invalid') ? 400 : 502;
-        res.status(status).json({ error: msg });
-      }
-    },
-  );
+  registerFileRoutes(app, config, isReqDemo, requireFilePin, mutationLimiter, errorMessage);
 
   registerTailmeshRoutes(app, config, isReqDemo, telemetry);
   registerJobsRoutes(app, config, isReqDemo, requireFilePin, mutationLimiter);

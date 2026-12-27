@@ -182,6 +182,24 @@ describe('Phase 1 Security Hardening — Finding 1: Proxy Header Spoofing & Bind
 });
 
 describe('Phase 1 Security Hardening — Finding 2: Insecure Defaults & /api/mode Lock', () => {
+  it('defaults READ_ONLY to true when unset (opt-in remote ops)', async () => {
+    await startTestServer(
+      { READ_ONLY: undefined, DEMO_MODE: 'true' },
+      async (baseUrl) => {
+        const cfgRes = await fetch(`${baseUrl}/api/config`);
+        const cfg = (await cfgRes.json()) as { readOnly: boolean };
+        expect(cfg.readOnly).toBe(true);
+
+        const modeRes = await fetch(`${baseUrl}/api/mode`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ demoMode: false }),
+        });
+        expect(modeRes.status).toBe(403);
+      },
+    );
+  });
+
   it('blocks POST /api/mode when READ_ONLY=true', async () => {
     await startTestServer(
       { READ_ONLY: 'true', DEMO_MODE: 'true' },
@@ -433,6 +451,7 @@ describe('Phase 1 Security Hardening — Finding 3: Origin, Host & DNS Rebinding
         TRUST_PROXY_AUTH: undefined,
         ALLOWED_ORIGINS: 'https://dash.example.com:8443,dash.example.com',
         DEMO_MODE: 'true',
+        READ_ONLY: 'false',
       },
       async (baseUrl, wsBaseUrl) => {
         const exactOk = await probeWsStatus(
@@ -976,7 +995,7 @@ describe('Phase 1 Security Hardening — Finding 5: Per-IP Auth & Terminal PIN R
 
   it('shares PIN rate limiting across /api/pin/verify, /api/files/*, and /ws/ssh (5 failures -> 429 / close)', async () => {
     await startTestServer(
-      { HOMELAB_TERMINAL_PIN: '9988', DEMO_MODE: 'true' },
+      { HOMELAB_TERMINAL_PIN: '9988', DEMO_MODE: 'true', READ_ONLY: 'false' },
       async (baseUrl, wsBaseUrl) => {
         // 2 failures on /api/pin/verify
         for (let i = 0; i < 2; i++) {

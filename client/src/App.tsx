@@ -12,8 +12,6 @@ import type {
 } from '../../shared/types';
 import { LiveAppIconsProvider } from './components/AppIcon';
 import { buildPinHeaders, clearStoredPin, usePinPrompt } from './components/PinPromptModal';
-import { AppsAndInsights } from './components/AppsAndInsights';
-import { CommandPalette } from './components/CommandPalette';
 import { CozyBackdrop, normalizeBackdropTheme } from './components/CozyBackdrop';
 import { DemoTourGuide, TOUR_STEPS, type TourStep } from './components/DemoTourGuide';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -26,22 +24,50 @@ import { OverviewClusterStrip } from './components/OverviewInsights';
 import { OverviewLaunchBoard } from './components/OverviewLaunchBoard';
 import { OverviewWidgets } from './components/OverviewWidgets';
 import { ServerCard } from './components/ServerCard';
-import {
-  SettingsModal,
-  type AppearanceSettings,
-  type SaveSecretsResult,
-  type SettingsTab,
+import type {
+  AppearanceSettings,
+  SaveSecretsResult,
+  SettingsTab,
 } from './components/SettingsModal';
 import type { TailmeshViewMode } from './components/tailmesh/TailmeshView';
-import { WorkspaceDrawer, type DrawerTab } from './components/WorkspaceDrawer';
+import type { DrawerTab } from './components/WorkspaceDrawer';
 import { WorkspaceTopbar, type DoctorAlertTone } from './components/WorkspaceTopbar';
 import { ClipboardToastHost } from './components/ClipboardToastHost';
+import {
+  APPEARANCE_STORAGE_KEY,
+  DEFAULT_APPEARANCE,
+  IS_BUILD_STATIC_DEMO,
+  isUrlDemoRequested,
+  isUrlTourRequested,
+  LEFT_COLLAPSED_KEY,
+  loadSavedAppearance,
+  THEME_META_COLORS,
+  TOUR_DISMISSED_KEY,
+} from './app/appearance';
+import {
+  applyDemoContainerOverrides,
+  demoContainerKey,
+  loadDemoContainerOverrides,
+  saveDemoContainerOverrides,
+  type DemoContainerOverrideMap,
+} from './app/demoOverrides';
 import { getSecretKeyForInsightType } from './utils/integrations';
 import { PrivacyProvider, usePrivacy } from './utils/privacy';
-import { buildStaticDemoAuditLatest, buildStaticDemoOverview, STATIC_DEMO_CONFIG } from './utils/staticDemo';
 
-// Secondary views (and their heavy dependencies such as @xyflow/react) are split
-// out of the entry chunk so the Overview dashboard loads and parses less JavaScript.
+// Secondary views, modals, drawers, and static demo fixtures are split out of
+// the entry chunk so live Overview loads and parses far less JavaScript.
+const AppsAndInsights = React.lazy(() =>
+  import('./components/AppsAndInsights').then((m) => ({ default: m.AppsAndInsights })),
+);
+const CommandPalette = React.lazy(() =>
+  import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette })),
+);
+const SettingsModal = React.lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })),
+);
+const WorkspaceDrawer = React.lazy(() =>
+  import('./components/WorkspaceDrawer').then((m) => ({ default: m.WorkspaceDrawer })),
+);
 const SecurityAuditView = React.lazy(() =>
   import('./components/audit/SecurityAuditView').then((m) => ({ default: m.SecurityAuditView })),
 );
@@ -78,176 +104,6 @@ function useMountOnFirstOpen(open: boolean): boolean {
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
   return mounted;
-}
-
-
-const APPEARANCE_STORAGE_KEY = 'homelab_appearance_v1';
-const LEFT_COLLAPSED_KEY = 'homelab_left_collapsed';
-const DEMO_CONTAINER_STATES_KEY = 'homelab_demo_container_states_v1';
-
-interface DemoContainerOverride {
-  state: 'running' | 'exited';
-  status: string;
-}
-
-type DemoContainerOverrideMap = Record<string, DemoContainerOverride>;
-
-function demoContainerKey(serverId: string, containerName: string): string {
-  return `${serverId}:${containerName.toLowerCase()}`;
-}
-
-function loadDemoContainerOverrides(): DemoContainerOverrideMap {
-  try {
-    const raw = sessionStorage.getItem(DEMO_CONTAINER_STATES_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== 'object') return {};
-    const out: DemoContainerOverrideMap = {};
-    for (const [key, val] of Object.entries(parsed as Record<string, unknown>)) {
-      if (
-        val &&
-        typeof val === 'object' &&
-        ((val as DemoContainerOverride).state === 'running' ||
-          (val as DemoContainerOverride).state === 'exited') &&
-        typeof (val as DemoContainerOverride).status === 'string'
-      ) {
-        out[key] = {
-          state: (val as DemoContainerOverride).state,
-          status: (val as DemoContainerOverride).status,
-        };
-      }
-    }
-    return out;
-  } catch {
-    return {};
-  }
-}
-
-function saveDemoContainerOverrides(overrides: DemoContainerOverrideMap): void {
-  try {
-    sessionStorage.setItem(DEMO_CONTAINER_STATES_KEY, JSON.stringify(overrides));
-  } catch {
-    // ignore
-  }
-}
-
-function applyDemoContainerOverrides(
-  base: OverviewPayload,
-  cfg: SanitizedHomelabConfig,
-  overrides: DemoContainerOverrideMap,
-): OverviewPayload {
-  if (Object.keys(overrides).length === 0) return base;
-
-  const containers = base.containers.map((c) => {
-    const override = overrides[demoContainerKey(c.serverId, c.name)];
-    if (!override) return c;
-    const nextHealth: OverviewPayload['containers'][number]['health'] =
-      override.state === 'exited' ? 'none' : c.health === 'none' ? 'healthy' : c.health;
-    return {
-      ...c,
-      state: override.state,
-      status: override.status,
-      health: nextHealth,
-      cpuPercent: override.state === 'exited' ? 0 : c.cpuPercent,
-    };
-  });
-
-  const hosts = { ...base.hosts };
-  for (const srv of cfg.servers) {
-    const host = hosts[srv.id];
-    if (!host) continue;
-    const srvContainers = containers.filter((c) => c.serverId === srv.id);
-    hosts[srv.id] = {
-      ...host,
-      containersRunning: srvContainers.filter((c) => c.state === 'running').length,
-      containersTotal: srvContainers.length,
-    };
-  }
-
-  const appHealth = { ...base.appHealth };
-  const appInsights = { ...base.appInsights };
-  const allApps = [...cfg.apps, ...(base.discoveredApps || [])];
-  for (const app of allApps) {
-    if (!app.containerName) continue;
-    const override = overrides[demoContainerKey(app.serverId, app.containerName)];
-    if (!override || override.state !== 'exited') continue;
-    appHealth[app.id] = {
-      ...(appHealth[app.id] || { appId: app.id, checkedAt: base.timestamp }),
-      state: 'offline',
-      reachable: false,
-      statusCode: undefined,
-      latencyMs: undefined,
-      reason: 'Container stopped (demo)',
-      checkedAt: base.timestamp,
-    };
-    if (appInsights[app.id]) {
-      appInsights[app.id] = {
-        ...appInsights[app.id],
-        status: 'offline',
-        summary: 'Container stopped (simulated)',
-        metrics: [],
-        updatedAt: base.timestamp,
-      };
-    }
-  }
-
-  return { ...base, containers, hosts, appHealth, appInsights };
-}
-
-const DEFAULT_APPEARANCE: AppearanceSettings = {
-  theme: 'graphite',
-  backdropDim: 0,
-  flowSpeedSec: 2.0,
-  refreshIntervalSec: 15,
-  compactCards: false,
-  showMascots: true,
-};
-
-function loadSavedAppearance(): AppearanceSettings {
-  try {
-    const raw = localStorage.getItem(APPEARANCE_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<AppearanceSettings>;
-      return {
-        ...DEFAULT_APPEARANCE,
-        ...parsed,
-        theme: normalizeBackdropTheme(parsed.theme),
-      };
-    }
-  } catch {
-    // ignore
-  }
-  return DEFAULT_APPEARANCE;
-}
-
-
-const THEME_META_COLORS: Record<'graphite' | 'obsidian' | 'warm-charcoal' | 'white', string> = {
-  graphite: '#08090c',
-  obsidian: '#030305',
-  'warm-charcoal': '#0c0b0a',
-  white: '#f3f6fb',
-};
-const IS_BUILD_STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === 'true';
-const TOUR_DISMISSED_KEY = 'homelab_tour_dismissed_v1';
-
-function isUrlDemoRequested(): boolean {
-  if (IS_BUILD_STATIC_DEMO) return true;
-  try {
-    const val = new URLSearchParams(window.location.search).get('demo');
-    return val === '1' || val === 'true';
-  } catch {
-    return false;
-  }
-}
-
-function isUrlTourRequested(): boolean {
-  if (IS_BUILD_STATIC_DEMO) return true;
-  try {
-    const val = new URLSearchParams(window.location.search).get('tour');
-    return val === '1' || val === 'true';
-  } catch {
-    return false;
-  }
 }
 
 interface WorkspaceShellProps {
@@ -337,7 +193,9 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const paletteMounted = useMountOnFirstOpen(paletteOpen);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsMounted = useMountOnFirstOpen(settingsOpen);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('appearance');
   const [highlightSecretKey, setHighlightSecretKey] = useState<string | null>(null);
   const [goblinOpen, setGoblinOpen] = useState(false);
@@ -372,6 +230,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   const [tabs, setTabs] = useState<DrawerTab[]>([]);
   const [activeTabId, setActiveTabId] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerMounted = useMountOnFirstOpen(drawerOpen);
 
   // Tailmesh & Security Audit Workspace Sync
   const [tailmeshViewMode, setTailmeshViewMode] = useState<TailmeshViewMode>('graph');
@@ -396,22 +255,31 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   configRef.current = config;
   const demoModeFlag = config.demoMode;
   useEffect(() => {
+    let cancelled = false;
     if (staticDemo) {
-      const counts = buildStaticDemoAuditLatest(configRef.current).counts;
-      setAuditCriticalCount(counts.crit);
-      setAuditWarningCount(counts.warn);
-      return;
+      void import('./utils/staticDemo').then(({ buildStaticDemoAuditLatest }) => {
+        if (cancelled) return;
+        const counts = buildStaticDemoAuditLatest(configRef.current).counts;
+        setAuditCriticalCount(counts.crit);
+        setAuditWarningCount(counts.warn);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
     const qs = demoModeFlag ? '?demo=1' : '';
     void fetch(`/api/audit${qs}`)
       .then((r) => (r.ok ? (r.json() as Promise<AuditRunResult | null>) : null))
       .then((data) => {
-        if (data?.counts) {
+        if (!cancelled && data?.counts) {
           setAuditCriticalCount(data.counts.crit);
           setAuditWarningCount(data.counts.warn);
         }
       })
       .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, [demoModeFlag, staticDemo]);
 
   const handleAuditUpdated = useCallback((res: AuditRunResult | null) => {
@@ -1073,23 +941,25 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           </ErrorBoundary>
         </main>
 
-        {page !== 'terminals' && (
-          <WorkspaceDrawer
-            tabs={tabs}
-            activeTabId={activeTabId}
-            open={drawerOpen}
-            embeddedDocked={true}
-            readOnly={config.readOnly}
-            staticMode={staticDemo}
-            servers={config.servers}
-            hosts={hosts}
-            pinRequired={config.terminalPinRequired}
-            dozzleUrl={config.integrations.dozzleUrl}
-            onSelectTab={setActiveTabId}
-            onCloseTab={closeTab}
-            onToggleOpen={() => setDrawerOpen((o) => !o)}
-            onOpenTerminal={openTerminal}
-          />
+        {page !== 'terminals' && drawerMounted && (
+          <React.Suspense fallback={null}>
+            <WorkspaceDrawer
+              tabs={tabs}
+              activeTabId={activeTabId}
+              open={drawerOpen}
+              embeddedDocked={true}
+              readOnly={config.readOnly}
+              staticMode={staticDemo}
+              servers={config.servers}
+              hosts={hosts}
+              pinRequired={config.terminalPinRequired}
+              dozzleUrl={config.integrations.dozzleUrl}
+              onSelectTab={setActiveTabId}
+              onCloseTab={closeTab}
+              onToggleOpen={() => setDrawerOpen((o) => !o)}
+              onOpenTerminal={openTerminal}
+            />
+          </React.Suspense>
         )}
       </div>
 
@@ -1138,56 +1008,64 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       />
 
       {/* Unified Settings & Integrations Vault Modal */}
-      <SettingsModal
-        open={settingsOpen}
-        initialTab={settingsTab}
-        highlightSecretKey={highlightSecretKey}
-        settings={appearance}
-        config={config}
-        appInsights={appInsights}
-        staticDemo={staticDemo}
-        onChangeAppearance={setAppearance}
-        onResetAppearance={() => setAppearance(DEFAULT_APPEARANCE)}
-        onSaveSecrets={onSaveSecrets}
-        onClose={() => {
-          setSettingsOpen(false);
-          setHighlightSecretKey(null);
-        }}
-      />
+      {settingsMounted && (
+        <React.Suspense fallback={null}>
+          <SettingsModal
+            open={settingsOpen}
+            initialTab={settingsTab}
+            highlightSecretKey={highlightSecretKey}
+            settings={appearance}
+            config={config}
+            appInsights={appInsights}
+            staticDemo={staticDemo}
+            onChangeAppearance={setAppearance}
+            onResetAppearance={() => setAppearance(DEFAULT_APPEARANCE)}
+            onSaveSecrets={onSaveSecrets}
+            onClose={() => {
+              setSettingsOpen(false);
+              setHighlightSecretKey(null);
+            }}
+          />
+        </React.Suspense>
+      )}
 
       {/* Command Palette */}
-      <CommandPalette
-        open={paletteOpen}
-        readOnly={config.readOnly}
-        tailmeshHasPolicy={staticDemo || config.demoMode || Boolean(config.tailscale?.policyConfigured)}
-        servers={config.servers}
-        apps={combinedApps}
-        containers={containers}
-        flows={config.flows}
-        integrations={config.integrations}
-        onClose={() => setPaletteOpen(false)}
-        onNavigate={navigate}
-        onOpenTailmeshMatrix={() => {
-          setTailmeshViewMode('matrix');
-          navigate('tailmesh');
-        }}
-        onRunFullAudit={() => {
-          if (page === 'audit' && auditRunRef.current) {
-            void auditRunRef.current();
-          } else {
-            setPendingAuditRun(true);
-            navigate('audit');
-          }
-        }}
-        onOpenIntegrations={() => openSettings('integrations')}
-        onSelectTheme={(theme) => setAppearance((cur) => ({ ...cur, theme }))}
-        onOpenFlow={openFlow}
-        onOpenFiles={(srv) => openFiles(srv.id)}
-        onOpenTerminal={openTerminal}
-        onOpenLogs={openLogs}
-        onStartTour={() => handleSelectTourStep(0)}
-        onOpenGoblinEasterEgg={() => setGoblinOpen(true)}
-      />
+      {paletteMounted && (
+        <React.Suspense fallback={null}>
+          <CommandPalette
+            open={paletteOpen}
+            readOnly={config.readOnly}
+            tailmeshHasPolicy={staticDemo || config.demoMode || Boolean(config.tailscale?.policyConfigured)}
+            servers={config.servers}
+            apps={combinedApps}
+            containers={containers}
+            flows={config.flows}
+            integrations={config.integrations}
+            onClose={() => setPaletteOpen(false)}
+            onNavigate={navigate}
+            onOpenTailmeshMatrix={() => {
+              setTailmeshViewMode('matrix');
+              navigate('tailmesh');
+            }}
+            onRunFullAudit={() => {
+              if (page === 'audit' && auditRunRef.current) {
+                void auditRunRef.current();
+              } else {
+                setPendingAuditRun(true);
+                navigate('audit');
+              }
+            }}
+            onOpenIntegrations={() => openSettings('integrations')}
+            onSelectTheme={(theme) => setAppearance((cur) => ({ ...cur, theme }))}
+            onOpenFlow={openFlow}
+            onOpenFiles={(srv) => openFiles(srv.id)}
+            onOpenTerminal={openTerminal}
+            onOpenLogs={openLogs}
+            onStartTour={() => handleSelectTourStep(0)}
+            onOpenGoblinEasterEgg={() => setGoblinOpen(true)}
+          />
+        </React.Suspense>
+      )}
 
       {/* Easter Egg Blueprint */}
       {goblinOpen && (
@@ -1240,31 +1118,30 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
 export const App: React.FC = () => {
   const { requestPin, pinModal } = usePinPrompt();
+  const staticDemoModRef = useRef<typeof import('./utils/staticDemo') | null>(null);
+  const loadStaticDemo = useCallback(async () => {
+    if (!staticDemoModRef.current) {
+      staticDemoModRef.current = await import('./utils/staticDemo');
+    }
+    return staticDemoModRef.current;
+  }, []);
   const demoContainerStatesRef = useRef<DemoContainerOverrideMap | null>(null);
   if (demoContainerStatesRef.current === null) {
     demoContainerStatesRef.current = loadDemoContainerOverrides();
   }
   const buildDemoOverviewWithOverrides = useCallback(
-    () =>
-      applyDemoContainerOverrides(
-        buildStaticDemoOverview(STATIC_DEMO_CONFIG),
-        STATIC_DEMO_CONFIG,
+    async () => {
+      const mod = await loadStaticDemo();
+      return applyDemoContainerOverrides(
+        mod.buildStaticDemoOverview(mod.STATIC_DEMO_CONFIG),
+        mod.STATIC_DEMO_CONFIG,
         demoContainerStatesRef.current || {},
-      ),
-    [],
+      );
+    },
+    [loadStaticDemo],
   );
-  const [config, setConfig] = useState<SanitizedHomelabConfig | null>(() =>
-    IS_BUILD_STATIC_DEMO ? STATIC_DEMO_CONFIG : null,
-  );
-  const [overview, setOverview] = useState<OverviewPayload | null>(() =>
-    IS_BUILD_STATIC_DEMO
-      ? applyDemoContainerOverrides(
-          buildStaticDemoOverview(STATIC_DEMO_CONFIG),
-          STATIC_DEMO_CONFIG,
-          demoContainerStatesRef.current || {},
-        )
-      : null,
-  );
+  const [config, setConfig] = useState<SanitizedHomelabConfig | null>(null);
+  const [overview, setOverview] = useState<OverviewPayload | null>(null);
   const [cpuHistory, setCpuHistory] = useState<Record<string, number[]>>({});
   const [latencyHistory, setLatencyHistory] = useState<Record<string, number[]>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -1341,11 +1218,15 @@ export const App: React.FC = () => {
   const demoSuffix = urlDemo ? '?demo=1' : '';
 
   const fetchConfig = useCallback(async () => {
-    if (IS_BUILD_STATIC_DEMO) {
+    const activateStaticDemo = async () => {
+      const mod = await loadStaticDemo();
       setStaticDemo(true);
-      setConfig(STATIC_DEMO_CONFIG);
-      applyOverviewSnapshot(buildDemoOverviewWithOverrides());
+      setConfig(mod.STATIC_DEMO_CONFIG);
+      applyOverviewSnapshot(await buildDemoOverviewWithOverrides());
       return true;
+    };
+    if (IS_BUILD_STATIC_DEMO) {
+      return activateStaticDemo();
     }
     try {
       const res = await fetch(`/api/config${demoSuffix}`);
@@ -1363,12 +1244,7 @@ export const App: React.FC = () => {
       }
       const ctype = res.headers.get('content-type') || '';
       if (!res.ok || !ctype.includes('application/json')) {
-        if (urlDemo) {
-          setStaticDemo(true);
-          setConfig(STATIC_DEMO_CONFIG);
-          applyOverviewSnapshot(buildDemoOverviewWithOverrides());
-          return true;
-        }
+        if (urlDemo) return activateStaticDemo();
         throw new Error(`Failed to load config (${res.status})`);
       }
 
@@ -1387,21 +1263,16 @@ export const App: React.FC = () => {
       }
       return true;
     } catch (err) {
-      if (urlDemo) {
-        setStaticDemo(true);
-        setConfig(STATIC_DEMO_CONFIG);
-        applyOverviewSnapshot(buildDemoOverviewWithOverrides());
-        return true;
-      }
+      if (urlDemo) return activateStaticDemo();
       setLoadError(err instanceof Error ? err.message : String(err));
       return false;
     }
-  }, [demoSuffix, urlDemo, applyOverviewSnapshot, buildDemoOverviewWithOverrides]);
+  }, [demoSuffix, urlDemo, applyOverviewSnapshot, buildDemoOverviewWithOverrides, loadStaticDemo]);
 
   const fetchOverview = useCallback(
     async (force = false) => {
       if (staticDemo) {
-        applyOverviewSnapshot(buildDemoOverviewWithOverrides());
+        applyOverviewSnapshot(await buildDemoOverviewWithOverrides());
         return;
       }
       if (force) setRefreshing(true);
@@ -1540,13 +1411,14 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (!staticDemo) return;
     const t = setInterval(() => {
-      applyOverviewSnapshot(buildDemoOverviewWithOverrides());
+      void buildDemoOverviewWithOverrides().then(applyOverviewSnapshot);
     }, appearance.refreshIntervalSec * 1000);
     return () => clearInterval(t);
   }, [staticDemo, appearance.refreshIntervalSec, applyOverviewSnapshot, buildDemoOverviewWithOverrides]);
 
+  const canSyncPollInterval = Boolean(config && !config.readOnly);
   useEffect(() => {
-    if (staticDemo || authRequired) return;
+    if (staticDemo || authRequired || !canSyncPollInterval) return;
     void fetch('/api/poll-interval', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1554,7 +1426,7 @@ export const App: React.FC = () => {
         intervalMs: appearance.refreshIntervalSec * 1000,
       }),
     }).catch(() => {});
-  }, [appearance.refreshIntervalSec, staticDemo, authRequired]);
+  }, [appearance.refreshIntervalSec, staticDemo, authRequired, canSyncPollInterval]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1604,7 +1476,7 @@ export const App: React.FC = () => {
   const checkUpdatesNow = async () => {
     if (staticDemo) {
       await new Promise((resolve) => window.setTimeout(resolve, 350));
-      applyOverviewSnapshot(buildDemoOverviewWithOverrides());
+      applyOverviewSnapshot(await buildDemoOverviewWithOverrides());
       return;
     }
     const res = await fetch('/api/updates/check', { method: 'POST' });
@@ -1618,7 +1490,8 @@ export const App: React.FC = () => {
     if (staticDemo) {
       const nextState = action === 'stop' ? 'exited' : 'running';
       const nextStatus = action === 'stop' ? 'Exited (0) just now' : 'Up just now';
-      const baseContainers = overview?.containers ?? buildStaticDemoOverview(STATIC_DEMO_CONFIG).containers;
+      const mod = await loadStaticDemo();
+      const baseContainers = overview?.containers ?? mod.buildStaticDemoOverview(mod.STATIC_DEMO_CONFIG).containers;
       const nextOverrides: DemoContainerOverrideMap = { ...demoContainerStatesRef.current };
       for (const c of baseContainers) {
         if (c.serverId === serverId && c.project === stack) {
@@ -1630,7 +1503,7 @@ export const App: React.FC = () => {
       }
       demoContainerStatesRef.current = nextOverrides;
       saveDemoContainerOverrides(nextOverrides);
-      applyOverviewSnapshot(buildDemoOverviewWithOverrides());
+      applyOverviewSnapshot(await buildDemoOverviewWithOverrides());
       return;
     }
 
@@ -1695,7 +1568,7 @@ export const App: React.FC = () => {
       }
       demoContainerStatesRef.current = nextOverrides;
       saveDemoContainerOverrides(nextOverrides);
-      applyOverviewSnapshot(buildDemoOverviewWithOverrides());
+      applyOverviewSnapshot(await buildDemoOverviewWithOverrides());
       return;
     }
 

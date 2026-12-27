@@ -365,18 +365,25 @@ describe('live app icon fetching and endpoint', () => {
   });
 
   it('persists live icons to disk so they keep serving after memory clear and app outage', async () => {
-    const first = await httpGet(appPort, '/api/apps/disk-cached-app/icon');
-    expect(first.status).toBe(200);
-    expect(first.body.equals(PNG_1X1)).toBe(true);
+    const prevReadOnly = process.env.READ_ONLY;
+    process.env.READ_ONLY = 'false';
+    try {
+      const first = await httpGet(appPort, '/api/apps/disk-cached-app/icon');
+      expect(first.status).toBe(200);
+      expect(first.body.equals(PNG_1X1)).toBe(true);
 
-    clearAppIconCache();
-    serveCacheTestUp = false;
+      clearAppIconCache();
+      serveCacheTestUp = false;
 
-    const afterRestart = await httpGet(appPort, '/api/apps/disk-cached-app/icon');
-    expect(afterRestart.status).toBe(200);
-    expect(afterRestart.body.equals(PNG_1X1)).toBe(true);
-    // Served from disk cache without needing to re-hit the stopped upstream.
-    expect(hits.get('/disk-app/')).toBe(1);
+      const afterRestart = await httpGet(appPort, '/api/apps/disk-cached-app/icon');
+      expect(afterRestart.status).toBe(200);
+      expect(afterRestart.body.equals(PNG_1X1)).toBe(true);
+      // Served from disk cache without needing to re-hit the stopped upstream.
+      expect(hits.get('/disk-app/')).toBe(1);
+    } finally {
+      if (prevReadOnly === undefined) delete process.env.READ_ONLY;
+      else process.env.READ_ONLY = prevReadOnly;
+    }
   });
 
   it('rejects plain-text favicons, oversized icons, unknown appIds, and demo mode requests with no-store on 404', async () => {

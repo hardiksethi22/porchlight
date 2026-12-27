@@ -7,7 +7,11 @@ export const SESSION_COOKIE_NAME = 'homelab_session';
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function isReadOnlyMode(): boolean {
-  return process.env.READ_ONLY === 'true' || process.env.READ_ONLY === '1';
+  // Safe by default: SSH terminals, file uploads, cron edits, and container controls stay off
+  // until an operator explicitly opts in with READ_ONLY=false (or READ_ONLY=0).
+  const raw = process.env.READ_ONLY?.trim().toLowerCase();
+  if (raw === 'false' || raw === '0') return false;
+  return true;
 }
 
 export function isTrustProxyAuth(): boolean {
