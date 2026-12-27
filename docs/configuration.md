@@ -162,11 +162,11 @@ process environment take precedence.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `HOST` | `127.0.0.1` | Bind address. Non-loopback addresses require authentication; see below. |
+| `HOST` | `127.0.0.1` and `::1` (unset) | Bind address. When unset or empty, listens on both loopback addresses and falls back to `127.0.0.1` if IPv6 is unavailable. Accepts an explicit IPv4, IPv6, or bracketed IPv6 literal (without a port), such as a Tailscale IPv6 address. Existing `.env` or compose files that set `HOST=127.0.0.1` stay IPv4-only until unset or changed. Non-loopback addresses require authentication; see below. |
 | `PORT` | `3000` | HTTP and WebSocket port. |
 | `CONFIG_PATH` | see above | Configuration file. `HOMELAB_CONFIG` is the legacy name. |
 | `DEMO_MODE` | unset | `true` for synthetic data. `HOMELAB_DEMO` is the legacy name. |
-| `READ_ONLY` | `false` | Disables SSH terminals, file uploads, secret writes, mode switching and poll-interval changes. It is **not** a substitute for authentication: telemetry, logs and files remain readable. |
+| `READ_ONLY` | `true` | Safe by default: disables SSH terminals, file uploads, job/script edits, container controls, secret writes, mode switching, poll-interval changes, and audit risk acknowledgements. Set `READ_ONLY=false` only to opt in to remote administration. It is **not** a substitute for authentication: telemetry, logs and files remain readable. |
 | `AUDIT_DATA_DIR` | `/app/data` if present, else `./data` | Where audit history and accepted risks are stored. |
 | `LOG_LEVEL` | `info` | Minimum server log level: `debug`, `info`, `warn` or `error`. `debug` also includes stack traces of logged errors. `warn` and `error` go to stderr, the rest to stdout. |
 | `LOG_FORMAT` | `text` | `text` for one human-readable line per entry (`<ISO time> LEVEL message key=value`), or `json` for one JSON object per line (`time`, `level`, `msg` and fields) for log collectors. |

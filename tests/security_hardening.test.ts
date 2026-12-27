@@ -1,5 +1,6 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
+import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import http, { type IncomingMessage } from 'node:http';
 import net from 'node:net';
@@ -11,18 +12,22 @@ import { WebSocket } from 'ws';
 import type { ServerConfig } from '../shared/types.js';
 import { makeHomelabConfig, makeServerConfig } from './fixtures.js';
 import {
+  DEFAULT_BIND_HOSTS,
   evaluateRequestAuth,
   extractProxyUser,
   getBindHost,
+  getBindHosts,
   getTrustedProxyIps,
   hashPasswordScrypt,
+  isLoopbackHost,
   isTrustedProxyRemoteAddress,
+  normalizeIp,
   SESSION_COOKIE_NAME,
   validateStartupSecurity,
 } from '../server/auth.js';
 import { loadHomelabConfig } from '../server/config.js';
 import { downloadServerFile, readLocalFile, readLocalRaw, readServerFile } from '../server/files.js';
-import { createAppRuntime } from '../server/index.js';
+import { createAppRuntime, listenOnHosts } from '../server/index.js';
 import { AuthRateLimiter, DEFAULT_RATE_LIMIT_WINDOW_MS } from '../server/rateLimit.js';
 import {
   closeAllPooledSshClients,
@@ -117,16 +122,48 @@ describe('Phase 1 Security Hardening — Finding 1: Proxy Header Spoofing & Bind
     );
   });
 
-  it('defaults HOST to 127.0.0.1 and normalizes ::ffff: and CIDR entries in TRUSTED_PROXY_IPS', async () => {
-    await withEnv({ HOST: undefined, TRUSTED_PROXY_IPS: '::ffff:10.88.0.1,100.64.0.0/10' }, () => {
+  it('defaults HOST to dual-stack loopback (127.0.0.1 and ::1), handles bracketed IPv6, and canonicalizes IPv6 in TRUSTED_PROXY_IPS', async () => {
+    await withEnv({ HOST: undefined, TRUSTED_PROXY_IPS: '::ffff:10.88.0.1,100.64.0.0/10,fd7a:115c:a1e0::1,::1' }, () => {
+      expect(getBindHosts()).toEqual([...DEFAULT_BIND_HOSTS]);
       expect(getBindHost()).toBe('127.0.0.1');
       expect(isTrustedProxyRemoteAddress('::ffff:10.88.0.1')).toBe(true);
+      expect(isTrustedProxyRemoteAddress('0:0:0:0:0:ffff:10.88.0.1')).toBe(true);
       expect(isTrustedProxyRemoteAddress('100.85.121.99')).toBe(true);
       expect(isTrustedProxyRemoteAddress('198.51.100.2')).toBe(false);
+      expect(isTrustedProxyRemoteAddress('0:0:0:0:0:0:0:1')).toBe(true);
+      expect(isTrustedProxyRemoteAddress('FD7A:115C:A1E0:0000::0001')).toBe(true);
+      expect(normalizeIp('[0:0:0:0:0:0:0:1]')).toBe('::1');
+      expect(normalizeIp('[FD7A:115C:A1E0:0::0001]')).toBe('fd7a:115c:a1e0::1');
     });
     await withEnv({ HOST: '100.85.121.99' }, () => {
+      expect(getBindHosts()).toEqual(['100.85.121.99']);
       expect(getBindHost()).toBe('100.85.121.99');
     });
+    await withEnv({ HOST: '[::1]' }, () => {
+      expect(getBindHosts()).toEqual(['::1']);
+      expect(getBindHost()).toBe('::1');
+    });
+    await withEnv({ HOST: '[fd7a:115c:a1e0::1]' }, () => {
+      expect(getBindHosts()).toEqual(['fd7a:115c:a1e0::1']);
+    });
+    await withEnv({ HOST: '[fe80::1%eth0]' }, () => {
+      expect(getBindHosts()).toEqual(['fe80::1%eth0']);
+    });
+    await withEnv({ HOST: '[::1]:3000' }, () => {
+      expect(() => getBindHosts()).toThrow(/Invalid bracketed IPv6 HOST/);
+    });
+    await withEnv({ HOST: '[not-an-ip]' }, () => {
+      expect(() => getBindHosts()).toThrow(/Invalid bracketed IPv6 HOST/);
+    });
+    expect(isLoopbackHost('127.0.0.1')).toBe(true);
+    expect(isLoopbackHost('::1')).toBe(true);
+    expect(isLoopbackHost('[::1]')).toBe(true);
+    expect(isLoopbackHost('[0:0:0:0:0:0:0:1]')).toBe(true);
+    expect(isLoopbackHost('::ffff:127.0.0.1')).toBe(true);
+    expect(isLoopbackHost('0.0.0.0')).toBe(false);
+    expect(isLoopbackHost('::')).toBe(false);
+    expect(isLoopbackHost('fd7a:115c:a1e0::1')).toBe(false);
+    expect(isLoopbackHost('[fd7a:115c:a1e0::1]')).toBe(false);
   });
 
   it('rejects spoofed proxy headers over HTTP and /ws/ssh when connecting IP is untrusted, while keeping password fallback', async () => {
@@ -254,10 +291,24 @@ describe('Phase 1 Security Hardening — Finding 2: Insecure Defaults & /api/mod
         expect(() => validateStartupSecurity({ bindHost: '0.0.0.0', demoMode: false })).toThrow(
           /Refusing to start/i,
         );
+        expect(() => validateStartupSecurity({ bindHost: '::', demoMode: false })).toThrow(
+          /Refusing to start/i,
+        );
+        expect(() => validateStartupSecurity({ bindHost: 'fd7a:115c:a1e0::1', demoMode: false })).toThrow(
+          /Refusing to start/i,
+        );
+        expect(() => validateStartupSecurity({ bindHost: '[fd7a:115c:a1e0::1]', demoMode: false })).toThrow(
+          /Refusing to start/i,
+        );
         expect(() => validateStartupSecurity({ bindHost: '100.85.121.99', demoMode: false })).toThrow(
           /READ_ONLY=true is NOT a substitute/i,
         );
         expect(() => validateStartupSecurity({ bindHost: '127.0.0.1', demoMode: false })).not.toThrow();
+        expect(() => validateStartupSecurity({ bindHost: '[::1]', demoMode: false })).not.toThrow();
+        expect(() => validateStartupSecurity({ bindHosts: ['127.0.0.1', '::1'], demoMode: false })).not.toThrow();
+        expect(() => validateStartupSecurity({ bindHosts: ['127.0.0.1', '::'], demoMode: false })).toThrow(
+          /Refusing to start/i,
+        );
         const demoRes = validateStartupSecurity({ bindHost: '0.0.0.0', demoMode: true });
         expect(demoRes.warning).toContain('DEMO_MODE');
       },
@@ -285,10 +336,12 @@ function rawHttpRequest(
   body?: string,
 ): Promise<{ status: number; body: string }> {
   const url = new URL(baseUrl);
+  const hostname =
+    url.hostname.startsWith('[') && url.hostname.endsWith(']') ? url.hostname.slice(1, -1) : url.hostname;
   return new Promise((resolve, reject) => {
     const req = http.request(
       {
-        hostname: url.hostname,
+        hostname,
         port: Number(url.port),
         path: reqPath,
         method,
@@ -442,6 +495,223 @@ describe('Phase 1 Security Hardening — Finding 3: Origin, Host & DNS Rebinding
         expect(badUpload.status).toBe(403);
       },
     );
+  });
+
+  it('supports dual-stack loopback (127.0.0.1 + ::1), disabled-IPv6 fallback, and bracketed IPv6 Host/Origin/WS checks', async () => {
+    // Verify fallback vs fatal behavior via injected mock server
+    const makeFakeServer = (failByHost: Record<string, string>) => {
+      return () => {
+        const ee = new EventEmitter();
+        let addr: net.AddressInfo | null = null;
+        return Object.assign(ee, {
+          listen(port: number, host: string) {
+            queueMicrotask(() => {
+              const code = failByHost[host];
+              if (code) {
+                const err = Object.assign(new Error(`listen ${code}`), { code });
+                ee.emit('error', err);
+              } else {
+                addr = { address: host, family: host.includes(':') ? 'IPv6' : 'IPv4', port: port || 43210 };
+                ee.emit('listening');
+              }
+            });
+            return ee;
+          },
+          address: () => addr,
+          close(cb?: () => void) {
+            cb?.();
+            return ee;
+          },
+          closeAllConnections() {},
+        }) as unknown as http.Server;
+      };
+    };
+
+    const dummyApp = {} as Parameters<typeof listenOnHosts>[0];
+    for (const code of ['EAFNOSUPPORT', 'EADDRNOTAVAIL', 'EPROTONOSUPPORT']) {
+      const bound = await listenOnHosts(dummyApp, ['127.0.0.1', '::1'], 0, {
+        allowSecondaryIpv6Fallback: true,
+        createServer: makeFakeServer({ '::1': code }),
+      });
+      expect(bound.boundHosts).toEqual(['127.0.0.1']);
+      expect(bound.ipv6FallbackWarning).toContain(code);
+    }
+
+    await expect(
+      listenOnHosts(dummyApp, ['127.0.0.1', '::1'], 0, {
+        allowSecondaryIpv6Fallback: true,
+        createServer: makeFakeServer({ '::1': 'EADDRINUSE' }),
+      }),
+    ).rejects.toMatchObject({ code: 'EADDRINUSE', bindHost: '::1' });
+
+    await expect(
+      listenOnHosts(dummyApp, ['::1'], 0, {
+        allowSecondaryIpv6Fallback: false,
+        createServer: makeFakeServer({ '::1': 'EAFNOSUPPORT' }),
+      }),
+    ).rejects.toMatchObject({ code: 'EAFNOSUPPORT', bindHost: '::1' });
+
+    // Real dual-stack loopback server check (handles hosts where ::1 is unavailable cleanly)
+    await withEnv(
+      {
+        CONFIG_PATH: path.resolve(process.cwd(), 'config/config.example.yaml'),
+        DEMO_MODE: 'true',
+        HOST: undefined,
+        TRUST_PROXY_AUTH: undefined,
+        ADMIN_PASSWORD_HASH: undefined,
+        ALLOWED_HOSTS: undefined,
+      },
+      async () => {
+        const loaded = loadHomelabConfig(process.cwd());
+        const { app, telemetry, config } = createAppRuntime(loaded);
+        let wss: ReturnType<typeof attachWebSockets> | undefined;
+        const bound = await listenOnHosts(app, getBindHosts(), 0, {
+          allowSecondaryIpv6Fallback: true,
+          onServer: (srv) => {
+            wss = attachWebSockets(srv, config, telemetry, wss);
+          },
+        });
+        try {
+          const ipv4Base = `http://127.0.0.1:${bound.port}`;
+          expect((await rawHttpRequest(ipv4Base, 'GET', '/api/health', {})).status).toBe(200);
+          expect(
+            await probeWsStatus(`ws://127.0.0.1:${bound.port}/ws/logs?serverId=cloud-node&container=immich-server`, {
+              Origin: ipv4Base,
+            }),
+          ).toBe(200);
+
+          if (bound.boundHosts.includes('::1')) {
+            const ipv6Base = `http://[::1]:${bound.port}`;
+            const ipv6WsBase = `ws://[::1]:${bound.port}`;
+            expect((await rawHttpRequest(ipv6Base, 'GET', '/api/health', {})).status).toBe(200);
+            // Valid bracketed IPv6 Host + matching canonical & non-canonical Origins
+            expect(
+              (
+                await rawHttpRequest(ipv6Base, 'POST', '/api/diagnostics/run', {
+                  Host: `[::1]:${bound.port}`,
+                  Origin: ipv6Base,
+                  'Content-Type': 'application/json',
+                }, JSON.stringify({}))
+              ).status,
+            ).toBe(200);
+            expect(
+              (
+                await rawHttpRequest(ipv6Base, 'POST', '/api/diagnostics/run', {
+                  Host: `[::1]:${bound.port}`,
+                  Origin: 'http://[::1]:9999',
+                  'Content-Type': 'application/json',
+                }, JSON.stringify({}))
+              ).status,
+            ).toBe(403);
+            expect(
+              await probeWsStatus(`${ipv6WsBase}/ws/logs?serverId=cloud-node&container=immich-server`, {
+                Host: `[::1]:${bound.port}`,
+                Origin: `http://[0:0:0:0:0:0:0:1]:${bound.port}`,
+              }),
+            ).toBe(200);
+            expect(
+              await probeWsStatus(`${ipv6WsBase}/ws/logs?serverId=cloud-node&container=immich-server`, {
+                Host: `[0:0:0:0:0:0:0:1]:${bound.port}`,
+                Origin: ipv6Base,
+              }),
+            ).toBe(200);
+            // Reject unbracketed IPv6 Host, mismatched port, cross-family Origin, and foreign DNS-rebinding Host
+            expect(
+              (await rawHttpRequest(ipv6Base, 'GET', '/api/config', { Host: `::1:${bound.port}` })).status,
+            ).toBe(403);
+            expect(
+              await probeWsStatus(`${ipv6WsBase}/ws/logs?serverId=cloud-node&container=immich-server`, {
+                Host: `[::1]:${bound.port}`,
+                Origin: 'http://[::1]:9999',
+              }),
+            ).toBe(403);
+            expect(
+              await probeWsStatus(`${ipv6WsBase}/ws/logs?serverId=cloud-node&container=immich-server`, {
+                Host: `[::1]:${bound.port}`,
+                Origin: ipv4Base,
+              }),
+            ).toBe(403);
+            expect(
+              (
+                await rawHttpRequest(ipv6Base, 'GET', '/api/config', {
+                  Host: `evil.attacker.example:${bound.port}`,
+                  Origin: `http://evil.attacker.example:${bound.port}`,
+                })
+              ).status,
+            ).toBe(403);
+          }
+        } finally {
+          telemetry.stop();
+          await Promise.all(
+            bound.servers.map(
+              (srv) =>
+                new Promise<void>((resolve) => {
+                  srv.close(() => resolve());
+                  srv.closeAllConnections?.();
+                }),
+            ),
+          );
+        }
+      },
+    );
+
+    // Rate limiter collapses equivalent IPv6 spellings into one bucket
+    const limiter = new AuthRateLimiter();
+    for (let i = 0; i < 5; i++) {
+      limiter.recordFailure('login', normalizeIp('0:0:0:0:0:0:0:1'));
+    }
+    expect(limiter.check('login', normalizeIp('::1')).limited).toBe(true);
+
+    // Verify Dockerfile HEALTHCHECK command normalizes IPv4, IPv6, bracketed IPv6, and wildcard binds
+    const dockerfile = fs.readFileSync(path.resolve(process.cwd(), 'Dockerfile'), 'utf8');
+    const hcMatch = dockerfile.match(/HEALTHCHECK[^\n]*\n\s*CMD sh -c '([^']+)'/);
+    expect(hcMatch).not.toBeNull();
+    const hcScript = hcMatch![1];
+    const tmpBin = fs.mkdtempSync(path.join(os.tmpdir(), 'porchlight-hc-'));
+    try {
+      const logFile = path.join(tmpBin, 'wget.log');
+      const fakeWget = path.join(tmpBin, 'wget');
+      fs.writeFileSync(
+        fakeWget,
+        `#!/bin/sh\nurl="$2"\necho "$url" >> "${logFile}"\nif [ "${'$'}{FAIL_V4:-0}" = "1" ]; then case "$url" in http://127.0.0.1:*) exit 1 ;; esac; fi\nexit 0\n`,
+        { mode: 0o755 },
+      );
+      const runHc = (hostEnv: string | undefined, portEnv = '3000', failV4 = false) => {
+        fs.writeFileSync(logFile, '');
+        const res = spawnSync('sh', ['-c', hcScript], {
+          env: {
+            PATH: `${tmpBin}:${process.env.PATH ?? ''}`,
+            PORT: portEnv,
+            ...(failV4 ? { FAIL_V4: '1' } : {}),
+            ...(hostEnv === undefined ? {} : { HOST: hostEnv }),
+          },
+          encoding: 'utf8',
+        });
+        return {
+          status: res.status,
+          urls: fs.readFileSync(logFile, 'utf8').trim().split('\n').filter(Boolean),
+        };
+      };
+      expect(runHc(undefined).urls).toEqual(['http://127.0.0.1:3000/api/health']);
+      expect(runHc(undefined, '3000', true)).toEqual({
+        status: 0,
+        urls: ['http://127.0.0.1:3000/api/health', 'http://[::1]:3000/api/health'],
+      });
+      expect(runHc('').urls).toEqual(['http://127.0.0.1:3000/api/health']);
+      expect(runHc('0.0.0.0').urls).toEqual(['http://127.0.0.1:3000/api/health']);
+      expect(runHc('::').urls).toEqual(['http://127.0.0.1:3000/api/health']);
+      expect(runHc('::', '3000', true)).toEqual({
+        status: 0,
+        urls: ['http://127.0.0.1:3000/api/health', 'http://[::1]:3000/api/health'],
+      });
+      expect(runHc('127.0.0.1').urls).toEqual(['http://127.0.0.1:3000/api/health']);
+      expect(runHc('::1').urls).toEqual(['http://[::1]:3000/api/health']);
+      expect(runHc('[::1]').urls).toEqual(['http://[::1]:3000/api/health']);
+      expect(runHc('fd7a:115c:a1e0::1', '3456').urls).toEqual(['http://[fd7a:115c:a1e0::1]:3456/api/health']);
+      expect(runHc('[fd7a:115c:a1e0::1]', '3456').urls).toEqual(['http://[fd7a:115c:a1e0::1]:3456/api/health']);
+    } finally {
+      fs.rmSync(tmpBin, { recursive: true, force: true });
+    }
   });
 
   it('requires exact origin entries in ALLOWED_ORIGINS and supports Vite dev proxy Host forwarding', async () => {

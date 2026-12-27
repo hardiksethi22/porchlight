@@ -124,4 +124,28 @@ describe('startup failures are actionable and exit cleanly', () => {
     expect(stderr).toMatch(/\[homelab-dashboard\] Refusing to start: /);
     expect(stderr).not.toMatch(STACK_FRAME);
   });
+
+  it('refuses an unauthenticated live IPv6 wildcard bind (HOST=::) cleanly', async () => {
+    const { code, stderr } = await startServer({
+      CONFIG_PATH: EXAMPLE_CONFIG,
+      DEMO_MODE: 'false',
+      HOST: '::',
+      PORT: '0',
+    });
+    expect(code).toBe(1);
+    expect(stderr).toMatch(/\[homelab-dashboard\] Refusing to start: .*::/);
+    expect(stderr).not.toMatch(STACK_FRAME);
+  });
+
+  it('rejects a malformed bracketed IPv6 HOST with a port cleanly', async () => {
+    const { code, stderr } = await startServer({
+      CONFIG_PATH: EXAMPLE_CONFIG,
+      DEMO_MODE: 'true',
+      HOST: '[::1]:3000',
+      PORT: '0',
+    });
+    expect(code).toBe(1);
+    expect(stderr).toContain('Invalid bracketed IPv6 HOST value');
+    expect(stderr).not.toMatch(STACK_FRAME);
+  });
 });

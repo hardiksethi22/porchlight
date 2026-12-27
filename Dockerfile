@@ -19,7 +19,7 @@ RUN npm run build
 FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-ENV HOST=127.0.0.1
+# Leave HOST unset so the server binds both 127.0.0.1 and ::1 (falling back to 127.0.0.1 if IPv6 is disabled).
 ENV PORT=3000
 
 # GNU coreutils provides full `df -kP -T -x ...` support for Linux host/NFS volume probes
@@ -51,7 +51,7 @@ USER node
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
-  CMD sh -c 'H="${HOST:-127.0.0.1}"; if [ "$H" = "0.0.0.0" ] || [ "$H" = "::" ]; then H=127.0.0.1; fi; case "$H" in *:*) H="[$H]" ;; esac; wget -qO- "http://${H}:${PORT:-3000}/api/health" >/dev/null || exit 1'
+  CMD sh -c 'P="${PORT:-3000}"; H="${HOST:-}"; H="${H#[}"; H="${H%]}"; if [ -z "$H" ] || [ "$H" = "0.0.0.0" ] || [ "$H" = "::" ]; then wget -qO- "http://127.0.0.1:${P}/api/health" >/dev/null 2>&1 || wget -qO- "http://[::1]:${P}/api/health" >/dev/null 2>&1; else case "$H" in *:*) H="[$H]" ;; esac; wget -qO- "http://${H}:${P}/api/health" >/dev/null 2>&1; fi || exit 1'
 
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["node", "dist/server/server/index.js"]

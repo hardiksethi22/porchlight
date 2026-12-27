@@ -12,9 +12,13 @@ NAME="tht-smoke-$$"
 VOLUME="${NAME}-data"
 BASE="http://127.0.0.1:${PORT}"
 INDEX_FILE="$(mktemp)"
+HC_CONTAINERS=()
 
 cleanup() {
   docker rm -f "$NAME" >/dev/null 2>&1 || true
+  if [ "${#HC_CONTAINERS[@]}" -gt 0 ]; then
+    docker rm -f "${HC_CONTAINERS[@]}" >/dev/null 2>&1 || true
+  fi
   docker volume rm "$VOLUME" >/dev/null 2>&1 || true
   rm -f "$INDEX_FILE"
 }
@@ -89,5 +93,43 @@ code="$(docker inspect -f '{{.State.ExitCode}}' "$NAME")"
 logs="$(docker logs "$NAME" 2>&1)"
 grep -q 'SIGTERM received' <<<"$logs" || fail "SIGTERM not handled by the app"
 echo "ok   graceful SIGTERM shutdown"
+
+check_healthcheck_bind() {
+  local label="$1"
+  local host_arg="${2-}"
+  local hc_name="${NAME}-hc-${label}"
+  local -a env_args=(-e DEMO_MODE=true -e HOMELAB_SECRETS=/app/data/secrets.json)
+  if [ -n "$host_arg" ]; then
+    env_args+=(-e "HOST=${host_arg}")
+  fi
+  HC_CONTAINERS+=("$hc_name")
+  docker run -d --name "$hc_name" \
+    --read-only --tmpfs /tmp \
+    --cap-drop ALL --security-opt no-new-privileges:true \
+    -v "$VOLUME":/app/data \
+    "${env_args[@]}" \
+    "$IMAGE" >/dev/null
+
+  local hc_status=""
+  for _ in $(seq 1 30); do
+    hc_status="$(docker inspect -f '{{.State.Health.Status}}' "$hc_name")"
+    [ "$hc_status" = "healthy" ] && break
+    sleep 2
+  done
+  if [ "$hc_status" != "healthy" ]; then
+    echo "FAIL: healthcheck for HOST=${host_arg:-<unset>} is '${hc_status}'" >&2
+    docker inspect -f '{{json .State.Health.Log}}' "$hc_name" >&2 || true
+    docker logs "$hc_name" 2>&1 | tail -20 >&2 || true
+    exit 1
+  fi
+  local listen_line
+  listen_line="$(docker logs "$hc_name" 2>&1 | grep 'listening on' | tail -1 || true)"
+  echo "ok   healthcheck healthy (HOST=${host_arg:-<unset>}): ${listen_line}"
+  docker rm -f "$hc_name" >/dev/null 2>&1 || true
+}
+
+check_healthcheck_bind "unset" ""
+check_healthcheck_bind "ipv4" "127.0.0.1"
+check_healthcheck_bind "ipv6" "::1"
 
 echo "container smoke test passed for ${IMAGE}"

@@ -18,7 +18,7 @@ services:
     # Host networking lets the dashboard reach Tailscale (100.x), LAN hosts, and 127.0.0.1:2375 directly
     network_mode: host
     environment:
-      - HOST=${HOST:-127.0.0.1}
+      - HOST=${HOST:-}
       - PORT=${PORT:-3000}
       - CONFIG_PATH=${CONFIG_PATH:-/app/config/config.yaml}
       - HOMELAB_SECRETS=${HOMELAB_SECRETS:-/app/data/secrets.json}

@@ -68,7 +68,7 @@ Out of scope, because they are documented behavior (see the
 
 ## Security model in brief
 
-- The server binds `127.0.0.1` by default and refuses to start in live mode on another address
+- The server binds `127.0.0.1` and `::1` by default (falling back to `127.0.0.1` if IPv6 is unavailable) and refuses to start in live mode on another address
   without authentication.
 - Authentication is a built-in password (bcrypt or scrypt, rate-limited) or a trusted proxy that
   supplies the user's identity (Tailscale Serve or SSO).
