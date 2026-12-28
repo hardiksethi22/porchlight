@@ -7,6 +7,8 @@ releases may contain behaviour changes; they are always listed under **Changed**
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
 ### Changed
 
 - When `HOST` is unset or empty, the server now binds both `127.0.0.1` and
@@ -17,6 +19,20 @@ releases may contain behaviour changes; they are always listed under **Changed**
   Tailscale IPv6 address) are now accepted without a port, and the container
   `HEALTHCHECK` probes both `127.0.0.1` and `[::1]` when `HOST` is unset or
   wildcard.
+
+### Fixed
+
+- Reduced polling CPU overhead by reading local Linux `/proc` metrics in-process,
+  restricting the fast 2.5 s Tailscale watch loop to local CLI IPC, and adding
+  a 5-minute cooldown after local `tailscale` `ENOENT` failures.
+- Recognized Docker `created` container state (alongside `exited`) so stopped
+  `media-stack` containers remain marked as killed.
+
+## [0.1.0] - 2026-12-04
+
+Initial open-source release: multi-host dashboard, Docker monitoring, Tailmesh
+topology and policy analysis, Security Audit, Privacy Mode, SSH terminal, file
+explorer and demo mode.
 
 ### Added
 
@@ -207,11 +223,6 @@ releases may contain behaviour changes; they are always listed under **Changed**
 - Pin an image with `PORCHLIGHT_VERSION=<version> docker compose up -d`; roll back by
   setting the previous version. See [docs/operations.md](docs/operations.md).
 
-## [0.1.0] - 2026-12-04
-
-Initial open-source release: multi-host dashboard, Docker monitoring, Tailmesh
-topology and policy analysis, Security Audit, Privacy Mode, SSH terminal, file
-explorer and demo mode.
-
-[Unreleased]: https://github.com/hardiksethi22/porchlight/compare/ad68494...HEAD
-[0.1.0]: https://github.com/hardiksethi22/porchlight/commit/ad68494
+[Unreleased]: https://github.com/hardiksethi22/porchlight/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/hardiksethi22/porchlight/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/hardiksethi22/porchlight/compare/ad68494...v0.1.0

@@ -1,6 +1,6 @@
 {
   "name": "porchlight",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Config-driven homelab command center with multi-host telemetry, interactive service topology flows, live Docker logs & image updates, and in-browser SSH terminals.",
   "private": false,
   "license": "MIT",
