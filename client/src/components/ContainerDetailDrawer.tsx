@@ -125,22 +125,22 @@ export const ContainerDetailDrawer: React.FC<ContainerDetailDrawerProps> = ({
               onClose();
               onOpenLogs(container.serverId, container.name);
             }}
-            className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer"
+            className="liquid-pill inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium cursor-pointer"
           >
-            <ScrollText className="w-3.5 h-3.5" /> Stream Logs
+            <ScrollText className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Stream Logs
           </button>
           <button
             type="button"
             onClick={() => void handleCopyPull()}
-            className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+            className="surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer"
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" /> Copied Pull
+                <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400" /> Copied Pull
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5" /> Copy Pull
+                <Copy className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Copy Pull
               </>
             )}
           </button>
@@ -148,33 +148,33 @@ export const ContainerDetailDrawer: React.FC<ContainerDetailDrawerProps> = ({
             <a
               {...privacy.linkProps(linkedApp.url)}
               title={privacy.enabled ? privacy.redactUrl(linkedApp.url) : linkedApp.url}
-              className="ml-auto surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1"
+              className="sm:ml-auto surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium ink-1"
             >
-              Open App <ExternalLink className="w-3.5 h-3.5" />
+              Open App <ExternalLink className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             </a>
           )}
         </>
       }
     >
-      <div className="space-y-3 text-xs">
+      <div className="space-y-3 text-[13px] sm:text-xs">
         {(container.privileged === true || container.health !== 'none' || hasUpdate) && (
           <div className="flex flex-wrap items-center gap-1.5">
             {container.health !== 'none' && (
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${healthBadgeClass}`}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium ${healthBadgeClass}`}
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${stateDotClass}`} />
+                <span className={`h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full ${stateDotClass}`} />
                 {container.health}
               </span>
             )}
             {container.privileged === true && (
-              <span className="pill-err inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium">
-                <ShieldAlert className="w-3 h-3" /> Privileged
+              <span className="pill-err inline-flex items-center gap-1 rounded-full border px-2.5 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium">
+                <ShieldAlert className="w-4 h-4 sm:w-3 sm:h-3" /> Privileged
               </span>
             )}
             {hasUpdate && upd && (
-              <span className="pill-warn inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium font-mono">
-                <ArrowUpCircle className="w-3 h-3" />
+              <span className="pill-warn inline-flex items-center gap-1 rounded-full border px-2.5 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium font-mono">
+                <ArrowUpCircle className="w-4 h-4 sm:w-3 sm:h-3" />
                 {formatImageUpdateLabel(upd)}
               </span>
             )}
@@ -182,14 +182,14 @@ export const ContainerDetailDrawer: React.FC<ContainerDetailDrawerProps> = ({
         )}
 
         <div className="liquid-glass-subtle rounded-2xl divide-y divide-white/[0.06] overflow-hidden">
-          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
             <span className="ink-3">Runtime Status</span>
             <span className="inline-flex items-center gap-1.5 font-mono font-medium ink-1 text-right">
               <span className={`h-2 w-2 shrink-0 rounded-full ${stateDotClass}`} />
               {container.status || container.state}
             </span>
           </div>
-          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
             <span className="ink-3">CPU / Memory</span>
             <span className="font-mono font-medium ink-1 text-right tabular-nums">
               {formatPercent(container.cpuPercent)} ·{' '}
@@ -197,30 +197,30 @@ export const ContainerDetailDrawer: React.FC<ContainerDetailDrawerProps> = ({
               {container.memoryLimitMb ? ` / ${formatMemoryMb(container.memoryLimitMb)}` : ''}
             </span>
           </div>
-          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
             <span className="ink-3">Network Mode</span>
             <span className="font-mono font-medium ink-1 text-right">
               {privacy.redactText(networkMode)}
             </span>
           </div>
           {linkedApp && (
-            <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+            <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
               <span className="ink-3">Linked Service</span>
               <span className="font-medium ink-1 text-right truncate max-w-[220px]">
                 {privacy.redactText(linkedApp.name)}
               </span>
             </div>
           )}
-          <div className="px-4 py-2.5 space-y-1">
+          <div className="px-4 py-3 sm:py-2.5 space-y-1">
             <div className="flex items-center justify-between gap-2">
               <span className="ink-3">Image</span>
               {upd?.status === 'up-to-date' && (
-                <span className="font-mono text-[11px] ink-3">
+                <span className="font-mono text-xs sm:text-[11px] ink-3">
                   up to date{upd.currentTag ? ` · :${upd.currentTag}` : ''}
                 </span>
               )}
               {hasUpdate && upd && (
-                <span className="font-mono text-[11px] text-amber-400">
+                <span className="font-mono text-xs sm:text-[11px] text-amber-400">
                   {upd.source} · {formatImageUpdateLabel(upd)}
                 </span>
               )}
@@ -231,12 +231,12 @@ export const ContainerDetailDrawer: React.FC<ContainerDetailDrawerProps> = ({
 
         {container.networks.length > 0 && (
           <div className="liquid-glass-subtle rounded-2xl p-3.5 space-y-2">
-            <span className="text-[11px] uppercase tracking-wider ink-3 block">
+            <span className="text-xs sm:text-[11px] uppercase tracking-wider ink-3 block">
               Networks ({container.networks.length})
             </span>
             <div className="flex flex-wrap gap-1.5">
               {container.networks.map((net) => (
-                <span key={net} className="surface-chip rounded-md px-2 py-0.5 font-mono ink-1">
+                <span key={net} className="surface-chip rounded-md px-2.5 sm:px-2 py-1 sm:py-0.5 font-mono text-xs ink-1">
                   {privacy.redactText(net)}
                 </span>
               ))}
@@ -246,12 +246,12 @@ export const ContainerDetailDrawer: React.FC<ContainerDetailDrawerProps> = ({
 
         {container.ports.length > 0 && (
           <div className="liquid-glass-subtle rounded-2xl p-3.5 space-y-2">
-            <span className="text-[11px] uppercase tracking-wider ink-3 block">
+            <span className="text-xs sm:text-[11px] uppercase tracking-wider ink-3 block">
               Ports ({container.ports.length})
             </span>
             <div className="flex flex-wrap gap-1.5">
               {container.ports.map((p) => (
-                <span key={p} className="surface-chip rounded-md px-2 py-0.5 font-mono ink-1 tabular-nums">
+                <span key={p} className="surface-chip rounded-md px-2.5 sm:px-2 py-1 sm:py-0.5 font-mono text-xs ink-1 tabular-nums">
                   {p}
                 </span>
               ))}
@@ -261,10 +261,10 @@ export const ContainerDetailDrawer: React.FC<ContainerDetailDrawerProps> = ({
 
         {container.mounts.length > 0 && (
           <div className="liquid-glass-subtle rounded-2xl p-3.5 space-y-2">
-            <span className="text-[11px] uppercase tracking-wider ink-3 block">
+            <span className="text-xs sm:text-[11px] uppercase tracking-wider ink-3 block">
               Volume Mounts ({container.mounts.length})
             </span>
-            <div className="space-y-1 font-mono text-[11px] ink-2">
+            <div className="space-y-1.5 sm:space-y-1 font-mono text-xs sm:text-[11px] ink-2">
               {container.mounts.map((m) => (
                 <p key={m} className="break-all" title={privacy.redactPath(m)}>
                   {privacy.redactPath(m)}

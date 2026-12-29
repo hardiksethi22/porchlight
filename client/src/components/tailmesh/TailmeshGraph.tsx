@@ -148,7 +148,7 @@ const TailmeshPeerNode: React.FC<NodeProps<Node<PeerNodeData>>> = ({ data, dragg
           ? 'cursor-grabbing'
           : 'cursor-grab [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--surface-border-strong)]'
       } ${
-        dimmed ? 'opacity-35' : !peer.online ? 'opacity-70' : ''
+        dimmed ? 'opacity-35' : ''
       } ${isSelected ? 'ring-2 ring-[var(--focus-ring)] border-[var(--surface-border-strong)]' : ''}`}
     >
       <Handle type="target" position={Position.Left} className={HIDDEN_HANDLE} />
@@ -353,9 +353,9 @@ const TailmeshEdgeRenderer: React.FC<EdgeProps<Edge<MeshEdgeData>>> = ({
                   : 'edge-label-pill hover:border-[var(--surface-border-strong)]'
             } ${data.isSelected ? 'ring-2 ring-[var(--focus-ring)]' : ''}`}
           >
-            {isBlocked && <ShieldOff aria-hidden="true" className="mr-1 h-2.5 w-2.5" />}
+            {isBlocked && <ShieldOff aria-hidden="true" className="mr-1 h-3 w-3" />}
             {!isBlocked && meshEdge.ruleType === 'grant' && (
-              <Shield aria-hidden="true" className="mr-1 h-2.5 w-2.5 text-emerald-300" />
+              <Shield aria-hidden="true" className="mr-1 h-3 w-3 text-emerald-300" />
             )}
             {chipText}
             {meshEdge.conditional && <ShieldQuestion aria-hidden="true" className="ml-1 h-3 w-3 text-amber-300" />}
@@ -861,9 +861,9 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
           <button
             type="button"
             onClick={() => setIsFullscreen(true)}
-            className="liquid-pill inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold ink-1 cursor-pointer"
+            className="liquid-pill inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold ink-1 cursor-pointer"
           >
-            <Expand className="w-4 h-4 shrink-0" />
+            <Expand className="w-5 h-5 shrink-0" />
             <span>Open Interactive Map</span>
           </button>
         </div>
@@ -929,23 +929,23 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                       : 'badge-sky';
 
                 return (
-                  <div key={peer.id} className="space-y-1.5">
+                  <div key={peer.id} className="space-y-2">
                     <button
                       type="button"
                       onClick={() => onSelectPeer(peer)}
                       aria-pressed={isSelected}
-                      className={`liquid-glass card-interactive flex w-full flex-col gap-2 rounded-2xl p-3.5 text-left cursor-pointer ${
+                      className={`liquid-glass card-interactive flex w-full flex-col gap-2.5 rounded-2xl p-4 text-left cursor-pointer ${
                         isSelected ? 'ring-2 ring-[var(--focus-ring)] border-[var(--surface-border-strong)]' : ''
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2.5 min-w-0">
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex items-center gap-2.5 min-w-0">
                           <span
                             aria-hidden="true"
                             className={`h-2.5 w-2.5 shrink-0 rounded-full ${peer.online ? 'bg-emerald-400' : 'bg-zinc-600'}`}
                           />
                           <div className="min-w-0">
-                            <div className="truncate text-sm font-semibold ink-1">{dispName}</div>
+                            <div className="truncate text-[15px] font-semibold leading-snug ink-1">{dispName}</div>
                             <div className="mt-0.5 flex items-center gap-1.5 font-mono text-xs ink-3">
                               <span className="truncate">{dispIp}</span>
                               <span aria-hidden="true">·</span>
@@ -960,47 +960,47 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                               {Math.round(peer.latencyMs)} ms
                             </span>
                           )}
-                          <ChevronRight className="w-4 h-4 ink-3" aria-hidden="true" />
+                          <ChevronRight className="w-5 h-5 ink-3" aria-hidden="true" />
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${transportClass}`}>
+                        <span className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${transportClass}`}>
                           {transportLabel}
                         </span>
                         {peer.tags.map((t) => (
-                          <span key={t} className="badge-lavender shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 font-mono text-[11px]">
+                          <span key={t} className="badge-lavender shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 font-mono text-xs">
                             {t}
                           </span>
                         ))}
                         {isOrigin && (
                           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-emerald-300">
-                            <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+                            <Compass className="w-4 h-4" aria-hidden="true" />
                             Origin
                           </span>
                         )}
                         {peer.approvedRoutes.length > 0 && (
                           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-amber-300">
-                            <Waypoints className="w-3.5 h-3.5" aria-hidden="true" />
+                            <Waypoints className="w-4 h-4" aria-hidden="true" />
                             Subnet router
                           </span>
                         )}
                         {peer.exitNodeOption && (
                           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-sky-300">
-                            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                            <Globe className="w-4 h-4" aria-hidden="true" />
                             Exit node
                           </span>
                         )}
                         {expiringSoon && (
                           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-amber-300">
-                            <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                            <KeyRound className="w-4 h-4" aria-hidden="true" />
                             Key expiring
                           </span>
                         )}
                       </div>
 
                       {counts && (counts.direct > 0 || counts.derp > 0 || (showBlockedBoundaries && counts.blocked > 0)) && (
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--surface-border)] pt-2 font-mono text-[11px] ink-3 tabular-nums">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--surface-border)] pt-2 font-mono text-xs ink-3 tabular-nums">
                           {counts.direct > 0 && (
                             <span className="text-emerald-300">{counts.direct} direct link{counts.direct === 1 ? '' : 's'}</span>
                           )}
@@ -1017,19 +1017,19 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                     {routerSubnets.map((zone) => (
                       <div
                         key={zone.id}
-                        className="liquid-glass-subtle ml-4 flex items-center justify-between gap-2 rounded-xl border border-dashed border-amber-400/35 px-3 py-2.5"
+                        className="liquid-glass-subtle ml-4 flex items-center justify-between gap-2 rounded-xl border border-dashed border-amber-400/35 px-3.5 py-3"
                       >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Network className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Network className="w-5 h-5 shrink-0 text-amber-300" aria-hidden="true" />
                           <div className="min-w-0">
-                            <div className="truncate font-mono text-xs font-semibold ink-1">
+                            <div className="truncate font-mono text-[13px] font-semibold ink-1">
                               {privacy.redactText(zone.cidr)}
                             </div>
-                            <div className="text-[11px] ink-3">LAN subnet</div>
+                            <div className="text-xs ink-3">LAN subnet</div>
                           </div>
                         </div>
                         <span
-                          className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                          className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                             zone.approved ? 'pill-ok' : 'pill-warn'
                           }`}
                         >
@@ -1077,7 +1077,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                 type="button"
                 onClick={() => setIsFullscreen(false)}
                 aria-label="Exit Fullscreen Graph"
-                className="liquid-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ink-1 cursor-pointer shrink-0"
+                className="liquid-pill inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold ink-1 cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" />
                 <span>Exit Map</span>
@@ -1125,11 +1125,11 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                   aria-pressed={springEnabled}
                   onClick={() => setSpringEnabled((v) => !v)}
                   title="Toggle springy connected node physics while dragging"
-                  className={`inline-flex min-h-[36px] sm:min-h-[30px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium cursor-pointer shrink-0 transition ${
+                  className={`inline-flex min-h-[40px] sm:min-h-[30px] items-center gap-1.5 rounded-full px-3.5 sm:px-3 py-1 text-xs font-medium cursor-pointer shrink-0 transition ${
                     springEnabled ? 'liquid-pill ink-1' : 'surface-chip ink-3 hover:ink-1'
                   }`}
                 >
-                  <Waves className="w-3.5 h-3.5" />
+                  <Waves className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   <span>Spring</span>
                 </button>
                 {hasMoved && (
@@ -1137,9 +1137,9 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                     type="button"
                     onClick={resetLayout}
                     title="Spring nodes back to default layout"
-                    className="surface-chip inline-flex min-h-[36px] sm:min-h-[30px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ink-2 hover:ink-1 cursor-pointer shrink-0 transition"
+                    className="surface-chip inline-flex min-h-[40px] sm:min-h-[30px] items-center gap-1.5 rounded-full px-3.5 sm:px-3 py-1 text-xs font-medium ink-2 hover:ink-1 cursor-pointer shrink-0 transition"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
+                    <RotateCcw className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                     <span>Reset</span>
                   </button>
                 )}
@@ -1152,9 +1152,9 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                 aria-pressed={isFullscreen}
                 aria-label="Open Fullscreen Graph"
                 title="Open Fullscreen Graph"
-                className="surface-chip inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ink-1 cursor-pointer shrink-0"
+                className="surface-chip inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-1.5 rounded-full px-3.5 sm:px-3 py-1 text-xs font-medium ink-1 cursor-pointer shrink-0"
               >
-                <Expand className="w-3.5 h-3.5" />
+                <Expand className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 <span>Fullscreen</span>
               </button>
             )}
@@ -1168,7 +1168,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                 type="button"
                 aria-pressed={showSubnetZones}
                 onClick={onToggleSubnetZones}
-                className={`rounded-full border px-3 py-1 min-h-[32px] text-xs font-medium cursor-pointer transition ${
+                className={`rounded-full border px-3.5 py-1 min-h-[40px] text-xs font-medium cursor-pointer transition ${
                   showSubnetZones ? 'badge-peach' : 'surface-chip ink-3'
                 }`}
               >
@@ -1180,7 +1180,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                 type="button"
                 aria-pressed={showAclPorts}
                 onClick={onToggleAclPorts}
-                className={`rounded-full border px-3 py-1 min-h-[32px] text-xs font-medium cursor-pointer transition ${
+                className={`rounded-full border px-3.5 py-1 min-h-[40px] text-xs font-medium cursor-pointer transition ${
                   showAclPorts ? 'badge-sky' : 'surface-chip ink-3'
                 }`}
               >
@@ -1192,7 +1192,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                 type="button"
                 aria-pressed={showBlockedBoundaries}
                 onClick={onToggleBlockedBoundaries}
-                className={`rounded-full border px-3 py-1 min-h-[32px] text-xs font-medium cursor-pointer transition ${
+                className={`rounded-full border px-3.5 py-1 min-h-[40px] text-xs font-medium cursor-pointer transition ${
                   showBlockedBoundaries ? 'pill-err' : 'surface-chip ink-3'
                 }`}
               >

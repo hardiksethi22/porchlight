@@ -155,7 +155,7 @@ const PolicyColumnHeaderNode: React.FC<NodeProps<Node<{ title: string; subtitle:
     className="pointer-events-none flex flex-col justify-end border-b border-[var(--surface-border)] pb-1.5 px-1"
     style={{ width: POLICY_CARD_W, height: POLICY_HEADER_H }}
   >
-    <div className="text-[10.5px] leading-4 font-semibold uppercase tracking-widest ink-3">{data.title}</div>
+    <div className="text-[11px] leading-4 font-semibold uppercase tracking-widest ink-3">{data.title}</div>
     <div className="text-[11px] leading-4 ink-2 truncate">{data.subtitle}</div>
   </div>
 );
@@ -217,14 +217,14 @@ const PolicyBlueprintNode: React.FC<NodeProps<Node<PolicyDiagramNodeData>>> = ({
 
       <div className="flex h-8 items-center gap-2 min-w-0">
         <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border ${TONE_CLASSES[data.tone]}`}>
-          <Icon className="w-3.5 h-3.5" />
+          <Icon className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
         </span>
         <div className="min-w-0">
           <div className="truncate font-mono text-xs leading-4 font-semibold ink-1">
             {privacy.redactText(data.title)}
           </div>
           {data.subtitle && (
-            <div className="truncate text-[10.5px] leading-4 ink-3">{privacy.redactText(data.subtitle)}</div>
+            <div className="truncate text-[11px] leading-4 ink-3">{privacy.redactText(data.subtitle)}</div>
           )}
         </div>
       </div>
@@ -350,7 +350,7 @@ const PolicyFlowEdge: React.FC<EdgeProps<Edge<PolicyDiagramEdgeData>>> = ({
             transform: `translate(-50%, -50%) translate(${midX}px, ${midY}px)`,
             pointerEvents: 'all',
           }}
-          className={`nodrag nopan rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold backdrop-blur-md shadow-md cursor-pointer motion-safe:transition-[transform,border-color,background-color] motion-reduce:transition-[border-color,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:scale-105 whitespace-nowrap ${
+          className={`nodrag nopan rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold backdrop-blur-md shadow-md cursor-pointer motion-safe:transition-[transform,border-color,background-color] motion-reduce:transition-[border-color,background-color] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:scale-105 whitespace-nowrap ${
             cfg.pillClass
           } ${data.isSelected ? 'ring-2 ring-white/60' : ''}`}
         >
@@ -1035,7 +1035,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
             <button
               type="button"
               onClick={() => setIsFullscreen(false)}
-              className="liquid-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ink-1 cursor-pointer shrink-0"
+              className="liquid-pill inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold ink-1 cursor-pointer shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Exit Diagram</span>
@@ -1069,9 +1069,9 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
           <button
             type="button"
             onClick={() => setIsFullscreen(true)}
-            className="liquid-pill inline-flex min-h-[38px] sm:min-h-[30px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ink-1 cursor-pointer shrink-0"
+            className="liquid-pill inline-flex min-h-[44px] sm:min-h-[30px] items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-1.5 sm:py-1 text-sm sm:text-xs font-semibold ink-1 cursor-pointer shrink-0"
           >
-            <Expand className="w-3.5 h-3.5" />
+            <Expand className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             <span>{staticDiagram ? 'Open Interactive' : 'Fullscreen'}</span>
           </button>
         )}
@@ -1150,27 +1150,27 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
       {/* Top Architecture Summary Strip */}
       <section className="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <div className="surface-chip flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--surface-border)]">
-              <FileCode2 className="w-4 h-4 ink-1" />
+          <div className="flex items-start gap-3 sm:gap-2.5 min-w-0">
+            <div className="surface-chip flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--surface-border)]">
+              <FileCode2 className="w-5 h-5 sm:w-4 sm:h-4 ink-1" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm sm:text-base font-semibold tracking-tight ink-1">
+                <h3 className="text-[15px] sm:text-base font-semibold tracking-tight ink-1">
                   Tailscale Policy & Zero-Trust Blueprint
                 </h3>
-                <span className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10.5px]">
+                <span className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-0.5 font-mono text-xs sm:text-[10.5px]">
                   {policy.source}
                 </span>
                 <span
-                  className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10.5px] ${
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-0.5 font-mono text-xs sm:text-[10.5px] ${
                     policy.warnings.length === 0 ? 'pill-ok' : 'pill-warn'
                   }`}
                 >
                   {policy.warnings.length === 0 ? 'Hygiene Clean' : `${policy.warnings.length} warnings`}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs ink-2">
+              <p className="mt-0.5 text-[13px] sm:text-xs ink-2">
                 Interactive map of tag delegation, ACLs, L7 Grants, Tailscale SSH checks, auto-approved routes & isolation probes.
               </p>
             </div>
@@ -1181,7 +1181,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
             <div
               role="group"
               aria-label="Filter policy layers"
-              className="surface-chip flex flex-wrap items-center gap-0.5 rounded-2xl p-1 max-w-full"
+              className="surface-chip flex flex-wrap items-center gap-1 sm:gap-0.5 rounded-2xl p-1 max-w-full"
             >
               {(
                 [
@@ -1196,7 +1196,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
                   key={item.id}
                   type="button"
                   onClick={() => setLayerFilter(item.id)}
-                  className={`rounded-xl px-2.5 py-1 min-h-[30px] text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
+                  className={`rounded-xl px-3 sm:px-2.5 py-1.5 sm:py-1 min-h-[40px] sm:min-h-[30px] text-xs sm:text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
                     layerFilter === item.id ? 'liquid-pill ink-1' : 'ink-2 hover:ink-1'
                   }`}
                 >
@@ -1206,25 +1206,25 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
             </div>
 
             {/* Canvas vs Pipeline Switcher */}
-            <div className="surface-chip flex items-center gap-0.5 rounded-xl p-0.5 shrink-0">
+            <div className="surface-chip flex items-center gap-0.5 rounded-xl p-1 sm:p-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setViewStyle('graph')}
-                className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium cursor-pointer transition ${
+                className={`inline-flex min-h-[40px] sm:min-h-[30px] items-center gap-1.5 sm:gap-1 rounded-lg px-3 sm:px-2.5 py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition ${
                   !isPipelineView ? 'liquid-pill ink-1' : 'ink-3 hover:ink-1'
                 }`}
               >
-                <LayoutGrid className="w-3 h-3" />
+                <LayoutGrid className="w-4 h-4 sm:w-3 sm:h-3" />
                 <span>Diagram</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewStyle('pipeline')}
-                className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium cursor-pointer transition ${
+                className={`inline-flex min-h-[40px] sm:min-h-[30px] items-center gap-1.5 sm:gap-1 rounded-lg px-3 sm:px-2.5 py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition ${
                   isPipelineView ? 'liquid-pill ink-1' : 'ink-3 hover:ink-1'
                 }`}
               >
-                <List className="w-3 h-3" />
+                <List className="w-4 h-4 sm:w-3 sm:h-3" />
                 <span>Flows</span>
               </button>
             </div>
@@ -1241,17 +1241,17 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
             { label: 'Tests', value: policy.testsCount ?? policyTests.length, sub: 'HuJSON' },
             { label: 'Isolation', value: `${isoPass}/${snapshot.isolationChecks.length}`, sub: 'Probes' },
           ].map((stat) => (
-            <div key={stat.label} className="surface-chip rounded-2xl px-2.5 py-2">
-              <div className="text-[11px] font-medium ink-3 truncate">{stat.label}</div>
-              <div className="mt-0.5 text-sm sm:text-base font-semibold font-mono ink-1 tabular-nums">{stat.value}</div>
-              <div className="text-[9.5px] ink-3 truncate">{stat.sub}</div>
+            <div key={stat.label} className="surface-chip rounded-2xl px-3 sm:px-2.5 py-2.5 sm:py-2">
+              <div className="text-xs sm:text-[11px] font-medium ink-3 truncate">{stat.label}</div>
+              <div className="mt-0.5 text-base font-semibold font-mono ink-1 tabular-nums">{stat.value}</div>
+              <div className="text-xs sm:text-[11px] ink-3 truncate">{stat.sub}</div>
             </div>
           ))}
         </div>
 
         {/* Interactive Flow Diagram (ReactFlow on desktop or toggled, scrollable Flow List on mobile) */}
         {!policy.loaded && snapshot.isolationChecks.length === 0 ? (
-          <div className="surface-chip rounded-2xl p-8 text-center text-xs ink-3 space-y-2">
+          <div className="surface-chip rounded-2xl p-8 text-center text-[13px] sm:text-xs ink-3 space-y-2">
             <Shield className="mx-auto w-7 h-7 ink-3" />
             <p className="text-sm font-semibold ink-1">No HuJSON Policy Loaded</p>
             <p>
@@ -1269,11 +1269,11 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
                   setSelectedId(item.id);
                   setInspection(item.inspection);
                 }}
-                className="liquid-glass-subtle card-interactive w-full rounded-2xl p-3.5 text-left cursor-pointer space-y-2"
+                className="liquid-glass-subtle card-interactive w-full rounded-2xl p-4 text-left cursor-pointer space-y-2.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
-                    className={`rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                    className={`rounded-full border px-2.5 py-0.5 font-mono text-xs sm:text-[11px] font-semibold ${
                       item.kind === 'isolation-blocked'
                         ? 'pill-err'
                         : item.kind === 'grant'
@@ -1285,23 +1285,23 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
                   >
                     {item.badge}
                   </span>
-                  <span className="font-mono text-[11px] ink-2 truncate">{privacy.redactText(item.meta)}</span>
+                  <span className="font-mono text-xs sm:text-[11px] ink-2 truncate">{privacy.redactText(item.meta)}</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs ink-1">
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[13px] sm:text-xs ink-1">
                   {item.src.map((s) => (
-                    <span key={s} className="surface-chip rounded-lg px-2 py-0.5">
+                    <span key={s} className="surface-chip rounded-lg px-2.5 py-1 sm:px-2 sm:py-0.5">
                       {privacy.redactText(s)}
                     </span>
                   ))}
                   <span className="ink-3">→</span>
                   {item.dst.map((d) => (
-                    <span key={d} className="surface-chip rounded-lg px-2 py-0.5">
+                    <span key={d} className="surface-chip rounded-lg px-2.5 py-1 sm:px-2 sm:py-0.5">
                       {privacy.redactText(d)}
                     </span>
                   ))}
                 </div>
                 {item.submeta && (
-                  <p className="text-[11px] ink-3 truncate">{privacy.redactText(item.submeta)}</p>
+                  <p className="text-xs sm:text-[11px] ink-3 truncate">{privacy.redactText(item.submeta)}</p>
                 )}
               </button>
             ))}
@@ -1318,33 +1318,33 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
         {/* Left: Identities, Tag Ownership, Hosts, AutoApprovers, Postures, NodeAttrs */}
         <section className="liquid-glass lg:col-span-5 rounded-3xl p-4 sm:p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 ink-2" />
+            <Layers className="w-5 h-5 sm:w-4 sm:h-4 ink-2" />
             <h3 className="text-sm font-semibold ink-1">Identities, Tags & Topology Primitives</h3>
           </div>
 
           {tagEntries.length > 0 && (
             <div className="space-y-2">
-              <div className="text-[10.5px] font-semibold uppercase tracking-wider ink-3">
+              <div className="text-xs sm:text-[10.5px] font-semibold uppercase tracking-wider ink-3">
                 Tag Ownership Hierarchy
               </div>
               <div className="space-y-1.5">
                 {tagEntries.map(([tag, owners]) => {
                   const matched = resolveMatchingPeers(tag, snapshot.peers, groups, hosts);
                   return (
-                    <div key={tag} className="surface-chip rounded-2xl p-2.5 space-y-1.5">
+                    <div key={tag} className="surface-chip rounded-2xl p-3 sm:p-2.5 space-y-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="badge-sky inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 font-mono text-[11px] font-semibold">
-                          <Tag className="w-3 h-3" />
+                        <span className="badge-sky inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 font-mono text-xs sm:text-[11px] font-semibold">
+                          <Tag className="w-4 h-4 sm:w-3 sm:h-3" />
                           {privacy.redactText(tag)}
                         </span>
-                        <span className="font-mono text-[10.5px] ink-3">
+                        <span className="font-mono text-xs sm:text-[10.5px] ink-3">
                           {matched.length} attached peer{matched.length === 1 ? '' : 's'}
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-1 text-[11px] font-mono ink-2">
+                      <div className="flex flex-wrap items-center gap-1 text-xs sm:text-[11px] font-mono ink-2">
                         <span className="ink-3">owned by</span>
                         {owners.map((o) => (
-                          <span key={o} className="badge-lavender rounded-md border px-1.5 py-0.5">
+                          <span key={o} className="badge-lavender rounded-md border px-2 sm:px-1.5 py-0.5">
                             {privacy.redactText(o)}
                           </span>
                         ))}
@@ -1358,16 +1358,16 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
 
           {groupEntries.length > 0 && (
             <div className="space-y-2">
-              <div className="text-[10.5px] font-semibold uppercase tracking-wider ink-3">
+              <div className="text-xs sm:text-[10.5px] font-semibold uppercase tracking-wider ink-3">
                 Groups & RBAC Members
               </div>
               <div className="space-y-1.5">
                 {groupEntries.map(([groupName, members]) => (
-                  <div key={groupName} className="surface-chip rounded-2xl p-2.5 space-y-1">
-                    <div className="font-mono text-xs font-semibold ink-1">{privacy.redactText(groupName)}</div>
-                    <div className="flex flex-wrap gap-1">
+                  <div key={groupName} className="surface-chip rounded-2xl p-3 sm:p-2.5 space-y-1.5 sm:space-y-1">
+                    <div className="font-mono text-[13px] sm:text-xs font-semibold ink-1">{privacy.redactText(groupName)}</div>
+                    <div className="flex flex-wrap gap-1.5 sm:gap-1">
                       {members.map((m) => (
-                        <span key={m} className="surface-chip rounded-md px-2 py-0.5 font-mono text-[10.5px] ink-2">
+                        <span key={m} className="surface-chip rounded-md px-2 py-0.5 font-mono text-xs sm:text-[10.5px] ink-2">
                           {privacy.redactText(m)}
                         </span>
                       ))}
@@ -1380,29 +1380,29 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
 
           {(hostEntries.length > 0 || autoApprovers?.routes || (autoApprovers?.exitNode?.length ?? 0) > 0) && (
             <div className="space-y-2">
-              <div className="text-[10.5px] font-semibold uppercase tracking-wider ink-3">
+              <div className="text-xs sm:text-[10.5px] font-semibold uppercase tracking-wider ink-3">
                 Host Aliases & AutoApprovers
               </div>
               <div className="space-y-1.5">
                 {hostEntries.map(([alias, target]) => (
-                  <div key={alias} className="surface-chip flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 font-mono text-[11px]">
+                  <div key={alias} className="surface-chip flex items-center justify-between gap-2 rounded-xl px-3 py-2 sm:py-1.5 font-mono text-xs sm:text-[11px]">
                     <span className="font-semibold ink-1">{privacy.redactText(alias)}</span>
                     <span className="ink-2">{privacy.redactText(target)}</span>
                   </div>
                 ))}
                 {autoApprovers?.routes &&
                   Object.entries(autoApprovers.routes).map(([cidr, approvers]) => (
-                    <div key={cidr} className="badge-peach flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-1.5 font-mono text-[11px]">
-                      <span className="inline-flex items-center gap-1 font-semibold">
-                        <Route className="w-3 h-3" /> Route {privacy.redactText(cidr)}
+                    <div key={cidr} className="badge-peach flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 sm:py-1.5 font-mono text-xs sm:text-[11px]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <Route className="w-4 h-4 sm:w-3 sm:h-3" /> Route {privacy.redactText(cidr)}
                       </span>
                       <span>by {approvers.join(', ')}</span>
                     </div>
                   ))}
                 {autoApprovers?.exitNode && autoApprovers.exitNode.length > 0 && (
-                  <div className="pill-ok flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-1.5 font-mono text-[11px]">
-                    <span className="inline-flex items-center gap-1 font-semibold">
-                      <Globe className="w-3 h-3" /> Exit Nodes Auto-Approved
+                  <div className="pill-ok flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 sm:py-1.5 font-mono text-xs sm:text-[11px]">
+                    <span className="inline-flex items-center gap-1.5 font-semibold">
+                      <Globe className="w-4 h-4 sm:w-3 sm:h-3" /> Exit Nodes Auto-Approved
                     </span>
                     <span>{autoApprovers.exitNode.join(', ')}</span>
                   </div>
@@ -1413,18 +1413,18 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
 
           {(postureEntries.length > 0 || nodeAttrs.length > 0) && (
             <div className="space-y-2">
-              <div className="text-[10.5px] font-semibold uppercase tracking-wider ink-3">
+              <div className="text-xs sm:text-[10.5px] font-semibold uppercase tracking-wider ink-3">
                 Postures & Node Attributes
               </div>
               <div className="space-y-1.5">
                 {postureEntries.map(([name, checks]) => (
-                  <div key={name} className="surface-chip rounded-xl p-2.5 space-y-1">
-                    <div className="font-mono text-[11px] font-semibold ink-1">{name}</div>
-                    <div className="font-mono text-[10.5px] ink-3">{checks.join(' && ')}</div>
+                  <div key={name} className="surface-chip rounded-xl p-3 sm:p-2.5 space-y-1">
+                    <div className="font-mono text-xs sm:text-[11px] font-semibold ink-1">{name}</div>
+                    <div className="font-mono text-xs sm:text-[10.5px] ink-3">{checks.join(' && ')}</div>
                   </div>
                 ))}
                 {nodeAttrs.map((na, i) => (
-                  <div key={i} className="surface-chip flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-1.5 font-mono text-[11px]">
+                  <div key={i} className="surface-chip flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 sm:py-1.5 font-mono text-xs sm:text-[11px]">
                     <span className="ink-1">{na.target.join(', ')}</span>
                     <span className="badge-amber rounded-md border px-2 py-0.5">{na.attr.join(', ')}</span>
                   </div>
@@ -1436,31 +1436,31 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
 
         {/* Right: Rule Book Catalog + HuJSON Tests + Isolation Checks */}
         <section className="liquid-glass lg:col-span-7 rounded-3xl p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-2">
             <div className="flex items-center gap-2">
-              <GitBranch className="w-4 h-4 ink-2" />
+              <GitBranch className="w-5 h-5 sm:w-4 sm:h-4 ink-2" />
               <h3 className="text-sm font-semibold ink-1">
                 Policy Rules & Zero-Trust Assertions ({filteredPipelineItems.length})
               </h3>
             </div>
             <div className="relative w-full sm:w-52">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ink-3" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3" />
               <input
                 type="text"
                 value={ruleSearch}
                 onChange={(e) => setRuleSearch(e.target.value)}
                 placeholder="Filter tags, ports, SSH..."
                 aria-label="Filter policy rules"
-                className="surface-chip w-full rounded-2xl pl-8 pr-7 py-1.5 text-xs ink-1 placeholder:text-zinc-500 focus:outline-none"
+                className="surface-chip w-full min-h-[44px] sm:min-h-0 rounded-2xl pl-9 sm:pl-8 pr-10 sm:pr-7 py-2 sm:py-1.5 text-base sm:text-xs ink-1 placeholder:text-zinc-500 focus:outline-none"
               />
               {ruleSearch && (
                 <button
                   type="button"
                   onClick={() => setRuleSearch('')}
                   aria-label="Clear rule filter"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 ink-3 hover:ink-1 cursor-pointer"
+                  className="absolute right-0.5 sm:right-2 top-1/2 -translate-y-1/2 flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center ink-3 hover:ink-1 cursor-pointer"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-4 h-4 sm:w-3 sm:h-3" />
                 </button>
               )}
             </div>
@@ -1474,11 +1474,11 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
                   setSelectedId(item.id);
                   setInspection(item.inspection);
                 }}
-                className="liquid-glass-subtle card-interactive rounded-2xl p-3 cursor-pointer space-y-2"
+                className="liquid-glass-subtle card-interactive rounded-2xl p-3.5 sm:p-3 cursor-pointer space-y-2"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
-                    className={`rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                    className={`rounded-full border px-2.5 sm:px-2 py-0.5 font-mono text-xs sm:text-[11px] font-semibold ${
                       item.kind === 'isolation-blocked'
                         ? 'pill-err'
                         : item.kind === 'grant'
@@ -1490,24 +1490,24 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
                   >
                     {item.badge}
                   </span>
-                  <span className="font-mono text-[11px] ink-2">{privacy.redactText(item.meta)}</span>
+                  <span className="font-mono text-xs sm:text-[11px] ink-2">{privacy.redactText(item.meta)}</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs ink-1">
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[13px] sm:text-xs ink-1">
                   {item.src.map((s) => (
-                    <span key={s} className="surface-chip rounded-lg px-2 py-0.5">
+                    <span key={s} className="surface-chip rounded-lg px-2.5 py-1 sm:px-2 sm:py-0.5">
                       {privacy.redactText(s)}
                     </span>
                   ))}
                   <span className="ink-3">──▶</span>
                   {item.dst.map((d) => (
-                    <span key={d} className="surface-chip rounded-lg px-2 py-0.5">
+                    <span key={d} className="surface-chip rounded-lg px-2.5 py-1 sm:px-2 sm:py-0.5">
                       {privacy.redactText(d)}
                     </span>
                   ))}
                 </div>
                 {item.submeta && (
-                  <div className="flex items-center gap-1.5 text-[11px] ink-3 font-mono">
-                    <Sparkles className="w-3 h-3 shrink-0" />
+                  <div className="flex items-center gap-1.5 text-xs sm:text-[11px] ink-3 font-mono">
+                    <Sparkles className="w-4 h-4 sm:w-3 sm:h-3 shrink-0" />
                     <span className="truncate">{privacy.redactText(item.submeta)}</span>
                   </div>
                 )}
@@ -1518,29 +1518,29 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
           {/* HuJSON Unit Tests & Isolation Expectations */}
           {(policyTests.length > 0 || snapshot.isolationChecks.length > 0) && (
             <div className="space-y-2.5 border-t border-[var(--surface-border)] pt-3">
-              <div className="text-[10.5px] font-semibold uppercase tracking-wider ink-3">
+              <div className="text-xs sm:text-[10.5px] font-semibold uppercase tracking-wider ink-3">
                 Declarative Policy Tests & Live Verification
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {policyTests.map((t) => (
-                  <div key={t.index} className="surface-chip rounded-2xl p-3 space-y-2">
+                  <div key={t.index} className="surface-chip rounded-2xl p-3.5 sm:p-3 space-y-2">
                     <div className="flex items-center justify-between gap-2 min-w-0">
                       <span
-                        className="min-w-0 truncate font-mono text-xs font-semibold ink-1"
+                        className="min-w-0 truncate font-mono text-[13px] sm:text-xs font-semibold ink-1"
                         title={`Test #${t.index + 1} · ${privacy.redactText(t.src)}`}
                       >
                         Test #{t.index + 1} · {privacy.redactText(t.src)}
                       </span>
-                      <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px]">
+                      <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-xs sm:text-[10.5px]">
                         HuJSON test
                       </span>
                     </div>
                     {t.accept && t.accept.length > 0 && (
-                      <div className="flex items-start gap-1.5 text-[10.5px] font-mono">
-                        <CheckCircle2 className="mt-1 w-3 h-3 text-emerald-400 shrink-0" />
+                      <div className="flex items-start gap-1.5 text-xs sm:text-[10.5px] font-mono">
+                        <CheckCircle2 className="mt-0.5 w-4 h-4 sm:mt-1 sm:w-3 sm:h-3 text-emerald-400 shrink-0" />
                         <div className="flex flex-wrap gap-1 min-w-0">
                           {t.accept.map((a) => (
-                            <span key={a} className="pill-ok whitespace-nowrap rounded-md border px-1.5 py-0.5">
+                            <span key={a} className="pill-ok whitespace-nowrap rounded-md border px-2 sm:px-1.5 py-0.5">
                               {privacy.redactText(a)}
                             </span>
                           ))}
@@ -1548,11 +1548,11 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
                       </div>
                     )}
                     {t.deny && t.deny.length > 0 && (
-                      <div className="flex items-start gap-1.5 text-[10.5px] font-mono">
-                        <ShieldOff className="mt-1 w-3 h-3 text-rose-400 shrink-0" />
+                      <div className="flex items-start gap-1.5 text-xs sm:text-[10.5px] font-mono">
+                        <ShieldOff className="mt-0.5 w-4 h-4 sm:mt-1 sm:w-3 sm:h-3 text-rose-400 shrink-0" />
                         <div className="flex flex-wrap gap-1 min-w-0">
                           {t.deny.map((d) => (
-                            <span key={d} className="pill-err whitespace-nowrap rounded-md border px-1.5 py-0.5">
+                            <span key={d} className="pill-err whitespace-nowrap rounded-md border px-2 sm:px-1.5 py-0.5">
                               {privacy.redactText(d)}
                             </span>
                           ))}
@@ -1565,16 +1565,16 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
                 {snapshot.isolationChecks.map((iso) => (
                   <div
                     key={iso.id}
-                    className={`rounded-2xl border p-3 space-y-1 ${
+                    className={`rounded-2xl border p-3.5 sm:p-3 space-y-1.5 sm:space-y-1 ${
                       iso.status === 'pass' ? 'pill-ok' : iso.status === 'fail' ? 'pill-err' : 'surface-chip ink-2'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold truncate">{privacy.redactText(iso.name)}</span>
-                      <span className="font-mono text-[10px] uppercase shrink-0">{iso.status}</span>
+                      <span className="text-[13px] sm:text-xs font-semibold truncate">{privacy.redactText(iso.name)}</span>
+                      <span className="font-mono text-xs sm:text-[10.5px] uppercase shrink-0">{iso.status}</span>
                     </div>
                     {iso.detail && (
-                      <p className="font-mono text-[10.5px] opacity-85 line-clamp-2">
+                      <p className="font-mono text-xs sm:text-[10.5px] line-clamp-2">
                         {privacy.redactText(iso.detail)}
                       </p>
                     )}
@@ -1586,21 +1586,21 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
 
           {policy.warnings.length > 0 && (
             <div className="space-y-1.5 border-t border-[var(--surface-border)] pt-3">
-              <div className="text-[10.5px] font-semibold uppercase tracking-wider ink-3">
+              <div className="text-xs sm:text-[10.5px] font-semibold uppercase tracking-wider ink-3">
                 Static Policy Hygiene Findings
               </div>
               {policy.warnings.map((w) => (
                 <div
                   key={w.id}
-                  className={`rounded-2xl border p-3 text-xs space-y-0.5 ${
+                  className={`rounded-2xl border p-3.5 sm:p-3 text-[13px] sm:text-xs space-y-1 sm:space-y-0.5 ${
                     w.severity === 'warn' ? 'pill-warn' : 'surface-chip ink-2'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 font-semibold">
-                    <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                    <ShieldAlert className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                     <span>{privacy.redactText(w.title)}</span>
                   </div>
-                  <p className="text-[11px] opacity-85">{privacy.redactText(w.detail)}</p>
+                  <p className="text-xs sm:text-[11px]">{privacy.redactText(w.detail)}</p>
                 </div>
               ))}
             </div>
@@ -1621,11 +1621,11 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
         {inspection && (
           <div className="space-y-3">
             <div className="flex flex-wrap gap-1.5">
-              <span className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
+              <span className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 sm:py-0.5 font-mono text-xs sm:text-[11px]">
                 {inspection.kind}
               </span>
               {inspection.ports?.map((p) => (
-                <span key={p} className="surface-chip rounded-full px-2.5 py-0.5 font-mono text-[11px] ink-1">
+                <span key={p} className="surface-chip rounded-full px-2.5 py-1 sm:py-0.5 font-mono text-xs sm:text-[11px] ink-1">
                   {formatTailmeshPort(p)}
                 </span>
               ))}
@@ -1634,7 +1634,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
             {inspection.details.length > 0 && (
               <div className="space-y-1.5">
                 {inspection.details.map((d, i) => (
-                  <div key={i} className="surface-chip rounded-xl px-3 py-2 font-mono text-xs ink-1 break-words">
+                  <div key={i} className="surface-chip rounded-xl px-3 py-2.5 sm:py-2 font-mono text-[13px] sm:text-xs ink-1 break-words">
                     {privacy.redactText(d)}
                   </div>
                 ))}
@@ -1643,12 +1643,12 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
 
             {inspection.matchedPeers && inspection.matchedPeers.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[10.5px] font-semibold uppercase tracking-wider ink-3">
+                <div className="text-xs sm:text-[10.5px] font-semibold uppercase tracking-wider ink-3">
                   Matched Tailnet Nodes
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {inspection.matchedPeers.map((mp) => (
-                    <span key={mp} className="badge-lavender rounded-lg border px-2 py-0.5 font-mono text-[11px]">
+                    <span key={mp} className="badge-lavender rounded-lg border px-2.5 sm:px-2 py-1 sm:py-0.5 font-mono text-xs sm:text-[11px]">
                       {privacy.redactText(mp)}
                     </span>
                   ))}

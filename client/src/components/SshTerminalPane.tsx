@@ -425,10 +425,10 @@ export const SshTerminalPane: React.FC<{
   return (
     <div className={active ? 'flex flex-1 min-h-0 flex-col' : 'hidden'}>
       {/* Refined SSH Session Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[11px] border-b border-[var(--surface-border)] bg-[var(--surface-terminal-chrome)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:py-2 text-xs sm:text-[11px] border-b border-[var(--surface-border)] bg-[var(--surface-terminal-chrome)]">
         <div className="flex items-center gap-2 min-w-0">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[11px] font-medium shrink-0 ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 sm:px-2 sm:py-0.5 font-mono text-xs sm:text-[11px] font-medium shrink-0 ${
               status === 'connected'
                 ? 'pill-ok'
                 : status === 'connecting'
@@ -437,7 +437,7 @@ export const SshTerminalPane: React.FC<{
             }`}
           >
             <span
-              className={`h-1.5 w-1.5 rounded-full ${
+              className={`h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full ${
                 status === 'connected'
                   ? 'bg-emerald-400'
                   : status === 'connecting'
@@ -454,12 +454,12 @@ export const SshTerminalPane: React.FC<{
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           {privacy.enabled && (
             <button
               type="button"
               onClick={() => setMaskOutput((m) => !m)}
-              className={`inline-flex min-h-[28px] items-center gap-1 rounded-xl px-2 py-0.5 text-[10.5px] border cursor-pointer ${
+              className={`inline-flex min-h-[40px] sm:min-h-[28px] items-center gap-1 rounded-xl px-3 sm:px-2 py-1.5 sm:py-0.5 text-xs sm:text-[10.5px] border cursor-pointer ${
                 maskOutput
                   ? 'pill-warn'
                   : 'surface-chip ink-2 hover:ink-1'
@@ -473,57 +473,57 @@ export const SshTerminalPane: React.FC<{
             <button
               type="button"
               onClick={() => setFontSize((s) => Math.max(11, s - 1))}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-lg ink-2 hover:ink-1 cursor-pointer"
+              className="inline-flex h-10 w-10 sm:h-6 sm:w-6 items-center justify-center rounded-lg ink-2 hover:ink-1 cursor-pointer"
               title="Decrease font size"
               aria-label="Decrease font size"
             >
-              <Minus className="w-3 h-3" />
+              <Minus className="w-4 h-4 sm:w-3 sm:h-3" />
             </button>
-            <span className="px-1 font-mono text-[10.5px] ink-2 tabular-nums">{fontSize}px</span>
+            <span className="px-1.5 sm:px-1 font-mono text-xs sm:text-[10.5px] ink-2 tabular-nums">{fontSize}px</span>
             <button
               type="button"
               onClick={() => setFontSize((s) => Math.min(20, s + 1))}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-lg ink-2 hover:ink-1 cursor-pointer"
+              className="inline-flex h-10 w-10 sm:h-6 sm:w-6 items-center justify-center rounded-lg ink-2 hover:ink-1 cursor-pointer"
               title="Increase font size"
               aria-label="Increase font size"
             >
-              <Plus className="w-3 h-3" />
+              <Plus className="w-4 h-4 sm:w-3 sm:h-3" />
             </button>
           </div>
           <button
             type="button"
             onClick={() => termRef.current?.clear()}
-            className="surface-chip inline-flex min-h-[28px] items-center gap-1 rounded-xl px-2 py-1 ink-2 hover:ink-1 cursor-pointer"
+            className="surface-chip inline-flex min-h-[40px] min-w-[40px] sm:min-h-[28px] sm:min-w-0 justify-center items-center gap-1 rounded-xl px-2.5 sm:px-2 py-1.5 sm:py-1 text-xs sm:text-[11px] ink-2 hover:ink-1 cursor-pointer"
             title="Clear terminal buffer"
           >
-            <Eraser className="w-3 h-3" />
+            <Eraser className="w-4 h-4 sm:w-3 sm:h-3" />
             <span className="hidden sm:inline">Clear</span>
           </button>
           <button
             type="button"
             onClick={() => setSessionNonce((n) => n + 1)}
-            className="surface-chip inline-flex min-h-[28px] items-center gap-1 rounded-xl px-2 py-1 ink-1 hover:brightness-110 cursor-pointer"
+            className="surface-chip inline-flex min-h-[40px] min-w-[40px] sm:min-h-[28px] sm:min-w-0 justify-center items-center gap-1 rounded-xl px-2.5 sm:px-2 py-1.5 sm:py-1 text-xs sm:text-[11px] ink-1 hover:brightness-110 cursor-pointer"
             title="Reconnect SSH session"
           >
-            <RotateCw className="w-3 h-3" />
+            <RotateCw className="w-4 h-4 sm:w-3 sm:h-3" />
             <span className="hidden sm:inline">Reconnect</span>
           </button>
           {onToggleFullscreen && (
             <button
               type="button"
               onClick={onToggleFullscreen}
-              className="surface-chip inline-flex h-7 w-7 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
+              className="surface-chip inline-flex h-10 w-10 sm:h-7 sm:w-7 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
               title={isFullscreen ? 'Exit fullscreen (⌘⇧F)' : 'Fullscreen terminal (⌘⇧F)'}
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen terminal'}
             >
-              {isFullscreen ? <Shrink className="w-3.5 h-3.5" /> : <Expand className="w-3.5 h-3.5" />}
+              {isFullscreen ? <Shrink className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <Expand className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
             </button>
           )}
         </div>
       </div>
       {privacy.enabled && (
-        <div className="flex items-center gap-2 border-b border-amber-400/20 bg-amber-500/10 px-3.5 py-1.5 text-[11px] text-amber-200">
-          <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+        <div className="flex items-center gap-2 border-b border-amber-400/20 bg-amber-500/10 px-3.5 py-2 sm:py-1.5 text-xs sm:text-[11px] text-amber-200">
+          <ShieldAlert className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
           <span className="truncate">
             Privacy Mode active ({maskOutput ? 'IPv4/IPv6 output masking on' : 'IP output masking paused'}): live shell MOTD or command output may still reveal unredacted text.
           </span>
@@ -538,9 +538,7 @@ export const SshTerminalPane: React.FC<{
       {/* Mobile touch ergonomics key bar (Prompt/Termius style) */}
       <div
         aria-label="Mobile terminal keys"
-        className={`md:hidden flex items-center gap-1.5 overflow-x-auto scrollbar-none border-t border-white/10 bg-[#13141a] px-2.5 py-2 shrink-0 ${
-          isFullscreen ? 'pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]' : ''
-        }`}
+        className="md:hidden flex items-center gap-1.5 overflow-x-auto scrollbar-none border-t border-white/10 bg-[#13141a] px-2.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] shrink-0"
       >
         <button
           type="button"
@@ -549,7 +547,7 @@ export const SshTerminalPane: React.FC<{
             setCtrlActive(false);
             sendVirtualKey('\x1b');
           }}
-          className="rounded-xl border border-white/15 bg-white/[0.08] px-3 py-1.5 min-h-[34px] font-mono text-xs font-medium text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] active:bg-white/20 shrink-0"
+          className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.08] px-3 py-2 min-h-[44px] min-w-[44px] font-mono text-xs font-medium text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] active:bg-white/20 shrink-0"
         >
           Esc
         </button>
@@ -557,7 +555,7 @@ export const SshTerminalPane: React.FC<{
           type="button"
           onPointerDown={(e) => e.preventDefault()}
           onClick={() => sendVirtualKey('\t')}
-          className="rounded-xl border border-white/15 bg-white/[0.08] px-3 py-1.5 min-h-[34px] font-mono text-xs font-medium text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] active:bg-white/20 shrink-0"
+          className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.08] px-3 py-2 min-h-[44px] min-w-[44px] font-mono text-xs font-medium text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] active:bg-white/20 shrink-0"
         >
           Tab
         </button>
@@ -571,7 +569,7 @@ export const SshTerminalPane: React.FC<{
             }
           }}
           aria-pressed={ctrlActive}
-          className={`rounded-xl border px-3 py-1.5 min-h-[34px] font-mono text-xs font-medium shrink-0 transition ${
+          className={`inline-flex items-center justify-center rounded-xl border px-3 py-2 min-h-[44px] min-w-[44px] font-mono text-xs font-medium shrink-0 transition ${
             ctrlActive
               ? 'border-emerald-400/60 bg-emerald-500/25 text-emerald-200 ring-1 ring-emerald-400/40'
               : 'border-white/15 bg-white/[0.08] text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] active:bg-white/20'
@@ -587,7 +585,7 @@ export const SshTerminalPane: React.FC<{
             sendVirtualKey('\x03');
           }}
           title="Send Ctrl+C interrupt"
-          className="rounded-xl border border-rose-400/30 bg-rose-500/15 px-2.5 py-1.5 min-h-[34px] font-mono text-xs font-medium text-rose-200 active:bg-rose-500/30 shrink-0"
+          className="inline-flex items-center justify-center rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-2 min-h-[44px] min-w-[44px] font-mono text-xs font-medium text-rose-200 active:bg-rose-500/30 shrink-0"
         >
           ^C
         </button>
@@ -607,7 +605,7 @@ export const SshTerminalPane: React.FC<{
             title={k.title}
             onPointerDown={(e) => e.preventDefault()}
             onClick={() => sendVirtualKey(k.seq)}
-            className="rounded-xl border border-white/15 bg-white/[0.08] px-3 py-1.5 min-h-[34px] font-mono text-xs font-medium text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] active:bg-white/20 shrink-0"
+            className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.08] px-3 py-2 min-h-[44px] min-w-[44px] font-mono text-xs font-medium text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] active:bg-white/20 shrink-0"
           >
             {k.label}
           </button>

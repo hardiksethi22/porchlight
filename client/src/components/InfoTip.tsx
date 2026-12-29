@@ -121,11 +121,11 @@ export const InfoTip: React.FC<InfoTipProps> = ({
           setHovered(true);
         }}
         onMouseLeave={scheduleClose}
-        className={`surface-chip inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ink-3 transition hover:ink-1 cursor-pointer ${
+        className={`surface-chip inline-flex h-9 w-9 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full ink-3 transition hover:ink-1 cursor-pointer ${
           pinned ? 'liquid-pill ink-1' : ''
         } ${className}`}
       >
-        <Info className="w-3 h-3" />
+        <Info className="w-4 h-4 sm:w-3 sm:h-3" />
       </button>
 
       {open &&
@@ -148,7 +148,7 @@ export const InfoTip: React.FC<InfoTipProps> = ({
               style={{
                 transformOrigin: `${coords.originX}px ${coords.above ? 'bottom' : 'top'}`,
               }}
-              className={`${widthClass} liquid-glass animate-popover-in rounded-2xl p-3 text-[11.5px] leading-relaxed ink-1 shadow-2xl`}
+              className={`${widthClass} liquid-glass animate-popover-in rounded-2xl p-3.5 sm:p-3 text-xs sm:text-[11.5px] leading-relaxed ink-1 shadow-2xl`}
             >
               {content}
             </div>

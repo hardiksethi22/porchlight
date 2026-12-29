@@ -14,13 +14,13 @@ export const AuditHistoryPanel: React.FC<AuditHistoryPanelProps> = ({ history })
 
   if (history.length === 0) {
     return (
-      <section className="liquid-glass rounded-3xl px-4 py-3 sm:px-5 sm:py-3.5">
+      <section className="liquid-glass rounded-3xl px-4 py-3.5 sm:px-5 sm:py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider ink-3">
-            <History className="w-3.5 h-3.5" />
+            <History className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             Audit History & Drift (0)
           </div>
-          <p className="text-xs ink-3">
+          <p className="text-[13px] sm:text-xs ink-3">
             Run your first security audit to start tracking posture drift over time.
           </p>
         </div>
@@ -43,24 +43,24 @@ export const AuditHistoryPanel: React.FC<AuditHistoryPanelProps> = ({ history })
         type="button"
         aria-expanded={panelOpen}
         onClick={() => setPanelOpen((v) => !v)}
-        className="flex w-full flex-col lg:flex-row lg:items-center justify-between gap-2 px-4 py-3 sm:px-5 sm:py-3.5 text-left hover:bg-white/[0.025] transition cursor-pointer"
+        className="flex min-h-[52px] w-full flex-col lg:flex-row lg:items-center justify-between gap-2 px-4 py-3.5 sm:px-5 sm:py-3.5 text-left hover:bg-white/[0.025] transition cursor-pointer"
       >
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           {panelOpen ? (
-            <ChevronDown className="w-4 h-4 ink-3 shrink-0" />
+            <ChevronDown className="w-5 h-5 sm:w-4 sm:h-4 ink-3 shrink-0" />
           ) : (
-            <ChevronRight className="w-4 h-4 ink-3 shrink-0" />
+            <ChevronRight className="w-5 h-5 sm:w-4 sm:h-4 ink-3 shrink-0" />
           )}
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider ink-2">
-            <History className="w-3.5 h-3.5" />
+            <History className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             Audit History & Drift ({history.length})
           </span>
-          <span className="font-mono text-[11px] ink-3">
+          <span className="font-mono text-xs sm:text-[11px] ink-3">
             · Latest {new Date(latest.finishedAt).toLocaleString()}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] pl-6 lg:pl-0">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-[11px] pl-7 sm:pl-6 lg:pl-0">
           <span className="surface-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 tabular-nums">
             <span className={latest.counts.crit > 0 ? 'text-rose-300 font-semibold' : 'ink-3'}>
               {latest.counts.crit}C
@@ -143,20 +143,20 @@ export const AuditHistoryPanel: React.FC<AuditHistoryPanelProps> = ({ history })
                   type="button"
                   aria-expanded={expanded}
                   onClick={() => setExpandedRunId((cur) => (cur === entry.runId ? null : entry.runId))}
-                  className="flex w-full flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-white/[0.02] transition cursor-pointer"
+                  className="flex min-h-[48px] w-full flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 sm:px-3.5 sm:py-2.5 text-left hover:bg-white/[0.02] transition cursor-pointer"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     {expanded ? (
-                      <ChevronDown className="w-3.5 h-3.5 ink-3 shrink-0" />
+                      <ChevronDown className="w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3 shrink-0" />
                     ) : (
-                      <ChevronRight className="w-3.5 h-3.5 ink-3 shrink-0" />
+                      <ChevronRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3 shrink-0" />
                     )}
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <div className="flex flex-wrap items-center gap-2 text-[13px] sm:text-xs">
                         <span className="font-mono font-semibold ink-1">
                           {new Date(entry.finishedAt).toLocaleString()}
                         </span>
-                        <span className="font-mono text-[11px] ink-3">
+                        <span className="font-mono text-xs sm:text-[11px] ink-3">
                           · {entry.mode} · {entry.durationMs}ms
                         </span>
                       </div>
@@ -174,7 +174,7 @@ export const AuditHistoryPanel: React.FC<AuditHistoryPanelProps> = ({ history })
                       {passPct > 0 && <div className="bg-emerald-400 h-full" style={{ width: `${passPct}%` }} />}
                     </div>
 
-                    <div className="flex items-center gap-2 font-mono text-[11px]">
+                    <div className="flex items-center gap-2 font-mono text-xs sm:text-[11px]">
                       <span className={entry.counts.crit > 0 ? 'text-rose-300 font-semibold' : 'ink-3'}>
                         {entry.counts.crit}C
                       </span>
@@ -190,10 +190,10 @@ export const AuditHistoryPanel: React.FC<AuditHistoryPanelProps> = ({ history })
                 </button>
 
                 {expanded && (
-                  <div className="border-t border-white/[0.06] px-3.5 py-2.5 text-xs space-y-2 bg-black/20">
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] ink-3">
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
+                  <div className="border-t border-white/[0.06] px-4 py-3 sm:px-3.5 sm:py-2.5 text-[13px] sm:text-xs space-y-2 bg-black/20">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-[11px] ink-3">
+                      <span className="inline-flex items-center gap-1.5 sm:gap-1">
+                        <Clock className="w-4 h-4 sm:w-3 sm:h-3" />
                         Run ID: {entry.runId}
                       </span>
                       {entry.diff && (
@@ -210,17 +210,17 @@ export const AuditHistoryPanel: React.FC<AuditHistoryPanelProps> = ({ history })
                     </div>
 
                     {!hasDiffDetails ? (
-                      <p className="text-[11px] ink-3">No finding changes recorded against previous run.</p>
+                      <p className="text-xs sm:text-[11px] ink-3">No finding changes recorded against previous run.</p>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                         {(entry.diff?.resolvedTitles?.length || entry.diff?.resolvedIds.length) ? (
-                          <div className="pill-ok rounded-xl border p-2.5 space-y-1">
-                            <div className="text-[11px] font-semibold uppercase tracking-wider">
+                          <div className="pill-ok rounded-xl border p-3 sm:p-2.5 space-y-1.5 sm:space-y-1">
+                            <div className="text-xs sm:text-[11px] font-semibold uppercase tracking-wider">
                               Resolved ({entry.diff?.resolvedIds.length || entry.diff?.resolvedTitles?.length})
                             </div>
                             {(entry.diff?.resolvedTitles || []).map((r) => (
-                              <div key={r.id} className="flex items-start gap-1.5 text-[11px]">
-                                <Minus className="w-3 h-3 shrink-0 mt-0.5" />
+                              <div key={r.id} className="flex items-start gap-1.5 text-xs sm:text-[11px]">
+                                <Minus className="w-4 h-4 sm:w-3 sm:h-3 shrink-0 mt-0.5" />
                                 <span>
                                   <strong className="font-mono">{privacy.redactHostName(undefined, r.nodeLabel)}</strong>:{' '}
                                   {privacy.redactText(r.title)}
@@ -231,13 +231,13 @@ export const AuditHistoryPanel: React.FC<AuditHistoryPanelProps> = ({ history })
                         ) : null}
 
                         {(entry.diff?.newTitles?.length || entry.diff?.newIds.length) ? (
-                          <div className="pill-err rounded-xl border p-2.5 space-y-1">
-                            <div className="text-[11px] font-semibold uppercase tracking-wider">
+                          <div className="pill-err rounded-xl border p-3 sm:p-2.5 space-y-1.5 sm:space-y-1">
+                            <div className="text-xs sm:text-[11px] font-semibold uppercase tracking-wider">
                               Newly Introduced ({entry.diff?.newIds.length || entry.diff?.newTitles?.length})
                             </div>
                             {(entry.diff?.newTitles || []).map((n) => (
-                              <div key={n.id} className="flex items-start gap-1.5 text-[11px]">
-                                <Plus className="w-3 h-3 shrink-0 mt-0.5" />
+                              <div key={n.id} className="flex items-start gap-1.5 text-xs sm:text-[11px]">
+                                <Plus className="w-4 h-4 sm:w-3 sm:h-3 shrink-0 mt-0.5" />
                                 <span>
                                   <strong className="font-mono">{privacy.redactHostName(undefined, n.nodeLabel)}</strong>:{' '}
                                   {privacy.redactText(n.title)}

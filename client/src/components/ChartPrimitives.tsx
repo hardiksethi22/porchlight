@@ -73,12 +73,12 @@ export const RadialGauge: React.FC<RadialGaugeProps> = ({
             className="motion-safe:[transition:stroke-dashoffset_260ms_var(--ease-out)]"
           />
         </svg>
-        <span className="absolute font-mono text-[11px] font-semibold ink-1 tabular-nums">
+        <span className="absolute font-mono text-xs sm:text-[11px] font-semibold ink-1 tabular-nums">
           {value}
         </span>
       </div>
-      {label && <span className="mt-1.5 text-[11px] font-medium ink-2">{label}</span>}
-      {sublabel && <span className="text-[11px] font-mono ink-3 truncate max-w-full tabular-nums">{sublabel}</span>}
+      {label && <span className="mt-1.5 text-xs sm:text-[11px] font-medium ink-2">{label}</span>}
+      {sublabel && <span className="text-xs sm:text-[11px] font-mono ink-3 truncate max-w-full tabular-nums">{sublabel}</span>}
     </div>
   );
 };
@@ -342,7 +342,7 @@ export const MultiAreaChart: React.FC<{
           </div>
         )}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] ink-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[11px] ink-3">
         <div className="flex flex-wrap items-center gap-3">
           {series.map((s) => {
             const latest = s.values[s.values.length - 1];
@@ -404,13 +404,13 @@ export const DonutRing: React.FC<DonutRingProps> = ({ percent, stroke, size = 44
           />
         </svg>
         {value !== undefined ? (
-          <span className="absolute font-mono text-[11px] font-semibold ink-1 tabular-nums">
+          <span className="absolute font-mono text-xs sm:text-[11px] font-semibold ink-1 tabular-nums">
             {value}
           </span>
         ) : null}
       </div>
       {label && (
-        <span className="mt-1 text-[11px] ink-3 truncate max-w-[90%]">{label}</span>
+        <span className="mt-1 text-xs sm:text-[11px] ink-3 truncate max-w-[90%]">{label}</span>
       )}
     </div>
   );

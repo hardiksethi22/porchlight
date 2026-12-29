@@ -73,15 +73,63 @@ class ServerConfigTest {
     }
 
     @Test
-    fun deduplicatesAndCapsRecentServers() {
+    fun deduplicatesCapsAndRemovesRecentServers() {
         val updated = ServerConfig.updateRecentServers(
             listOf("https://a.ts.net", "https://b.ts.net", "https://c.ts.net", "https://d.ts.net", "https://e.ts.net"),
             "https://c.ts.net",
         )
-        assertEquals(listOf("https://c.ts.net", "https://a.ts.net", "https://b.ts.net", "https://d.ts.net", "https://e.ts.net"), updated)
+        assertEquals(
+            listOf("https://c.ts.net", "https://a.ts.net", "https://b.ts.net", "https://d.ts.net", "https://e.ts.net"),
+            updated,
+        )
 
         val capped = ServerConfig.updateRecentServers(updated, "https://f.ts.net")
         assertEquals(5, capped.size)
         assertEquals("https://f.ts.net", capped.first())
+
+        val removed = ServerConfig.removeRecentServer(updated, "https://b.ts.net")
+        assertEquals(
+            listOf("https://c.ts.net", "https://a.ts.net", "https://d.ts.net", "https://e.ts.net"),
+            removed,
+        )
+        assertEquals(removed, ServerConfig.removeRecentServer(removed, "https://missing.ts.net"))
+        assertTrue(ServerConfig.removeRecentServer(listOf("https://only.ts.net"), "https://only.ts.net").isEmpty())
+    }
+
+    @Test
+    fun appliesQuickUrlHelperChipsSafely() {
+        assertEquals("https://", ServerConfig.applyUrlHelper("", "https://"))
+        assertEquals("http://nas:3000", ServerConfig.applyUrlHelper("nas:3000", "http://"))
+        assertEquals("https://nas:3000", ServerConfig.applyUrlHelper("http://nas:3000", "https://"))
+        assertEquals("http://nas.ts.net", ServerConfig.applyUrlHelper("https://nas.ts.net", "http://"))
+
+        assertEquals("nas.ts.net", ServerConfig.applyUrlHelper("nas", ".ts.net"))
+        assertEquals("https://nas.ts.net:3000/app", ServerConfig.applyUrlHelper("https://nas:3000/app", ".ts.net"))
+        assertEquals("https://nas.ts.net:3000", ServerConfig.applyUrlHelper("https://nas.ts.net:3000", ".ts.net"))
+        assertEquals("", ServerConfig.applyUrlHelper("", ".ts.net"))
+        assertEquals("https://", ServerConfig.applyUrlHelper("https://", ".ts.net"))
+        assertEquals("[::1]:3000", ServerConfig.applyUrlHelper("[::1]:3000", ".ts.net"))
+    }
+
+    @Test
+    fun formatsDisplayHostAndSchemeLabels() {
+        assertEquals("server.tailnet.ts.net:13003", ServerConfig.formatDisplayHost("https://server.tailnet.ts.net:13003/"))
+        assertEquals("100.64.0.10:3000/ui", ServerConfig.formatDisplayHost("http://100.64.0.10:3000/ui/"))
+        assertEquals("HTTPS", ServerConfig.schemeLabel("https://server.tailnet.ts.net"))
+        assertEquals("HTTP", ServerConfig.schemeLabel("http://100.64.0.10:3000"))
+        assertEquals("URL", ServerConfig.schemeLabel("server.tailnet.ts.net"))
+    }
+
+    @Test
+    fun classifiesConnectionAndTlsErrorHints() {
+        assertTrue(ServerConfig.classifyErrorHint(isSslError = true).contains("TLS"))
+        assertTrue(ServerConfig.classifyErrorHint(errorCode = -11, description = "net::ERR_SSL_PROTOCOL_ERROR").contains("TLS"))
+        assertTrue(ServerConfig.classifyErrorHint(description = "net::ERR_INTERNET_DISCONNECTED").contains("offline"))
+        assertTrue(ServerConfig.classifyErrorHint(errorCode = -2, description = "net::ERR_NAME_NOT_RESOLVED").contains("hostname"))
+        assertTrue(ServerConfig.classifyErrorHint(description = "net::ERR_CONNECTION_REFUSED").contains("refused"))
+        assertTrue(ServerConfig.classifyErrorHint(errorCode = -8, description = "net::ERR_CONNECTION_TIMED_OUT").contains("timed out"))
+        assertTrue(ServerConfig.classifyErrorHint(errorCode = -6, description = "net::ERR_ADDRESS_UNREACHABLE").contains("network"))
+        assertTrue(ServerConfig.classifyErrorHint(errorCode = -12, description = "net::ERR_INVALID_URL").contains("malformed"))
+        assertTrue(ServerConfig.classifyErrorHint(errorCode = -1, description = "mystery failure").contains("Tailscale"))
     }
 }

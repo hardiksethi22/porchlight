@@ -15,7 +15,7 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react';
-import { ArrowRight, ExternalLink, GitBranch, LayoutGrid, List, RotateCcw, ScrollText, Terminal, Waves, X } from 'lucide-react';
+import { ArrowRight, ExternalLink, GitBranch, LayoutGrid, List, Maximize2, Minimize2, RotateCcw, ScrollText, Terminal, Waves, X } from 'lucide-react';
 import type {
   AccentTone,
   AppHealthStatus,
@@ -139,7 +139,7 @@ const FlowGlassNode: React.FC<NodeProps<Node<FlowNodeData>>> = ({ data, dragging
         )}
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-1.5">
-            <span className="truncate text-[12.5px] font-semibold tracking-tight ink-1">{nodeCfg.label}</span>
+            <span className="truncate text-[13px] md:text-[12.5px] font-semibold tracking-tight ink-1">{nodeCfg.label}</span>
             <span className="relative flex h-2.5 w-2.5 shrink-0">
               <span
                 className={`relative inline-flex h-2.5 w-2.5 rounded-full ${dotClass} ${
@@ -151,13 +151,13 @@ const FlowGlassNode: React.FC<NodeProps<Node<FlowNodeData>>> = ({ data, dragging
             </span>
           </div>
           {nodeCfg.sublabel && (
-            <p className="mt-0.5 line-clamp-1 text-[10.5px] leading-tight ink-3">{nodeCfg.sublabel}</p>
+            <p className="mt-0.5 line-clamp-1 text-xs md:text-[10.5px] leading-tight ink-3">{nodeCfg.sublabel}</p>
           )}
         </div>
       </div>
 
       {(insight?.metrics?.[0] || container) && (
-        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-white/[0.035] border border-white/[0.06] px-2.5 py-1.5 font-mono text-[11px]">
+        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-white/[0.035] border border-white/[0.06] px-2.5 py-1.5 font-mono text-xs md:text-[11px]">
           {insight?.metrics?.[0] ? (
             <>
               <span className="ink-3 truncate">{insight.metrics[0].label}</span>
@@ -267,7 +267,7 @@ const DottedFlowEdge: React.FC<EdgeProps<Edge<DottedEdgeData>>> = ({
               opacity: dragOpacity,
               transition: 'opacity 140ms var(--ease-out)',
             }}
-            className="edge-label-pill whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-medium shadow-sm"
+            className="edge-label-pill whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs md:text-[10px] font-medium shadow-sm"
           >
             {data.label}
           </div>
@@ -345,6 +345,7 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
   const [internalFlowId, setInternalFlowId] = useState<string>(flows[0]?.id || '');
   const [selectedNode, setSelectedNode] = useState<FlowNodeConfig | null>(null);
   const [viewMode, setViewMode] = useState<'auto' | 'graph' | 'pipeline'>('auto');
+  const [graphFullscreen, setGraphFullscreen] = useState(false);
   const [springEnabled, setSpringEnabled] = useState(true);
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 640 : false,
@@ -371,6 +372,29 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
   }, []);
 
   const isPipelineView = viewMode === 'pipeline' || (viewMode === 'auto' && isMobileViewport);
+  const isFullscreenGraph = graphFullscreen && isMobileViewport && !isPipelineView;
+
+  useEffect(() => {
+    if (!isMobileViewport || isPipelineView) {
+      setGraphFullscreen(false);
+    }
+  }, [isMobileViewport, isPipelineView]);
+
+  useEffect(() => {
+    if (!isFullscreenGraph) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !selectedNode) {
+        setGraphFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFullscreenGraph, selectedNode]);
 
   const effectiveFlowId = selectedFlowId ?? internalFlowId;
   const activeFlow = flows.find((f) => f.id === effectiveFlowId) || flows[0];
@@ -511,7 +535,7 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
       <section className="liquid-glass rounded-3xl p-8 text-center">
         <GitBranch className="mx-auto mb-2.5 h-7 w-7 ink-3" />
         <h2 className="text-sm font-semibold ink-1">No Flows Configured</h2>
-        <p className="mt-1 text-xs ink-2">
+        <p className="mt-1 text-[13px] sm:text-xs ink-2">
           Define <code className="font-mono ink-1">flows</code> entries in{' '}
           <code className="font-mono ink-1">config/config.yaml</code> to visualize service topologies.
         </p>
@@ -545,24 +569,24 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
       <div className="flex flex-col gap-3 pb-3 border-b border-[var(--surface-border)]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <GitBranch className="h-4 w-4 ink-3 shrink-0" aria-hidden="true" />
+            <GitBranch className="h-5 w-5 sm:h-4 sm:w-4 ink-3 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-sm sm:text-base font-semibold tracking-tight ink-1">
+                <h2 className="text-base sm:text-base font-semibold tracking-tight ink-1">
                   {activeFlow.label}
                 </h2>
-                <span className="surface-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ink-2 tabular-nums">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span className="surface-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs sm:text-[11px] font-medium ink-2 tabular-nums">
+                  <span className="h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full bg-emerald-400" />
                   {flowHealth.healthy}/{flowHealth.total} healthy
                 </span>
                 {flowHealth.attention > 0 && (
-                  <span className="surface-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-amber-300 tabular-nums">
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                  <span className="surface-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs sm:text-[11px] font-medium text-amber-300 tabular-nums">
+                    <span className="h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full bg-amber-400" />
                     {flowHealth.attention} attention
                   </span>
                 )}
               </div>
-              <p className="text-xs ink-2 line-clamp-2 mt-0.5">{privacy.redactText(activeFlow.description)}</p>
+              <p className="text-[13px] sm:text-xs ink-2 line-clamp-2 mt-0.5">{privacy.redactText(activeFlow.description)}</p>
             </div>
           </div>
 
@@ -577,7 +601,7 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
                     role="tab"
                     aria-selected={active}
                     onClick={() => selectFlow(flow.id)}
-                    className={`rounded-xl px-2.5 sm:px-3 py-1.5 min-h-[32px] text-xs font-medium transition cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`rounded-xl px-3.5 sm:px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-[32px] text-xs font-medium transition cursor-pointer whitespace-nowrap shrink-0 ${
                       active ? 'liquid-pill ink-1' : 'ink-2 hover:ink-1'
                     }`}
                   >
@@ -587,17 +611,17 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
               })}
             </div>
 
-            <div className="surface-chip flex items-center gap-0.5 rounded-xl p-0.5 shrink-0">
+            <div className="surface-chip flex items-center gap-0.5 rounded-xl p-1 sm:p-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setViewMode('graph')}
                 title="Interactive Graph Canvas"
                 aria-pressed={!isPipelineView}
-                className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium cursor-pointer transition ${
+                className={`inline-flex min-h-[40px] sm:min-h-[30px] items-center gap-1.5 sm:gap-1 rounded-lg px-3 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition ${
                   !isPipelineView ? 'liquid-pill ink-1' : 'ink-3 hover:ink-1'
                 }`}
               >
-                <LayoutGrid className="w-3 h-3" />
+                <LayoutGrid className="w-4 h-4 sm:w-3 sm:h-3" />
                 <span>Graph</span>
               </button>
               <button
@@ -605,11 +629,11 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
                 onClick={() => setViewMode('pipeline')}
                 title="Mobile-Friendly Pipeline List"
                 aria-pressed={isPipelineView}
-                className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium cursor-pointer transition ${
+                className={`inline-flex min-h-[40px] sm:min-h-[30px] items-center gap-1.5 sm:gap-1 rounded-lg px-3 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition ${
                   isPipelineView ? 'liquid-pill ink-1' : 'ink-3 hover:ink-1'
                 }`}
               >
-                <List className="w-3 h-3" />
+                <List className="w-4 h-4 sm:w-3 sm:h-3" />
                 <span>Pipeline</span>
               </button>
             </div>
@@ -621,11 +645,11 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
                   aria-pressed={springEnabled}
                   onClick={() => setSpringEnabled((v) => !v)}
                   title="Toggle springy connected node physics while dragging"
-                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-medium cursor-pointer transition ${
+                  className={`inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-1.5 rounded-xl px-3 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition ${
                     springEnabled ? 'liquid-pill ink-1' : 'surface-chip ink-3 hover:ink-1'
                   }`}
                 >
-                  <Waves className="w-3.5 h-3.5" />
+                  <Waves className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   <span>Spring</span>
                 </button>
                 {hasMoved && (
@@ -633,9 +657,9 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
                     type="button"
                     onClick={resetLayout}
                     title="Spring nodes back to default layout"
-                    className="surface-chip inline-flex min-h-[34px] items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer transition"
+                    className="surface-chip inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-1.5 rounded-xl px-3 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer transition"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
+                    <RotateCcw className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                     <span>Reset</span>
                   </button>
                 )}
@@ -673,7 +697,7 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
                     key={node.id}
                     type="button"
                     onClick={() => setSelectedNode((cur) => (cur?.id === node.id ? null : node))}
-                    className={`glass-tile card-interactive w-full rounded-2xl p-3.5 text-left cursor-pointer space-y-2.5 ${
+                    className={`glass-tile card-interactive w-full rounded-2xl p-4 sm:p-3.5 text-left cursor-pointer space-y-3 sm:space-y-2.5 ${
                       selectedNode?.id === node.id
                         ? 'ring-1 ring-[#4f8ee8]/60'
                         : ''
@@ -687,34 +711,34 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
                             appId={node.appId}
                             containerName={node.kind === 'app' ? node.containerName : undefined}
                             featured={selectedNode?.id === node.id}
-                            className="h-10 w-10"
+                            className="h-11 w-11 sm:h-10 sm:w-10"
                           />
                         ) : (
-                          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border ${accent.badge}`}>
-                            <AppIcon name={node.icon} className="h-[18px] w-[18px]" />
+                          <div className={`flex h-11 w-11 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-[13px] border ${accent.badge}`}>
+                            <AppIcon name={node.icon} className="h-5 w-5 sm:h-[18px] sm:w-[18px]" />
                           </div>
                         )}
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="truncate text-xs font-semibold ink-1">
+                            <span className="truncate text-sm sm:text-xs font-semibold ink-1">
                               {privacy.redactText(node.label)}
                             </span>
-                            <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} />
+                            <span className={`h-2.5 w-2.5 sm:h-2 sm:w-2 shrink-0 rounded-full ${dotClass}`} />
                           </div>
                           {node.sublabel && (
-                            <p className="truncate text-[10.5px] ink-3">{privacy.redactText(node.sublabel)}</p>
+                            <p className="truncate text-[13px] sm:text-xs ink-3">{privacy.redactText(node.sublabel)}</p>
                           )}
                         </div>
                       </div>
                       {node.serverId && (
-                        <span className="surface-chip rounded-md px-1.5 py-0.5 font-mono text-[11px] ink-3 shrink-0">
+                        <span className="surface-chip rounded-md px-2 sm:px-1.5 py-0.5 font-mono text-xs sm:text-[11px] ink-3 shrink-0">
                           {privacy.redactHostName(node.serverId, node.serverId)}
                         </span>
                       )}
                     </div>
 
                     {(insight?.metrics?.[0] || container) && (
-                      <div className="flex items-center justify-between border-t border-white/10 pt-1.5 font-mono text-[11px] ink-2">
+                      <div className="flex items-center justify-between border-t border-white/10 pt-2 sm:pt-1.5 font-mono text-xs sm:text-[11px] ink-2">
                         {insight?.metrics?.[0] ? (
                           <>
                             <span className="ink-3">{insight.metrics[0].label}</span>
@@ -730,15 +754,15 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
                     )}
 
                     {outgoing.length > 0 && (
-                      <div className="flex flex-wrap gap-1 pt-0.5">
+                      <div className="flex flex-wrap gap-1.5 sm:gap-1 pt-0.5">
                         {outgoing.map((e) => {
                           const targetNode = activeFlow.nodes.find((tn) => tn.id === e.target);
                           return (
                             <span
                               key={e.id}
-                              className="surface-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ink-2"
+                              className="surface-chip inline-flex items-center gap-1.5 sm:gap-1 rounded-full px-2.5 sm:px-2 py-1 sm:py-0.5 text-xs sm:text-[11px] ink-2"
                             >
-                              <ArrowRight className="w-2.5 h-2.5 ink-3" />
+                              <ArrowRight className="w-4 h-4 sm:w-3 sm:h-3 ink-3" />
                               {targetNode ? privacy.redactText(targetNode.label) : e.target}
                               {e.label ? <span className="font-mono ink-3">({privacy.redactText(e.label)})</span> : null}
                             </span>
@@ -752,7 +776,42 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
             </div>
           </div>
         ) : (
-          <div className={`flow-canvas relative flex-1 ${heightClass} overflow-hidden rounded-2xl`}>
+          <div
+            className={
+              isFullscreenGraph
+                ? 'flow-canvas fixed inset-0 z-[80] h-dvh w-screen overflow-hidden bg-[var(--bg-canvas,#0a0b0e)]'
+                : `flow-canvas relative flex-1 ${heightClass} overflow-hidden rounded-2xl`
+            }
+          >
+            {isFullscreenGraph && (
+              <div
+                className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 pb-2.5 pt-[max(0.75rem,env(safe-area-inset-top,0px))] glass-rail border-b border-white/[0.08]"
+              >
+                <span className="truncate text-sm font-semibold ink-1">{activeFlow.label}</span>
+                <button
+                  type="button"
+                  onClick={() => setGraphFullscreen(false)}
+                  aria-label="Exit fullscreen graph"
+                  className="surface-chip inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium ink-1 cursor-pointer shrink-0"
+                >
+                  <Minimize2 className="w-4 h-4" />
+                  <span>Exit Fullscreen</span>
+                </button>
+              </div>
+            )}
+
+            {isMobileViewport && !isFullscreenGraph && (
+              <button
+                type="button"
+                onClick={() => setGraphFullscreen(true)}
+                aria-label="Open graph in fullscreen"
+                className="glass-popover absolute bottom-3 right-3 z-20 inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium ink-1 cursor-pointer shadow-lg"
+              >
+                <Maximize2 className="w-4 h-4" />
+                <span>Fullscreen</span>
+              </button>
+            )}
+
             {/* Directional SVG Arrowhead Markers per Accent */}
             <svg className="absolute h-0 w-0 pointer-events-none" aria-hidden="true">
               <defs>
@@ -774,7 +833,7 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
             </svg>
 
             <ReactFlow
-              key={activeFlow.id}
+              key={`${activeFlow.id}-${isFullscreenGraph ? 'fs' : 'inline'}`}
               nodes={rfNodes}
               edges={edges}
               onNodesChange={onNodesChange}
@@ -782,16 +841,16 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
               edgeTypes={edgeTypes}
               nodesConnectable={false}
               nodesDraggable={!isMobileViewport}
-              panOnDrag={!isMobileViewport}
-              zoomOnScroll={!isMobileViewport}
-              zoomOnPinch={!isMobileViewport}
-              zoomOnDoubleClick={!isMobileViewport}
-              className={isMobileViewport ? 'flow-touch-passthrough' : undefined}
+              panOnDrag={!isMobileViewport || isFullscreenGraph}
+              zoomOnScroll={!isMobileViewport || isFullscreenGraph}
+              zoomOnPinch={!isMobileViewport || isFullscreenGraph}
+              zoomOnDoubleClick={!isMobileViewport || isFullscreenGraph}
+              className={isMobileViewport && !isFullscreenGraph ? 'flow-touch-passthrough' : undefined}
               onNodeDragStart={handleNodeDragStart}
               onNodeDrag={handleNodeDrag}
               onNodeDragStop={handleNodeDragStop}
               onNodeDoubleClick={(_, node) => resetNode(node.id)}
-              preventScrolling={false}
+              preventScrolling={isFullscreenGraph}
               fitView
               fitViewOptions={{ padding: 0.14 }}
               minZoom={0.3}
@@ -800,7 +859,7 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
             >
               <SpringPositionBridge register={registerSetter} />
               <Background color="rgba(255,255,255,0.06)" gap={24} size={1} />
-              {!isMobileViewport && <Controls showInteractive={false} />}
+              {(!isMobileViewport || isFullscreenGraph) && <Controls showInteractive={false} />}
             </ReactFlow>
           </div>
         )}
@@ -823,10 +882,10 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedNode(null)}
-                  className="rounded-lg p-1 ink-3 hover:ink-1 surface-chip cursor-pointer"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ink-3 hover:ink-1 surface-chip cursor-pointer"
                   aria-label="Close node details"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
@@ -914,36 +973,36 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
                 <a
                   {...privacy.linkProps(selectedNode.url)}
                   title={privacy.enabled ? privacy.redactUrl(selectedNode.url) : selectedNode.url}
-                  className="liquid-pill inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium"
+                  className="liquid-pill inline-flex min-h-[42px] sm:min-h-[36px] items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium"
                 >
-                  Open App <ExternalLink className="w-3.5 h-3.5" />
+                  Open App <ExternalLink className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 </a>
               )}
               {selectedNode.serverId && selectedCName && (
                 <button
                   type="button"
                   onClick={() => onOpenLogs(selectedNode.serverId!, selectedCName)}
-                  className="surface-chip inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+                  className="surface-chip inline-flex min-h-[42px] sm:min-h-[36px] items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer"
                 >
-                  <ScrollText className="w-3.5 h-3.5" /> Logs
+                  <ScrollText className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Logs
                 </button>
               )}
               {dozzleUrl && selectedCName && (
                 <a
                   {...privacy.linkProps(dozzleUrl)}
                   title={privacy.enabled ? privacy.redactUrl(dozzleUrl) : dozzleUrl}
-                  className="surface-chip inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs ink-2 hover:ink-1"
+                  className="surface-chip inline-flex min-h-[42px] sm:min-h-[36px] items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs ink-2 hover:ink-1"
                 >
-                  Dozzle <ExternalLink className="w-3.5 h-3.5" />
+                  Dozzle <ExternalLink className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 </a>
               )}
               {selectedServer?.sshEnabled && !readOnly && (
                 <button
                   type="button"
                   onClick={() => onOpenTerminal(selectedServer)}
-                  className="liquid-pill inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer"
+                  className="liquid-pill inline-flex min-h-[42px] sm:min-h-[36px] items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium cursor-pointer"
                 >
-                  <Terminal className="w-3.5 h-3.5" /> SSH
+                  <Terminal className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> SSH
                 </button>
               )}
             </div>
@@ -953,13 +1012,13 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
         {selectedNode && (
           <div className="space-y-3">
             {selectedInsight && (
-              <div className="surface-chip rounded-2xl p-3 text-xs leading-relaxed ink-1">
+              <div className="surface-chip rounded-2xl p-3.5 sm:p-3 text-[13px] sm:text-xs leading-relaxed ink-1">
                 {privacy.redactText(selectedInsight.summary)}
               </div>
             )}
 
             {selectedContainer && (
-              <div className="surface-chip rounded-2xl px-3.5 py-2.5 text-xs font-mono ink-1 space-y-1.5">
+              <div className="surface-chip rounded-2xl px-4 sm:px-3.5 py-3 sm:py-2.5 text-[13px] sm:text-xs font-mono ink-1 space-y-1.5">
                 <div className="flex justify-between">
                   <span className="ink-3">Container</span>
                   <span className="truncate max-w-[180px]">{selectedCName}</span>

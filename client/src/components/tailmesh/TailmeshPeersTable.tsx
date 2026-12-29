@@ -87,36 +87,36 @@ export const TailmeshPeersTable: React.FC<TailmeshPeersTableProps> = ({
             <div
               key={`mob-${peer.id}`}
               onClick={() => onSelectPeer(peer)}
-              className={`p-3.5 space-y-2.5 cursor-pointer transition ${
+              className={`p-4 space-y-3 cursor-pointer transition ${
                 selected ? 'bg-white/[0.06]' : 'hover:bg-white/[0.025]'
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`h-2 w-2 rounded-full shrink-0 ${
+                    className={`h-2.5 w-2.5 rounded-full shrink-0 ${
                       peer.online ? 'bg-emerald-400' : 'bg-zinc-600'
                     }`}
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="truncate text-sm sm:text-xs font-semibold ink-1">
+                      <span className="truncate text-[15px] font-semibold leading-snug ink-1">
                         {privacy.redactHostName(peer.nodeId || peer.id, peer.hostName)}
                       </span>
                       {peer.connectionType === 'self' && (
-                        <span className="badge-mint rounded-full border px-1.5 py-0 font-mono text-[11px] shrink-0">
+                        <span className="badge-mint rounded-full border px-2 py-0.5 font-mono text-xs shrink-0">
                           self
                         </span>
                       )}
                     </div>
-                    <div className="truncate font-mono text-xs sm:text-[10.5px] ink-3">
+                    <div className="truncate font-mono text-xs ink-3">
                       {peer.os} · {privacy.redactText(peer.dnsName)}
                     </div>
                   </div>
                 </div>
 
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] shrink-0 ${
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-xs shrink-0 whitespace-nowrap ${
                     !peer.online
                       ? 'surface-chip ink-3'
                       : peer.connectionType === 'derp'
@@ -138,36 +138,36 @@ export const TailmeshPeersTable: React.FC<TailmeshPeersTableProps> = ({
                     e.stopPropagation();
                     void handleCopyIp(peer.tailscaleIp);
                   }}
-                  className="surface-chip inline-flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-[11px] ink-1 cursor-pointer"
+                  className="surface-chip inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3 py-1.5 font-mono text-xs ink-1 cursor-pointer"
                   title="Copy Tailscale IP"
                 >
                   <span>{displayIp}</span>
                   {copiedIp === peer.tailscaleIp ? (
-                    <Check className="w-3 h-3 text-emerald-400" />
+                    <Check className="w-4 h-4 text-emerald-400" />
                   ) : (
-                    <Copy className="w-3 h-3 ink-3" />
+                    <Copy className="w-4 h-4 ink-3" />
                   )}
                 </button>
 
-                <span className="font-mono text-xs sm:text-[10.5px] ink-3 tabular-nums">
+                <span className="font-mono text-xs ink-3 tabular-nums">
                   {formatBytes(peer.rxBytes)} / {formatBytes(peer.txBytes)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-2 pt-0.5">
-                <div className="flex flex-wrap items-center gap-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                   {peer.tags.map((t) => (
-                    <span key={t} className="badge-lavender rounded border px-1.5 py-0.5 font-mono text-[11px]">
+                    <span key={t} className="badge-lavender rounded-md border px-2 py-0.5 font-mono text-xs">
                       {t}
                     </span>
                   ))}
                   {peer.approvedRoutes.map((r) => (
-                    <span key={r} className="badge-peach rounded border px-1.5 py-0.5 font-mono text-[11px]">
+                    <span key={r} className="badge-peach rounded-md border px-2 py-0.5 font-mono text-xs">
                       {privacy.redactText(r)}
                     </span>
                   ))}
                   {peer.tags.length === 0 && peer.approvedRoutes.length === 0 && (
-                    <span className="surface-chip rounded-full border border-white/[0.08] px-2 py-0.5 font-mono text-[11px] ink-3">
+                    <span className="surface-chip rounded-full border border-white/[0.08] px-2.5 py-0.5 font-mono text-xs ink-3">
                       member
                     </span>
                   )}
@@ -180,12 +180,12 @@ export const TailmeshPeersTable: React.FC<TailmeshPeersTableProps> = ({
                     e.stopPropagation();
                     onPingPeer(peer);
                   }}
-                  className="liquid-pill inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium cursor-pointer disabled:opacity-45 shrink-0"
+                  className="liquid-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-45 shrink-0"
                 >
                   {pinging ? (
-                    <RefreshCw className="w-3 h-3 animate-spin" />
+                    <RefreshCw className="w-4 h-4 animate-spin" />
                   ) : (
-                    <Activity className="w-3 h-3 text-emerald-400" />
+                    <Activity className="w-4 h-4 text-emerald-400" />
                   )}
                   Ping
                 </button>

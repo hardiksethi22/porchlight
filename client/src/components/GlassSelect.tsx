@@ -198,8 +198,8 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
 
   const sizeClass =
     size === 'sm'
-      ? 'px-2.5 py-1.5 text-[11px] rounded-xl gap-2 min-h-[30px]'
-      : 'px-3 py-2 text-xs rounded-xl gap-2.5 min-h-[34px]';
+      ? 'px-3 py-2 sm:px-2.5 sm:py-1.5 text-[14px] sm:text-[11px] rounded-xl gap-2 min-h-[44px] sm:min-h-[30px]'
+      : 'px-3.5 py-2.5 sm:px-3 sm:py-2 text-[14px] sm:text-xs rounded-xl gap-2.5 min-h-[44px] sm:min-h-[34px]';
 
   return (
     <div className={`relative min-w-0 ${className}`}>
@@ -221,7 +221,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
           {selected ? selected.label : placeholder}
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 shrink-0 ink-3 motion-safe:transition-transform duration-150 ease-[var(--ease-out)] ${
+          className={`w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0 ink-3 motion-safe:transition-transform duration-150 ease-[var(--ease-out)] ${
             open ? 'rotate-180 ink-1' : ''
           }`}
         />
@@ -248,7 +248,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
             className="glass-popover scroll-pane overflow-y-auto rounded-2xl p-1.5 animate-popover-in"
           >
             {options.length === 0 ? (
-              <div className="px-3 py-2 text-xs ink-3">No options</div>
+              <div className="px-3.5 py-3 sm:px-3 sm:py-2 text-[14px] sm:text-xs ink-3">No options</div>
             ) : (
               options.map((opt, idx) => {
                 const isSelected = opt.value === value;
@@ -262,7 +262,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
                     disabled={opt.disabled}
                     onMouseEnter={() => !opt.disabled && setActiveIndex(idx)}
                     onClick={() => commit(idx)}
-                    className={`w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                    className={`w-full min-h-[44px] sm:min-h-0 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 sm:px-2.5 sm:py-2 text-left text-[14px] sm:text-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                       isSelected
                         ? 'glass-popover-selected font-semibold ink-1'
                         : isActive
@@ -273,9 +273,9 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
                     <span className="truncate">{opt.label}</span>
                     <span className="flex items-center gap-1.5 shrink-0">
                       {opt.hint && (
-                        <span className="font-mono text-[10.5px] ink-3">{opt.hint}</span>
+                        <span className="font-mono text-xs md:text-[10.5px] ink-3">{opt.hint}</span>
                       )}
-                      {isSelected && <Check className="w-3.5 h-3.5 text-[#6ba8f5]" />}
+                      {isSelected && <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#6ba8f5]" />}
                     </span>
                   </button>
                 );

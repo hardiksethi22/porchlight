@@ -66,7 +66,7 @@ export const FreshnessIndicator: React.FC<FreshnessIndicatorProps> = ({
 
   return (
     <span
-      className={`font-mono text-[11px] tabular-nums ${stale ? 'text-amber-400' : 'ink-3'}`}
+      className={`font-mono text-xs sm:text-[11px] tabular-nums ${stale ? 'text-amber-400' : 'ink-3'}`}
       title={description}
       data-testid="freshness-indicator"
     >

@@ -541,18 +541,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/60 backdrop-blur-xs pt-[max(3.5rem,env(safe-area-inset-top,0px))] sm:pt-20 px-3 sm:px-4"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/60 backdrop-blur-xs pt-0 sm:pt-20 px-0 sm:px-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Command palette"
     >
       <div
-        className="liquid-glass w-full max-w-xl overflow-hidden rounded-3xl shadow-2xl"
+        className="liquid-glass w-full max-w-xl overflow-hidden rounded-b-3xl sm:rounded-3xl pt-[env(safe-area-inset-top,0px)] sm:pt-0 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 border-b border-white/10 px-4 py-3">
-          <Search className="w-4 h-4 ink-2 shrink-0" />
+        <div className="flex items-center gap-3 sm:gap-2.5 border-b border-white/10 px-4 py-3.5 sm:py-3">
+          <Search className="w-5 h-5 sm:w-4 sm:h-4 ink-2 shrink-0" />
           <input
             type="text"
             autoFocus
@@ -577,16 +577,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-xl ink-3 hover:ink-1 surface-chip cursor-pointer shrink-0"
+            className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl ink-3 hover:ink-1 surface-chip cursor-pointer shrink-0"
             aria-label="Close search"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5 sm:w-4 sm:h-4" />
           </button>
         </div>
 
-        <div className="scroll-pane max-h-[60dvh] sm:max-h-80 overflow-y-auto p-2 space-y-1">
+        <div className="scroll-pane max-h-[65dvh] sm:max-h-80 overflow-y-auto p-2 space-y-1">
           {items.length === 0 ? (
-            <div className="p-6 text-center text-xs ink-3">No matching views, flows, apps, or logs</div>
+            <div className="p-6 text-center text-sm sm:text-xs ink-3">No matching views, flows, apps, or logs</div>
           ) : (
             items.map((item, idx) => (
               <button
@@ -594,42 +594,42 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 type="button"
                 onMouseEnter={() => setSelectedIndex(idx)}
                 onClick={item.onRun}
-                className={`flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-2 text-left transition cursor-pointer border ${
+                className={`flex min-h-[52px] sm:min-h-0 w-full items-center justify-between gap-3 rounded-2xl px-3.5 sm:px-3 py-2.5 sm:py-2 text-left transition cursor-pointer border ${
                   idx === selectedIndex ? 'bg-white/[0.08] border-white/15' : 'border-transparent hover:bg-white/[0.04]'
                 }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-3 sm:gap-2.5 min-w-0">
                   {item.kind === 'nav' ? (
-                    <Compass className="w-4 h-4 text-zinc-300 shrink-0" />
+                    <Compass className="w-5 h-5 sm:w-4 sm:h-4 text-zinc-300 shrink-0" />
                   ) : item.kind === 'tailmesh' ? (
-                    <Share2 className="w-4 h-4 text-emerald-300 shrink-0" />
+                    <Share2 className="w-5 h-5 sm:w-4 sm:h-4 text-emerald-300 shrink-0" />
                   ) : item.kind === 'audit' ? (
-                    <ShieldAlert className="w-4 h-4 text-amber-300 shrink-0" />
+                    <ShieldAlert className="w-5 h-5 sm:w-4 sm:h-4 text-amber-300 shrink-0" />
                   ) : item.kind === 'settings' ? (
-                    <KeyRound className="w-4 h-4 text-sky-300 shrink-0" />
+                    <KeyRound className="w-5 h-5 sm:w-4 sm:h-4 text-sky-300 shrink-0" />
                   ) : item.kind === 'alerts' ? (
-                    <Bell className="w-4 h-4 text-amber-300 shrink-0" />
+                    <Bell className="w-5 h-5 sm:w-4 sm:h-4 text-amber-300 shrink-0" />
                   ) : item.kind === 'theme' ? (
-                    <Palette className="w-4 h-4 text-indigo-300 shrink-0" />
+                    <Palette className="w-5 h-5 sm:w-4 sm:h-4 text-indigo-300 shrink-0" />
                   ) : item.kind === 'flow' ? (
-                    <GitBranch className="w-4 h-4 text-zinc-300 shrink-0" />
+                    <GitBranch className="w-5 h-5 sm:w-4 sm:h-4 text-zinc-300 shrink-0" />
                   ) : item.kind === 'files' ? (
-                    <FolderOpen className="w-4 h-4 text-zinc-200 shrink-0" />
+                    <FolderOpen className="w-5 h-5 sm:w-4 sm:h-4 text-zinc-200 shrink-0" />
                   ) : item.kind === 'ssh' ? (
-                    <Terminal className="w-4 h-4 text-zinc-200 shrink-0" />
+                    <Terminal className="w-5 h-5 sm:w-4 sm:h-4 text-zinc-200 shrink-0" />
                   ) : item.kind === 'logs' ? (
-                    <ScrollText className="w-4 h-4 text-amber-300 shrink-0" />
+                    <ScrollText className="w-5 h-5 sm:w-4 sm:h-4 text-amber-300 shrink-0" />
                   ) : item.kind === 'egg' ? (
-                    <Sparkles className="w-4 h-4 text-emerald-300 shrink-0" />
+                    <Sparkles className="w-5 h-5 sm:w-4 sm:h-4 text-emerald-300 shrink-0" />
                   ) : (
-                    <ExternalLink className="w-4 h-4 text-zinc-300 shrink-0" />
+                    <ExternalLink className="w-5 h-5 sm:w-4 sm:h-4 text-zinc-300 shrink-0" />
                   )}
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-semibold ink-1">{item.title}</div>
-                    <div className="truncate text-[11px] ink-3 font-mono">{item.subtitle}</div>
+                    <div className="truncate text-sm sm:text-xs font-semibold ink-1">{item.title}</div>
+                    <div className="truncate text-xs sm:text-[11px] ink-3 font-mono">{item.subtitle}</div>
                   </div>
                 </div>
-                <span className="surface-chip rounded-lg px-2 py-0.5 text-[11px] uppercase ink-2 shrink-0">
+                <span className="surface-chip rounded-lg px-2 py-0.5 text-xs sm:text-[11px] uppercase ink-2 shrink-0">
                   {item.kind}
                 </span>
               </button>

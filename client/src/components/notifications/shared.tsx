@@ -84,21 +84,21 @@ export function Toggle({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between gap-3 py-2 text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group"
+      className="flex w-full min-h-[44px] sm:min-h-0 min-w-[48px] items-center justify-between gap-3 py-2.5 sm:py-2 text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group"
     >
       <div className="min-w-0">
-        <span className="block text-[12.5px] font-medium ink-1">{label}</span>
-        {description && <span className="block text-[11px] ink-3 leading-snug">{description}</span>}
+        <span className="block text-[14px] sm:text-[12.5px] font-medium ink-1">{label}</span>
+        {description && <span className="block mt-0.5 sm:mt-0 text-xs sm:text-[11px] ink-3 leading-snug">{description}</span>}
       </div>
       <span
         aria-hidden="true"
-        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border motion-safe:transition-colors duration-200 ${
+        className={`relative inline-flex h-7 w-12 sm:h-5 sm:w-9 shrink-0 items-center rounded-full border motion-safe:transition-colors duration-200 ${
           checked ? 'bg-emerald-500/25 border-emerald-500/45' : 'surface-chip'
         }`}
       >
         <span
-          className={`inline-block h-3.5 w-3.5 rounded-full shadow-sm motion-safe:transition-transform duration-200 ${
-            checked ? 'translate-x-4 bg-emerald-400' : 'translate-x-0.5 bg-zinc-400'
+          className={`inline-block h-5 w-5 sm:h-3.5 sm:w-3.5 rounded-full shadow-sm motion-safe:transition-transform duration-200 ${
+            checked ? 'translate-x-[23px] sm:translate-x-4 bg-emerald-400' : 'translate-x-[3px] sm:translate-x-0.5 bg-zinc-400'
           }`}
         />
       </span>
@@ -148,20 +148,20 @@ export const ChannelForm: React.FC<ChannelFormProps> = ({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold ink-1">
+        <h3 className="text-base sm:text-sm font-semibold ink-1">
           {editingId ? `Edit ${providerMeta.label} channel` : 'Add notification channel'}
         </h3>
         <button
           type="button"
           onClick={onCancel}
-          className="text-xs ink-3 hover:ink-1 cursor-pointer"
+          className="inline-flex min-h-[40px] sm:min-h-0 items-center px-3 sm:px-0 text-sm sm:text-xs font-medium ink-2 sm:ink-3 hover:ink-1 cursor-pointer"
         >
           Cancel
         </button>
       </div>
 
       {!editingId && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2 sm:gap-1.5">
           {NOTIFICATION_PROVIDER_META.map((p) => (
             <button
               key={p.kind}
@@ -170,22 +170,22 @@ export const ChannelForm: React.FC<ChannelFormProps> = ({
                 setDraft(createEmptyChannelDraft(p.kind));
                 setFormError(null);
               }}
-              className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium cursor-pointer transition ${
+              className={`shrink-0 whitespace-nowrap inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-full px-3.5 sm:px-3 py-2 sm:py-1.5 text-xs sm:text-[11px] font-medium cursor-pointer transition ${
                 draft.kind === p.kind ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
               }`}
             >
-              <ProviderIcon kind={p.kind} className="w-3 h-3" />
+              <ProviderIcon kind={p.kind} className="w-4 h-4 sm:w-3 sm:h-3" />
               {p.label}
             </button>
           ))}
         </div>
       )}
 
-      <p className="text-[11.5px] ink-3 leading-snug">{providerMeta.shortHint}</p>
+      <p className="text-[13px] sm:text-[11.5px] ink-3 leading-relaxed sm:leading-snug">{providerMeta.shortHint}</p>
 
-      <div className="space-y-3">
-        <div className="space-y-1">
-          <label htmlFor="ntf-name" className="block text-[11px] font-medium ink-2">
+      <div className="space-y-3.5 sm:space-y-3">
+        <div className="space-y-1.5 sm:space-y-1">
+          <label htmlFor="ntf-name" className="block text-xs sm:text-[11px] font-medium ink-2">
             Display name
           </label>
           <input
@@ -194,13 +194,13 @@ export const ChannelForm: React.FC<ChannelFormProps> = ({
             value={draft.name}
             onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
             placeholder={`My ${providerMeta.label}`}
-            className="surface-chip w-full rounded-xl px-3 py-2 text-xs ink-1 focus:outline-none"
+            className="surface-chip min-h-[44px] sm:min-h-0 w-full rounded-xl px-3.5 sm:px-3 py-2.5 sm:py-2 text-base sm:text-xs ink-1 focus:outline-none"
           />
         </div>
 
         {providerMeta.endpointLabel && (
-          <div className="space-y-1">
-            <label htmlFor="ntf-endpoint" className="block text-[11px] font-medium ink-2">
+          <div className="space-y-1.5 sm:space-y-1">
+            <label htmlFor="ntf-endpoint" className="block text-xs sm:text-[11px] font-medium ink-2">
               {providerMeta.endpointLabel}
             </label>
             <input
@@ -209,14 +209,14 @@ export const ChannelForm: React.FC<ChannelFormProps> = ({
               value={draft.endpoint}
               onChange={(e) => setDraft((d) => ({ ...d, endpoint: e.target.value }))}
               placeholder={providerMeta.endpointPlaceholder}
-              className="surface-chip w-full rounded-xl px-3 py-2 font-mono text-xs ink-1 focus:outline-none"
+              className="surface-chip min-h-[44px] sm:min-h-0 w-full rounded-xl px-3.5 sm:px-3 py-2.5 sm:py-2 font-mono text-base sm:text-xs ink-1 focus:outline-none"
             />
           </div>
         )}
 
         {draft.kind === 'ntfy' && (
-          <div className="space-y-1">
-            <label htmlFor="ntf-topic" className="block text-[11px] font-medium ink-2">
+          <div className="space-y-1.5 sm:space-y-1">
+            <label htmlFor="ntf-topic" className="block text-xs sm:text-[11px] font-medium ink-2">
               Topic
             </label>
             <input
@@ -225,14 +225,14 @@ export const ChannelForm: React.FC<ChannelFormProps> = ({
               value={draft.topic}
               onChange={(e) => setDraft((d) => ({ ...d, topic: e.target.value }))}
               placeholder="homelab-alerts"
-              className="surface-chip w-full rounded-xl px-3 py-2 font-mono text-xs ink-1 focus:outline-none"
+              className="surface-chip min-h-[44px] sm:min-h-0 w-full rounded-xl px-3.5 sm:px-3 py-2.5 sm:py-2 font-mono text-base sm:text-xs ink-1 focus:outline-none"
             />
           </div>
         )}
 
         {draft.kind === 'telegram' && (
-          <div className="space-y-1">
-            <label htmlFor="ntf-chatid" className="block text-[11px] font-medium ink-2">
+          <div className="space-y-1.5 sm:space-y-1">
+            <label htmlFor="ntf-chatid" className="block text-xs sm:text-[11px] font-medium ink-2">
               Chat ID
             </label>
             <input
@@ -241,16 +241,16 @@ export const ChannelForm: React.FC<ChannelFormProps> = ({
               value={draft.chatId}
               onChange={(e) => setDraft((d) => ({ ...d, chatId: e.target.value }))}
               placeholder="-1001234567890 or numeric user ID"
-              className="surface-chip w-full rounded-xl px-3 py-2 font-mono text-xs ink-1 focus:outline-none"
+              className="surface-chip min-h-[44px] sm:min-h-0 w-full rounded-xl px-3.5 sm:px-3 py-2.5 sm:py-2 font-mono text-base sm:text-xs ink-1 focus:outline-none"
             />
-            <p className="text-[10.5px] ink-3">
+            <p className="text-xs sm:text-[10.5px] ink-3">
               Use your numeric user/group chat ID (not the bot&apos;s own @username).
             </p>
           </div>
         )}
 
-        <div className="space-y-1">
-          <label htmlFor="ntf-secret" className="block text-[11px] font-medium ink-2">
+        <div className="space-y-1.5 sm:space-y-1">
+          <label htmlFor="ntf-secret" className="block text-xs sm:text-[11px] font-medium ink-2">
             {providerMeta.secretLabel}
           </label>
           <div className="relative">
@@ -262,22 +262,22 @@ export const ChannelForm: React.FC<ChannelFormProps> = ({
               spellCheck={false}
               onChange={(e) => setDraft((d) => ({ ...d, secret: e.target.value }))}
               placeholder={editingId ? 'Leave blank to keep saved secret' : providerMeta.secretPlaceholder}
-              className="surface-chip w-full rounded-xl pl-3 pr-9 py-2 font-mono text-xs ink-1 focus:outline-none"
+              className="surface-chip min-h-[44px] sm:min-h-0 w-full rounded-xl pl-3.5 pr-12 sm:pl-3 sm:pr-9 py-2.5 sm:py-2 font-mono text-base sm:text-xs ink-1 focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setSecretRevealed((r) => !r)}
               aria-label={secretRevealed ? 'Hide secret' : 'Reveal secret'}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 ink-3 hover:ink-1 cursor-pointer"
+              className="absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-lg ink-3 hover:ink-1 cursor-pointer"
             >
-              {secretRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              {secretRevealed ? <EyeOff className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <Eye className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
             </button>
           </div>
         </div>
 
         {draft.kind === 'webhook' && (
-          <div className="space-y-1">
-            <label htmlFor="ntf-header" className="block text-[11px] font-medium ink-2">
+          <div className="space-y-1.5 sm:space-y-1">
+            <label htmlFor="ntf-header" className="block text-xs sm:text-[11px] font-medium ink-2">
               Custom Auth Header (optional)
             </label>
             <input
@@ -286,21 +286,21 @@ export const ChannelForm: React.FC<ChannelFormProps> = ({
               value={draft.webhookHeader}
               onChange={(e) => setDraft((d) => ({ ...d, webhookHeader: e.target.value }))}
               placeholder="e.g. X-Webhook-Token"
-              className="surface-chip w-full rounded-xl px-3 py-2 font-mono text-xs ink-1 focus:outline-none"
+              className="surface-chip min-h-[44px] sm:min-h-0 w-full rounded-xl px-3.5 sm:px-3 py-2.5 sm:py-2 font-mono text-base sm:text-xs ink-1 focus:outline-none"
             />
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3 pt-1">
-          <div className="space-y-1">
-            <span className="block text-[11px] font-medium ink-2">Minimum severity</span>
-            <div className="surface-chip grid grid-cols-3 gap-0.5 rounded-xl p-0.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-3 pt-1">
+          <div className="space-y-1.5 sm:space-y-1">
+            <span className="block text-xs sm:text-[11px] font-medium ink-2">Minimum severity</span>
+            <div className="surface-chip grid grid-cols-3 gap-1 sm:gap-0.5 rounded-xl p-1 sm:p-0.5">
               {(['info', 'warning', 'critical'] as NotificationMinSeverity[]).map((sev) => (
                 <button
                   key={sev}
                   type="button"
                   onClick={() => setDraft((d) => ({ ...d, minSeverity: sev }))}
-                  className={`rounded-lg py-1 text-[10.5px] font-medium capitalize cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-0 rounded-lg py-2 sm:py-1 text-xs sm:text-[10.5px] font-medium capitalize cursor-pointer ${
                     draft.minSeverity === sev ? 'liquid-pill ink-1' : 'ink-3 hover:ink-1'
                   }`}
                 >
@@ -320,7 +320,7 @@ export const ChannelForm: React.FC<ChannelFormProps> = ({
       </div>
 
       {formError && (
-        <p role="alert" className="pill-err rounded-xl border px-3 py-2 text-xs">
+        <p role="alert" className="pill-err rounded-xl border px-3.5 py-2.5 sm:px-3 sm:py-2 text-[13px] sm:text-xs">
           {formError}
         </p>
       )}
@@ -329,9 +329,9 @@ export const ChannelForm: React.FC<ChannelFormProps> = ({
         <button
           type="submit"
           disabled={busy}
-          className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50"
+          className="liquid-pill min-h-[44px] sm:min-h-0 w-full sm:w-auto justify-center inline-flex items-center gap-1.5 rounded-full px-5 sm:px-4 py-2.5 sm:py-1.5 text-sm sm:text-xs font-medium cursor-pointer disabled:opacity-50"
         >
-          {busy && <RefreshCw className="w-3 h-3 animate-spin" />}
+          {busy && <RefreshCw className="w-4 h-4 sm:w-3 sm:h-3 animate-spin" />}
           {editingId ? 'Save changes' : 'Add channel'}
         </button>
       </div>

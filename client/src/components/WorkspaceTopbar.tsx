@@ -71,7 +71,7 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
 
   return (
     <header className="glass-chrome shrink-0 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-6 border-b border-[var(--surface-border)] z-40">
-      <div className="h-[58px] sm:h-[52px] flex items-center justify-between gap-2">
+      <div className="h-[60px] sm:h-[52px] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <button
             type="button"
@@ -102,7 +102,7 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
               </h1>
               {readOnly && (
                 <span
-                  className="pill-warn inline-flex items-center rounded-full border px-1.5 py-0.5 text-[11px] font-medium leading-none shrink-0"
+                  className="pill-warn inline-flex items-center rounded-full border px-2 py-0.5 text-xs sm:text-[11px] font-medium leading-none shrink-0"
                   title="Read-only mode"
                 >
                   RO
@@ -150,14 +150,14 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
                   : 'Tour: interactive feature walkthrough'
               }
               aria-pressed={tourOpen}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-full h-10 px-2.5 sm:h-8 text-xs font-medium cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full h-10 min-w-[40px] sm:min-w-0 px-2.5 sm:h-8 text-xs font-medium cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
                 tourOpen
                   ? 'liquid-pill ink-1'
                   : 'text-[#8dc7ff] hover:bg-white/[0.06]'
               }`}
             >
-              <Sparkles className="w-[18px] h-[18px] sm:w-3.5 sm:h-3.5 shrink-0" />
-              <span className="text-[11px] sm:text-xs">
+              <Sparkles className="w-5 h-5 sm:w-3.5 sm:h-3.5 shrink-0" />
+              <span className="text-xs">
                 {/* Trailing space keeps "Tour 1/9" one phrase for the accessible-name check (WCAG 2.5.3). */}
                 <span className="hidden sm:inline">Tour{tourOpen ? ' ' : ''}</span>
                 {tourOpen && (
@@ -176,7 +176,7 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
             title="Quick Jump (Cmd+K or /)"
             aria-keyshortcuts="Meta+K Control+K /"
           >
-            <Command className="w-[18px] h-[18px] sm:w-3.5 sm:h-3.5 ink-2 sm:ink-3" aria-hidden="true" />
+            <Command className="w-5 h-5 sm:w-3.5 sm:h-3.5 ink-2 sm:ink-3" aria-hidden="true" />
             {/* Name comes from this text so it always matches what sighted users see. */}
             <span className="sr-only sm:not-sr-only font-medium ink-2">Search</span>
             <kbd
@@ -203,7 +203,7 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
               }
               className="relative inline-flex items-center justify-center rounded-full h-10 w-10 sm:h-7 sm:w-7 ink-2 hover:bg-white/[0.07] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96]"
             >
-              <Bell className="w-[18px] h-[18px] sm:w-3.5 sm:h-3.5" />
+              <Bell className="w-5 h-5 sm:w-3.5 sm:h-3.5" />
               {unreadNotifications > 0 && (
                 <span
                   aria-hidden="true"
@@ -256,7 +256,7 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
               title="Settings — Appearance, Themes & Integrations"
               aria-label="Settings"
             >
-              <SlidersHorizontal className="w-[18px] h-[18px] sm:w-3.5 sm:h-3.5" />
+              <SlidersHorizontal className="w-5 h-5 sm:w-3.5 sm:h-3.5" />
             </button>
 
             <button

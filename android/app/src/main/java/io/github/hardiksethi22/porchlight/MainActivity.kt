@@ -1,22 +1,34 @@
 package io.github.hardiksethi22.porchlight
 
 import android.annotation.SuppressLint
+import android.app.Dialog
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Typeface
 import android.net.Uri
 import android.net.http.SslError
 import android.os.Bundle
 import android.os.Environment
 import android.os.Message
+import android.text.Editable
+import android.text.TextUtils
+import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
@@ -30,6 +42,8 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -39,7 +53,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
@@ -61,27 +74,41 @@ class MainActivity : AppCompatActivity() {
         const val MODE_DEMO = "demo"
         const val ACTION_SWITCH_SERVER = "io.github.hardiksethi22.porchlight.SWITCH_SERVER"
         const val ACTION_OFFLINE_DEMO = "io.github.hardiksethi22.porchlight.OFFLINE_DEMO"
+        const val USER_AGENT_MARKER = "PorchlightAndroid"
+        const val MAX_CONTENT_WIDTH_DP = 520f
+        const val LOADING_FADE_MS = 220L
     }
 
     private lateinit var rootContainer: FrameLayout
     private lateinit var webContainer: FrameLayout
     private lateinit var webView: WebView
     private lateinit var progressBar: ProgressBar
+    private lateinit var loadingContainer: FrameLayout
+    private lateinit var loadingStatusText: TextView
     private lateinit var setupContainer: ScrollView
+    private lateinit var setupInnerColumn: LinearLayout
+    private lateinit var urlInputWrapper: LinearLayout
     private lateinit var serverUrlInput: EditText
-    private lateinit var setupErrorText: TextView
+    private lateinit var clearUrlButton: ImageButton
+    private lateinit var urlStatusText: TextView
     private lateinit var recentContainer: LinearLayout
     private lateinit var recentList: LinearLayout
-    private lateinit var errorContainer: FrameLayout
-    private lateinit var errorUrlText: TextView
+    private lateinit var errorContainer: ScrollView
+    private lateinit var errorCard: LinearLayout
+    private lateinit var errorTitleText: TextView
+    private lateinit var errorHintText: TextView
     private lateinit var errorMessageText: TextView
+    private lateinit var errorUrlChip: LinearLayout
+    private lateinit var errorUrlText: TextView
 
     private lateinit var assetLoader: WebViewAssetLoader
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var quickActionsDialog: Dialog? = null
     private var activeOriginUrl: String? = null
     private var activeMode: String = MODE_LIVE
     private var lastFailedUrl: String? = null
     private var webViewInitialized = false
+    private var isLoadingOverlayFading = false
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -101,6 +128,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         bindViews()
+        applyMaxContentWidth(setupInnerColumn)
+        applyMaxContentWidth(errorCard)
         applyWindowInsets()
         publishDynamicShortcuts()
         assetLoader = WebViewAssetLoader.Builder()
@@ -121,6 +150,12 @@ class MainActivity : AppCompatActivity() {
         handleLaunchIntent(intent, allowAutoConnect = false)
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyMaxContentWidth(setupInnerColumn)
+        applyMaxContentWidth(errorCard)
+    }
+
     override fun onPause() {
         super.onPause()
         if (webViewInitialized) {
@@ -138,6 +173,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        quickActionsDialog?.dismiss()
+        quickActionsDialog = null
+        loadingContainer.animate().cancel()
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         if (webViewInitialized) {
@@ -154,14 +192,34 @@ class MainActivity : AppCompatActivity() {
         webContainer = findViewById(R.id.webContainer)
         webView = findViewById(R.id.webView)
         progressBar = findViewById(R.id.progressBar)
+        loadingContainer = findViewById(R.id.loadingContainer)
+        loadingStatusText = findViewById(R.id.loadingStatusText)
         setupContainer = findViewById(R.id.setupContainer)
+        setupInnerColumn = findViewById(R.id.setupInnerColumn)
+        urlInputWrapper = findViewById(R.id.urlInputWrapper)
         serverUrlInput = findViewById(R.id.serverUrlInput)
-        setupErrorText = findViewById(R.id.setupErrorText)
+        clearUrlButton = findViewById(R.id.clearUrlButton)
+        urlStatusText = findViewById(R.id.urlStatusText)
         recentContainer = findViewById(R.id.recentContainer)
         recentList = findViewById(R.id.recentList)
         errorContainer = findViewById(R.id.errorContainer)
-        errorUrlText = findViewById(R.id.errorUrlText)
+        errorCard = findViewById(R.id.errorCard)
+        errorTitleText = findViewById(R.id.errorTitleText)
+        errorHintText = findViewById(R.id.errorHintText)
         errorMessageText = findViewById(R.id.errorMessageText)
+        errorUrlChip = findViewById(R.id.errorUrlChip)
+        errorUrlText = findViewById(R.id.errorUrlText)
+    }
+
+    private fun applyMaxContentWidth(view: View) {
+        val maxPx = dp(MAX_CONTENT_WIDTH_DP)
+        val availablePx = resources.displayMetrics.widthPixels - dp(40f)
+        val desiredWidth = if (availablePx > maxPx) maxPx else ViewGroup.LayoutParams.MATCH_PARENT
+        val params = view.layoutParams ?: return
+        if (params.width != desiredWidth) {
+            params.width = desiredWidth
+            view.layoutParams = params
+        }
     }
 
     private fun applyWindowInsets() {
@@ -225,17 +283,61 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun wireControls() {
-        findViewById<Button>(R.id.connectButton).setOnClickListener { submitServerUrl() }
-        findViewById<Button>(R.id.demoButton).setOnClickListener { openOfflineDemo() }
-        serverUrlInput.setOnEditorActionListener { _, actionId, _ ->
+        serverUrlInput.setOnFocusChangeListener { _, hasFocus ->
+            urlInputWrapper.isSelected = hasFocus
+        }
+        serverUrlInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                val raw = s?.toString().orEmpty()
+                clearUrlButton.visibility = if (raw.isNotEmpty()) View.VISIBLE else View.GONE
+                updateUrlPreview(raw)
+            }
+        })
+        clearUrlButton.setOnClickListener { view ->
+            view.performTapHaptic()
+            serverUrlInput.text?.clear()
+            serverUrlInput.requestFocus()
+        }
+
+        findViewById<TextView>(R.id.chipHttps).setOnClickListener { view ->
+            applyHelperChip(view, getString(R.string.setup_chip_https))
+        }
+        findViewById<TextView>(R.id.chipHttp).setOnClickListener { view ->
+            applyHelperChip(view, getString(R.string.setup_chip_http))
+        }
+        findViewById<TextView>(R.id.chipTsNet).setOnClickListener { view ->
+            applyHelperChip(view, getString(R.string.setup_chip_ts_net))
+        }
+
+        findViewById<Button>(R.id.connectButton).setOnClickListener { view ->
+            view.performTapHaptic()
+            submitServerUrl()
+        }
+        findViewById<LinearLayout>(R.id.demoButton).setOnClickListener { view ->
+            view.performTapHaptic()
+            hideKeyboard()
+            openOfflineDemo()
+        }
+        serverUrlInput.setOnEditorActionListener { view, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_DONE) {
+                view.performTapHaptic()
                 submitServerUrl()
                 true
             } else {
                 false
             }
         }
-        findViewById<Button>(R.id.retryButton).setOnClickListener {
+
+        errorUrlChip.setOnClickListener { view ->
+            val target = errorUrlText.text?.toString().orEmpty()
+            if (target.isBlank()) return@setOnClickListener
+            view.performTapHaptic()
+            copyToClipboard(target)
+        }
+        findViewById<Button>(R.id.retryButton).setOnClickListener { view ->
+            view.performTapHaptic()
             val target = lastFailedUrl ?: activeOriginUrl
             if (target != null) {
                 if (activeMode == MODE_DEMO) openOfflineDemo() else openLiveServer(target)
@@ -243,7 +345,8 @@ class MainActivity : AppCompatActivity() {
                 showSetupScreen()
             }
         }
-        findViewById<Button>(R.id.openBrowserButton).setOnClickListener {
+        findViewById<Button>(R.id.openBrowserButton).setOnClickListener { view ->
+            view.performTapHaptic()
             val target = lastFailedUrl ?: activeOriginUrl
             if (target != null && ServerConfig.isAllowedExternalUrl(target)) {
                 openExternalUrl(target)
@@ -251,8 +354,47 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.toast_no_browser, Toast.LENGTH_SHORT).show()
             }
         }
-        findViewById<Button>(R.id.changeServerButton).setOnClickListener {
+        findViewById<Button>(R.id.changeServerButton).setOnClickListener { view ->
+            view.performTapHaptic()
             showSetupScreen()
+        }
+    }
+
+    private fun applyHelperChip(view: View, helper: String) {
+        view.performTapHaptic()
+        val current = serverUrlInput.text?.toString().orEmpty()
+        val updated = ServerConfig.applyUrlHelper(current, helper)
+        if (updated != current) {
+            serverUrlInput.setText(updated)
+            serverUrlInput.setSelection(updated.length)
+        }
+        serverUrlInput.requestFocus()
+    }
+
+    private fun updateUrlPreview(raw: String) {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) {
+            urlStatusText.text = getString(R.string.setup_url_tip)
+            urlStatusText.setTextColor(ContextCompat.getColor(this, R.color.ink_3))
+            return
+        }
+        val result = ServerConfig.normalizeServerUrl(trimmed)
+        result.onSuccess { normalized ->
+            urlStatusText.text = getString(R.string.setup_url_preview, normalized)
+            urlStatusText.setTextColor(ContextCompat.getColor(this, R.color.accent_amber))
+        }.onFailure { err ->
+            val hasHardSyntaxError = trimmed.contains(' ') ||
+                trimmed.contains('@') ||
+                (trimmed.contains("://") &&
+                    !trimmed.startsWith("http://", ignoreCase = true) &&
+                    !trimmed.startsWith("https://", ignoreCase = true))
+            if (hasHardSyntaxError) {
+                urlStatusText.text = err.message ?: getString(R.string.setup_url_tip)
+                urlStatusText.setTextColor(ContextCompat.getColor(this, R.color.accent_err))
+            } else {
+                urlStatusText.text = getString(R.string.setup_url_tip)
+                urlStatusText.setTextColor(ContextCompat.getColor(this, R.color.ink_3))
+            }
         }
     }
 
@@ -281,22 +423,91 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showRootBackDialog() {
-        val options = arrayOf(
-            getString(R.string.dialog_switch_server),
-            getString(R.string.dialog_reload),
-            getString(R.string.dialog_exit),
-        )
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_title)
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> showSetupScreen()
-                    1 -> webView.reload()
-                    2 -> finish()
-                }
+        quickActionsDialog?.dismiss()
+        val dialog = Dialog(this, R.style.Theme_Porchlight_BottomSheet)
+        val sheetView = layoutInflater.inflate(R.layout.dialog_quick_actions, FrameLayout(this), false)
+        dialog.setContentView(sheetView)
+        dialog.setCanceledOnTouchOutside(true)
+
+        val sheetRoot = sheetView.findViewById<LinearLayout>(R.id.sheetRoot)
+        val baseBottomPadding = dp(16f)
+        ViewCompat.setOnApplyWindowInsetsListener(sheetRoot) { view, windowInsets ->
+            val navInsets = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            view.setPaddingRelative(view.paddingStart, view.paddingTop, view.paddingEnd, baseBottomPadding + navInsets.bottom)
+            windowInsets
+        }
+
+        val subtitle = sheetView.findViewById<TextView>(R.id.sheetSubtitleText)
+        val currentUrl = activeOriginUrl
+        if (activeMode == MODE_DEMO) {
+            subtitle.text = getString(R.string.dialog_subtitle_demo)
+        } else {
+            val host = currentUrl?.let { ServerConfig.formatDisplayHost(it) }.orEmpty()
+            subtitle.text = getString(R.string.dialog_subtitle_live, host)
+        }
+
+        val openBrowserRow = sheetView.findViewById<LinearLayout>(R.id.actionOpenBrowser)
+        val canOpenExternally = activeMode == MODE_LIVE &&
+            currentUrl != null &&
+            ServerConfig.isAllowedExternalUrl(currentUrl)
+        openBrowserRow.visibility = if (canOpenExternally) View.VISIBLE else View.GONE
+
+        sheetView.findViewById<LinearLayout>(R.id.actionSwitchServer).setOnClickListener { view ->
+            view.performTapHaptic()
+            dialog.dismiss()
+            showSetupScreen()
+        }
+        sheetView.findViewById<LinearLayout>(R.id.actionReload).setOnClickListener { view ->
+            view.performTapHaptic()
+            dialog.dismiss()
+            if (webViewInitialized) {
+                showLoadingOverlay(
+                    if (activeMode == MODE_DEMO) R.string.loading_demo else R.string.loading_connecting,
+                )
+                webView.reload()
             }
-            .setNegativeButton(R.string.dialog_cancel, null)
-            .show()
+        }
+        openBrowserRow.setOnClickListener { view ->
+            view.performTapHaptic()
+            dialog.dismiss()
+            if (currentUrl != null && ServerConfig.isAllowedExternalUrl(currentUrl)) {
+                openExternalUrl(currentUrl)
+            }
+        }
+        sheetView.findViewById<LinearLayout>(R.id.actionClearCacheReload).setOnClickListener { view ->
+            view.performTapHaptic()
+            dialog.dismiss()
+            if (webViewInitialized) {
+                webView.clearCache(true)
+                Toast.makeText(this, R.string.toast_cache_cleared, Toast.LENGTH_SHORT).show()
+                showLoadingOverlay(
+                    if (activeMode == MODE_DEMO) R.string.loading_demo else R.string.loading_connecting,
+                )
+                webView.reload()
+            }
+        }
+        sheetView.findViewById<LinearLayout>(R.id.actionExit).setOnClickListener { view ->
+            view.performTapHaptic()
+            dialog.dismiss()
+            finish()
+        }
+        sheetView.findViewById<Button>(R.id.actionCancel).setOnClickListener { view ->
+            view.performTapHaptic()
+            dialog.dismiss()
+        }
+
+        dialog.setOnDismissListener {
+            if (quickActionsDialog === dialog) {
+                quickActionsDialog = null
+            }
+        }
+        dialog.window?.apply {
+            setGravity(Gravity.BOTTOM)
+            setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+        quickActionsDialog = dialog
+        dialog.show()
+        ViewCompat.requestApplyInsets(sheetRoot)
     }
 
     private fun handleLaunchIntent(launchIntent: Intent?, allowAutoConnect: Boolean) {
@@ -327,13 +538,13 @@ class MainActivity : AppCompatActivity() {
         val raw = serverUrlInput.text?.toString().orEmpty()
         val result = ServerConfig.normalizeServerUrl(raw)
         result.onSuccess { normalized ->
-            setupErrorText.visibility = View.GONE
+            updateUrlPreview(normalized)
             hideKeyboard()
             saveServerUrl(normalized)
             openLiveServer(normalized)
         }.onFailure { err ->
-            setupErrorText.text = err.message
-            setupErrorText.visibility = View.VISIBLE
+            urlStatusText.text = err.message ?: getString(R.string.setup_url_tip)
+            urlStatusText.setTextColor(ContextCompat.getColor(this, R.color.accent_err))
         }
     }
 
@@ -344,6 +555,15 @@ class MainActivity : AppCompatActivity() {
             .putString(KEY_SERVER_URL, url)
             .putString(KEY_LAST_MODE, MODE_LIVE)
             .putString(KEY_RECENT_SERVERS, updatedRecent.joinToString("\n"))
+            .apply()
+        renderRecentServers()
+    }
+
+    private fun removeRecentServer(url: String) {
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val updated = ServerConfig.removeRecentServer(loadRecentServers(), url)
+        prefs.edit()
+            .putString(KEY_RECENT_SERVERS, updated.joinToString("\n"))
             .apply()
         renderRecentServers()
     }
@@ -362,32 +582,116 @@ class MainActivity : AppCompatActivity() {
             return
         }
         recentContainer.visibility = View.VISIBLE
-        val dp8 = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 8f, resources.displayMetrics).toInt()
-        val dp14 = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 14f, resources.displayMetrics).toInt()
-        val dp44 = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 44f, resources.displayMetrics).toInt()
+        val dp4 = dp(4f)
+        val dp6 = dp(6f)
+        val dp10 = dp(10f)
+        val dp12 = dp(12f)
+        val dp13 = dp(13f)
+        val dp14 = dp(14f)
+        val dp18 = dp(18f)
+        val dp48 = dp(48f)
+        val dp56 = dp(56f)
+
         for (url in recents) {
-            val row = TextView(this).apply {
-                text = url
-                textSize = 13f
-                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink_1))
-                typeface = android.graphics.Typeface.MONOSPACE
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                minHeight = dp44
-                setPadding(dp14, 0, dp14, 0)
-                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_input)
+                isBaselineAligned = false
+                minimumHeight = dp56
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_recent_card)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ).apply {
-                    bottomMargin = dp8
+                    bottomMargin = dp10
                 }
-                setOnClickListener {
+            }
+
+            val connectTarget = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp56
+                isClickable = true
+                isFocusable = true
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_recent_row_ripple)
+                setPaddingRelative(dp14, dp10, dp6, dp10)
+                layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f,
+                )
+                setOnClickListener { view ->
+                    view.performTapHaptic()
                     serverUrlInput.setText(url)
+                    serverUrlInput.setSelection(url.length)
+                    hideKeyboard()
                     saveServerUrl(url)
                     openLiveServer(url)
                 }
             }
-            recentList.addView(row)
+
+            val serverIcon = ImageView(this).apply {
+                setImageResource(R.drawable.ic_server)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                layoutParams = LinearLayout.LayoutParams(dp18, dp18)
+            }
+
+            val labels = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f,
+                ).apply {
+                    marginStart = dp12
+                }
+            }
+
+            val hostText = TextView(this).apply {
+                text = ServerConfig.formatDisplayHost(url)
+                textSize = 14f
+                typeface = Typeface.MONOSPACE
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink_1))
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.MIDDLE
+            }
+
+            val metaText = TextView(this).apply {
+                text = getString(R.string.recent_server_meta, ServerConfig.schemeLabel(url))
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink_3))
+                maxLines = 1
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    topMargin = dp(2f)
+                }
+            }
+
+            labels.addView(hostText)
+            labels.addView(metaText)
+            connectTarget.addView(serverIcon)
+            connectTarget.addView(labels)
+
+            val removeButton = ImageButton(this).apply {
+                setImageResource(R.drawable.ic_clear)
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setPadding(dp13, dp13, dp13, dp13)
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_icon_button)
+                contentDescription = getString(R.string.cd_remove_recent_server, url)
+                layoutParams = LinearLayout.LayoutParams(dp48, dp48).apply {
+                    marginEnd = dp4
+                }
+                setOnClickListener { view ->
+                    view.performTapHaptic()
+                    removeRecentServer(url)
+                }
+            }
+
+            card.addView(connectTarget)
+            card.addView(removeButton)
+            recentList.addView(card)
         }
     }
 
@@ -399,13 +703,46 @@ class MainActivity : AppCompatActivity() {
         controller.isAppearanceLightNavigationBars = false
     }
 
+    private fun showLoadingOverlay(statusResId: Int) {
+        loadingContainer.animate().cancel()
+        isLoadingOverlayFading = false
+        loadingStatusText.setText(statusResId)
+        loadingContainer.alpha = 1f
+        loadingContainer.visibility = View.VISIBLE
+    }
+
+    private fun fadeOutLoadingOverlay() {
+        if (loadingContainer.visibility != View.VISIBLE || isLoadingOverlayFading) return
+        isLoadingOverlayFading = true
+        loadingContainer.animate()
+            .alpha(0f)
+            .setDuration(LOADING_FADE_MS)
+            .withEndAction {
+                isLoadingOverlayFading = false
+                loadingContainer.visibility = View.GONE
+                loadingContainer.alpha = 1f
+            }
+            .start()
+    }
+
+    private fun hideLoadingOverlayImmediately() {
+        loadingContainer.animate().cancel()
+        isLoadingOverlayFading = false
+        loadingContainer.alpha = 1f
+        loadingContainer.visibility = View.GONE
+    }
+
     private fun showSetupScreen() {
+        hideLoadingOverlayImmediately()
         val saved = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_SERVER_URL, null)
         if (!saved.isNullOrBlank() && serverUrlInput.text.isNullOrBlank()) {
             serverUrlInput.setText(saved)
+            serverUrlInput.setSelection(saved.length)
         }
+        val currentText = serverUrlInput.text?.toString().orEmpty()
+        clearUrlButton.visibility = if (currentText.isNotEmpty()) View.VISIBLE else View.GONE
+        updateUrlPreview(currentText)
         resetNativeChromeColors()
-        setupErrorText.visibility = View.GONE
         errorContainer.visibility = View.GONE
         webContainer.visibility = View.GONE
         setupContainer.visibility = View.VISIBLE
@@ -423,6 +760,7 @@ class MainActivity : AppCompatActivity() {
         setupContainer.visibility = View.GONE
         errorContainer.visibility = View.GONE
         webContainer.visibility = View.VISIBLE
+        showLoadingOverlay(R.string.loading_demo)
         webView.clearHistory()
         webView.loadUrl(ServerConfig.DEMO_URL)
     }
@@ -435,17 +773,40 @@ class MainActivity : AppCompatActivity() {
         setupContainer.visibility = View.GONE
         errorContainer.visibility = View.GONE
         webContainer.visibility = View.VISIBLE
+        showLoadingOverlay(R.string.loading_connecting)
         webView.loadUrl(url)
     }
 
-    private fun showConnectionError(url: String, message: String) {
+    private fun showConnectionError(
+        url: String,
+        detail: String,
+        errorCode: Int? = null,
+        isSslError: Boolean = false,
+    ) {
+        hideLoadingOverlayImmediately()
+        progressBar.visibility = View.GONE
         resetNativeChromeColors()
         lastFailedUrl = url
+        errorTitleText.setText(if (isSslError) R.string.error_title_tls else R.string.error_title)
+        errorHintText.text = ServerConfig.classifyErrorHint(
+            errorCode = errorCode,
+            description = detail,
+            isSslError = isSslError,
+        )
+        errorMessageText.text = detail
+        errorMessageText.visibility = if (detail.isNotBlank()) View.VISIBLE else View.GONE
         errorUrlText.text = url
-        errorMessageText.text = message
+        errorUrlChip.contentDescription = getString(R.string.cd_copy_error_url, url)
         setupContainer.visibility = View.GONE
         webContainer.visibility = View.GONE
         errorContainer.visibility = View.VISIBLE
+    }
+
+    private fun copyToClipboard(text: String) {
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+        val clip = ClipData.newPlainText(getString(R.string.clip_label_server_url), text)
+        clipboard.setPrimaryClip(clip)
+        Toast.makeText(this, R.string.toast_url_copied, Toast.LENGTH_SHORT).show()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -472,6 +833,10 @@ class MainActivity : AppCompatActivity() {
             builtInZoomControls = false
             displayZoomControls = false
             mediaPlaybackRequiresUserGesture = true
+            val defaultUa = userAgentString.orEmpty()
+            if (!defaultUa.contains(USER_AGENT_MARKER)) {
+                userAgentString = if (defaultUa.isBlank()) USER_AGENT_MARKER else "$defaultUa $USER_AGENT_MARKER"
+            }
         }
 
         webView.overScrollMode = View.OVER_SCROLL_NEVER
@@ -508,7 +873,10 @@ class MainActivity : AppCompatActivity() {
                 super.onPageFinished(view, url)
                 progressBar.visibility = View.GONE
                 CookieManager.getInstance().flush()
-                syncSystemBarAppearanceFromWeb()
+                if (webContainer.visibility == View.VISIBLE) {
+                    fadeOutLoadingOverlay()
+                    syncSystemBarAppearanceFromWeb()
+                }
             }
 
             override fun onReceivedError(
@@ -518,9 +886,18 @@ class MainActivity : AppCompatActivity() {
             ) {
                 super.onReceivedError(view, request, error)
                 if (!request.isForMainFrame) return
-                val desc = error.description?.toString()?.takeIf { it.isNotBlank() }
-                    ?: "Connection error (${error.errorCode}). Check Tailscale or network connectivity."
-                showConnectionError(request.url.toString(), desc)
+                val rawDesc = error.description?.toString()?.takeIf { it.isNotBlank() }
+                val detail = if (rawDesc != null) {
+                    getString(R.string.error_code_detail, rawDesc, error.errorCode)
+                } else {
+                    getString(R.string.error_default_detail)
+                }
+                showConnectionError(
+                    url = request.url.toString(),
+                    detail = detail,
+                    errorCode = error.errorCode,
+                    isSslError = false,
+                )
             }
 
             override fun onReceivedSslError(
@@ -532,16 +909,19 @@ class MainActivity : AppCompatActivity() {
                 handler.cancel()
                 val failedUrl = error.url ?: activeOriginUrl.orEmpty()
                 showConnectionError(
-                    failedUrl,
-                    "TLS certificate verification failed (code ${error.primaryError}). Use a valid HTTPS certificate (e.g. Tailscale Serve) or HTTP inside your private tailnet.",
+                    url = failedUrl,
+                    detail = getString(R.string.error_tls_detail, error.primaryError),
+                    errorCode = error.primaryError,
+                    isSslError = true,
                 )
             }
 
             override fun onRenderProcessGone(
                 view: WebView,
-                detail: android.webkit.RenderProcessGoneDetail,
+                detail: RenderProcessGoneDetail,
             ): Boolean {
                 val failedUrl = activeOriginUrl.orEmpty()
+                hideLoadingOverlayImmediately()
                 webView.stopLoading()
                 webContainer.removeView(webView)
                 webView.destroy()
@@ -556,8 +936,8 @@ class MainActivity : AppCompatActivity() {
                 webContainer.addView(webView, 0)
                 webViewInitialized = false
                 showConnectionError(
-                    failedUrl,
-                    "The browser view stopped unexpectedly. Tap Retry to reload.",
+                    url = failedUrl,
+                    detail = getString(R.string.error_render_gone),
                 )
                 return true
             }
@@ -565,6 +945,10 @@ class MainActivity : AppCompatActivity() {
 
         webView.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView, newProgress: Int) {
+                if (loadingContainer.visibility == View.VISIBLE) {
+                    progressBar.visibility = View.GONE
+                    return
+                }
                 if (newProgress in 1..99) {
                     progressBar.visibility = View.VISIBLE
                     progressBar.progress = newProgress
@@ -659,5 +1043,13 @@ class MainActivity : AppCompatActivity() {
     private fun hideKeyboard() {
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
         imm?.hideSoftInputFromWindow(serverUrlInput.windowToken, 0)
+    }
+
+    private fun dp(value: Float): Int {
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics).toInt()
+    }
+
+    private fun View.performTapHaptic() {
+        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
     }
 }

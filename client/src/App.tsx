@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 import { buildAutoDiscoveredApps } from '../../shared/autoApps';
 import { PAGE_TITLES, parsePageFromHash, type NavPage } from './app/navigation';
+import { useHorizontalSwipe, usePullToRefresh } from './hooks/useSwipeGestures';
 import type {
   AuditRunRequest,
   AuditRunResult,
@@ -252,6 +254,21 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
 
   const mainRef = useRef<HTMLElement | null>(null);
+  const swipeContentRef = useRef<HTMLDivElement | null>(null);
+  const pullIndicatorRef = useRef<HTMLDivElement | null>(null);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 1023px)').matches
+      : false,
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
   const [tabs, setTabs] = useState<DrawerTab[]>([]);
   const [activeTabId, setActiveTabId] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -797,14 +814,42 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
   const bottomPaddingClass =
     page === 'terminals'
-      ? 'pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:pb-6'
+      ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-6'
       : tabs.length === 0
         ? tourOpen
-          ? 'pb-[calc(9.25rem+env(safe-area-inset-bottom,0px))] lg:pb-6'
-          : 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-6'
+          ? 'pb-[calc(9.75rem+env(safe-area-inset-bottom,0px))] lg:pb-6'
+          : 'pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] lg:pb-6'
         : drawerOpen
-          ? 'pb-[calc(18rem+env(safe-area-inset-bottom,0px))] lg:pb-4'
-          : 'pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))] lg:pb-4';
+          ? 'pb-[calc(18.5rem+env(safe-area-inset-bottom,0px))] lg:pb-4'
+          : 'pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-4';
+
+  const isMobileTouchSwipeable =
+    isMobileViewport &&
+    !mobileNavOpen &&
+    !moreSheetOpen &&
+    !paletteOpen &&
+    !settingsOpen &&
+    !notificationsOpen &&
+    !doctorOpen;
+
+  const primaryTabs: NavPage[] = ['overview', 'apps', 'servers', 'tailmesh'];
+  const primaryIdx = primaryTabs.indexOf(page);
+
+  useHorizontalSwipe(mainRef, {
+    visualRef: swipeContentRef,
+    enabled: isMobileTouchSwipeable && primaryIdx !== -1,
+    onSwipeLeft:
+      primaryIdx !== -1 && primaryIdx < primaryTabs.length - 1
+        ? () => navigate(primaryTabs[primaryIdx + 1])
+        : undefined,
+    onSwipeRight:
+      primaryIdx > 0 ? () => navigate(primaryTabs[primaryIdx - 1]) : undefined,
+  });
+
+  usePullToRefresh(mainRef, pullIndicatorRef, {
+    enabled: isMobileTouchSwipeable && page !== 'terminals',
+    onRefresh: () => onRefresh(),
+  });
 
   const brandDisplayName = privacy.redactBrandName(config.brand.name);
   const doctorAlertTone: DoctorAlertTone =
@@ -891,12 +936,22 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         {/* Scrollable Workspace Content */}
         <main
           ref={mainRef}
-          className={`scroll-pane scroll-edge-mask flex-1 min-h-0 overflow-y-auto overflow-x-clip px-3.5 sm:px-6 space-y-5 sm:space-y-6 ${
+          className={`relative scroll-pane scroll-edge-mask flex-1 min-h-0 overflow-y-auto overflow-x-clip px-3.5 sm:px-6 space-y-5 sm:space-y-6 ${
             page === 'terminals'
-              ? 'pt-3 sm:pt-5 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:pb-4'
+              ? 'pt-3 sm:pt-5 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-4'
               : `pt-3.5 sm:pt-6 ${bottomPaddingClass}`
           }`}
         >
+          {/* Native-style Pull-to-Refresh indicator (direct transform driven by usePullToRefresh) */}
+          <div
+            ref={pullIndicatorRef}
+            aria-hidden="true"
+            style={{ transform: 'translate3d(-50%, -48px, 0) scale(0.85)', opacity: 0 }}
+            className="lg:hidden pointer-events-none fixed left-1/2 top-[calc(env(safe-area-inset-top,0px)+64px)] z-30 flex h-10 w-10 items-center justify-center rounded-full glass-popover border border-[var(--surface-border-strong)] shadow-lg"
+          >
+            <RefreshCw className={`w-4 h-4 text-[#f0c67a] ${refreshing ? 'animate-spin' : ''}`} />
+          </div>
+
           {loadError && (
             <div className="pill-err rounded-2xl border px-4 py-2.5 text-xs">
               {loadError}
@@ -905,7 +960,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
           <ErrorBoundary key={page} scope={WORKSPACE_NAV_ITEMS.find((item) => item.id === page)?.label ?? 'This view'}>
             <React.Suspense fallback={<PageLoading />}>
-              <div key={page} className="animate-panel-in space-y-6">
+              <div ref={swipeContentRef} key={page} className="animate-panel-in space-y-6">
                 {/* PAGE: OVERVIEW */}
                 {page === 'overview' && (
                   <>

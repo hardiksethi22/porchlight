@@ -188,11 +188,11 @@ export const ContainerLogsPane: React.FC<{
   return (
     <div className={active ? 'flex flex-1 min-h-0 flex-col' : 'hidden'}>
       {/* Two-row adaptive Logs Header: Identity + Actions, plus Search & Tail filter bar */}
-      <div className="flex flex-col gap-2 px-3 py-2 text-[11px] border-b border-[var(--surface-border)] bg-[var(--surface-terminal-chrome)] shrink-0">
+      <div className="flex flex-col gap-2 px-3 py-2.5 sm:py-2 text-xs sm:text-[11px] border-b border-[var(--surface-border)] bg-[var(--surface-terminal-chrome)] shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="pill-ok inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium shrink-0">
-              <span className={`h-1.5 w-1.5 rounded-full ${paused ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'}`} />
+            <span className="pill-ok inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 sm:px-2 sm:py-0.5 font-mono text-xs sm:text-[10px] font-medium shrink-0">
+              <span className={`h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full ${paused ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'}`} />
               {paused ? 'paused' : source}
             </span>
             <span className="font-mono font-semibold ink-1 truncate">
@@ -204,50 +204,50 @@ export const ContainerLogsPane: React.FC<{
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
-              className={`inline-flex min-h-[28px] items-center gap-1 rounded-xl px-2.5 py-1 border cursor-pointer ${
+              className={`inline-flex min-h-[40px] sm:min-h-[28px] items-center gap-1.5 sm:gap-1 rounded-xl px-3 sm:px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px] border cursor-pointer ${
                 paused ? 'pill-ok' : 'surface-chip ink-1'
               }`}
             >
-              {paused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+              {paused ? <Play className="w-4 h-4 sm:w-3 sm:h-3" /> : <Pause className="w-4 h-4 sm:w-3 sm:h-3" />}
               <span>{paused ? 'Resume' : 'Pause'}</span>
             </button>
             <button
               type="button"
               onClick={() => setLines([])}
-              className="surface-chip inline-flex min-h-[28px] items-center gap-1 rounded-xl px-2.5 py-1 ink-2 hover:ink-1 cursor-pointer"
+              className="surface-chip inline-flex min-h-[40px] min-w-[40px] sm:min-h-[28px] sm:min-w-0 justify-center items-center gap-1.5 sm:gap-1 rounded-xl px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px] ink-2 hover:ink-1 cursor-pointer"
               title="Clear log buffer"
             >
-              <Trash2 className="w-3 h-3" />
+              <Trash2 className="w-4 h-4 sm:w-3 sm:h-3" />
               <span className="hidden sm:inline">Clear</span>
             </button>
             <button
               type="button"
               onClick={downloadLogs}
-              className="surface-chip inline-flex h-7 w-7 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
+              className="surface-chip inline-flex h-10 w-10 sm:h-7 sm:w-7 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
               title="Download visible logs"
               aria-label="Download logs"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             </button>
             {dozzleUrl && (
               <a
                 {...privacy.linkProps(dozzleUrl)}
                 title={privacy.enabled ? privacy.redactUrl(dozzleUrl) : dozzleUrl}
-                className="surface-chip inline-flex min-h-[28px] items-center gap-1 rounded-xl px-2.5 py-1 ink-2 hover:ink-1"
+                className="surface-chip inline-flex min-h-[40px] min-w-[40px] sm:min-h-[28px] sm:min-w-0 justify-center items-center gap-1 rounded-xl px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px] ink-2 hover:ink-1"
               >
                 <span className="hidden sm:inline">Dozzle</span>
-                <ExternalLink className="w-3 h-3" />
+                <ExternalLink className="w-4 h-4 sm:w-3 sm:h-3" />
               </a>
             )}
             {onToggleFullscreen && (
               <button
                 type="button"
                 onClick={onToggleFullscreen}
-                className="surface-chip inline-flex h-7 w-7 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
+                className="surface-chip inline-flex h-10 w-10 sm:h-7 sm:w-7 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
                 title={isFullscreen ? 'Exit fullscreen (⌘⇧F)' : 'Fullscreen logs (⌘⇧F)'}
                 aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen logs'}
               >
-                {isFullscreen ? <Shrink className="w-3.5 h-3.5" /> : <Expand className="w-3.5 h-3.5" />}
+                {isFullscreen ? <Shrink className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <Expand className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
               </button>
             )}
           </div>
@@ -255,23 +255,23 @@ export const ContainerLogsPane: React.FC<{
 
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="relative flex-1 min-w-[160px]">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ink-3" />
+            <Search className="pointer-events-none absolute left-3 sm:left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3" />
             <input
               type="text"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Filter log lines..."
               aria-label="Filter log lines"
-              className="surface-chip w-full rounded-xl pl-8 pr-7 py-1 text-[11.5px] ink-1 placeholder:text-zinc-500 focus:outline-none focus:border-[var(--surface-border-strong)]"
+              className="surface-chip w-full min-h-[44px] sm:min-h-0 rounded-xl pl-9 sm:pl-8 pr-10 sm:pr-7 py-2 sm:py-1 text-base sm:text-[11.5px] ink-1 placeholder:text-zinc-500 focus:outline-none focus:border-[var(--surface-border-strong)]"
             />
             {filter && (
               <button
                 type="button"
                 onClick={() => setFilter('')}
                 aria-label="Clear log filter"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 ink-3 hover:ink-1 cursor-pointer"
+                className="absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 sm:h-auto sm:w-auto items-center justify-center rounded-full p-0.5 ink-3 hover:ink-1 cursor-pointer"
               >
-                <X className="w-3 h-3" />
+                <X className="w-4 h-4 sm:w-3 sm:h-3" />
               </button>
             )}
           </div>
@@ -288,7 +288,7 @@ export const ContainerLogsPane: React.FC<{
               { value: '500', label: '500 lines' },
             ]}
           />
-          <span className="surface-chip rounded-xl px-2.5 py-1 font-mono text-[10.5px] ink-3 tabular-nums">
+          <span className="surface-chip inline-flex min-h-[40px] sm:min-h-0 items-center rounded-xl px-3 sm:px-2.5 py-1.5 sm:py-1 font-mono text-xs sm:text-[10.5px] ink-3 tabular-nums">
             {filter ? `${filteredLines.length}/${lines.length}` : `${lines.length} lines`}
           </span>
         </div>
@@ -298,7 +298,7 @@ export const ContainerLogsPane: React.FC<{
         <div
           ref={logBodyRef}
           onScroll={handleLogScroll}
-          className={`scroll-pane flex-1 min-h-0 overflow-y-auto p-3 font-mono text-[11.5px] leading-relaxed bg-[#0b0c10] ${
+          className={`scroll-pane flex-1 min-h-0 overflow-y-auto p-3 font-mono text-xs sm:text-[11.5px] leading-relaxed bg-[#0b0c10] ${
             isFullscreen ? 'pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]' : ''
           }`}
         >
@@ -329,9 +329,9 @@ export const ContainerLogsPane: React.FC<{
           <button
             type="button"
             onClick={jumpToLatest}
-            className="liquid-glass absolute bottom-3 right-3 inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 shadow-xl cursor-pointer"
+            className="liquid-glass absolute bottom-3 right-3 inline-flex min-h-[42px] sm:min-h-[34px] items-center gap-1.5 rounded-full px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-medium ink-1 shadow-xl cursor-pointer"
           >
-            <ArrowDown className="w-3.5 h-3.5 text-emerald-400" />
+            <ArrowDown className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400" />
             Latest
           </button>
         )}
@@ -517,11 +517,11 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
         <div className="flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto scrollbar-none">
           {tabs.length === 0 ? (
             <div className="flex items-center gap-2.5 py-0.5">
-              <div className="surface-chip flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-[var(--surface-border)]">
-                <Terminal className="w-3.5 h-3.5 ink-1" />
+              <div className="surface-chip flex h-9 w-9 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-xl border border-[var(--surface-border)]">
+                <Terminal className="w-5 h-5 sm:w-3.5 sm:h-3.5 ink-1" />
               </div>
               <div className="min-w-0">
-                <span className="text-xs sm:text-sm font-semibold tracking-tight ink-1">
+                <span className="text-sm font-semibold tracking-tight ink-1">
                   Terminals & Operations
                 </span>
                 <span className="ml-2 hidden sm:inline font-mono text-[11px] ink-3">
@@ -539,18 +539,18 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
                     onSelectTab(tab.id);
                     if (!open && !fullPage) onToggleOpen();
                   }}
-                  className={`group flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 min-h-[30px] text-xs cursor-pointer transition shrink-0 border ${
+                  className={`group flex items-center gap-1.5 rounded-xl px-3 py-1.5 sm:px-2.5 min-h-[42px] sm:min-h-[30px] text-xs cursor-pointer transition shrink-0 border ${
                     isActive
                       ? 'liquid-pill ink-1'
                       : 'surface-chip ink-2 hover:ink-1'
                   }`}
                 >
                   {tab.kind === 'ssh' ? (
-                    <Terminal className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <Terminal className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400 shrink-0" />
                   ) : (
-                    <ScrollText className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                    <ScrollText className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-sky-400 shrink-0" />
                   )}
-                  <span className="font-medium font-mono text-[11.5px]">
+                  <span className="font-medium font-mono text-xs sm:text-[11.5px]">
                     {tab.kind === 'ssh'
                       ? `ssh:${privacy.redactHostName(tab.serverId, tab.serverName)}`
                       : `logs:${tab.containerName}`}
@@ -561,10 +561,10 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
                       e.stopPropagation();
                       onCloseTab(tab.id);
                     }}
-                    className="rounded-md p-0.5 ink-3 hover:ink-1 cursor-pointer"
+                    className="-mr-1 sm:mr-0 inline-flex h-8 w-8 sm:h-auto sm:w-auto items-center justify-center rounded-lg sm:rounded-md sm:p-0.5 ink-3 hover:ink-1 cursor-pointer"
                     aria-label="Close tab"
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-4 h-4 sm:w-3 sm:h-3" />
                   </button>
                 </div>
               );
@@ -572,13 +572,13 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
           )}
 
           {(fullPage || isFullscreen) && tabs.length > 0 && !readOnly && sshServers.length > 0 && (
-            <div className="flex items-center gap-1 pl-2 ml-1 border-l border-[var(--surface-border)] shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-1 pl-2 ml-1 border-l border-[var(--surface-border)] shrink-0">
               {sshServers.map((s) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => onOpenTerminal(s)}
-                  className="surface-chip rounded-xl px-2.5 py-1 min-h-[30px] text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer shrink-0 whitespace-nowrap"
+                  className="surface-chip rounded-xl px-3 py-1.5 sm:px-2.5 sm:py-1 min-h-[40px] sm:min-h-[30px] text-xs sm:text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   + {privacy.redactHostName(s.id, s.name)}
                 </button>
@@ -588,15 +588,15 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
         </div>
 
         {!fullPage && (
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-1 shrink-0">
             {open && !isFullscreen && (
               <button
                 type="button"
                 onClick={toggleFullscreen}
-                className="surface-chip inline-flex h-8 items-center gap-1 rounded-xl px-2.5 text-[11px] ink-2 hover:ink-1 cursor-pointer"
+                className="surface-chip inline-flex h-10 min-w-[40px] sm:h-8 sm:min-w-0 justify-center items-center gap-1 rounded-xl px-2.5 text-xs sm:text-[11px] ink-2 hover:ink-1 cursor-pointer"
                 title="Toggle fullscreen (⌘⇧F / Ctrl⇧F; Esc stays mapped to terminal)"
               >
-                <Expand className="w-3.5 h-3.5" />
+                <Expand className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 <span className="hidden sm:inline">Fullscreen</span>
               </button>
             )}
@@ -604,22 +604,22 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setExpanded((e) => !e)}
-                className="surface-chip inline-flex h-8 w-8 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
+                className="surface-chip inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
                 title={expanded ? 'Compact drawer' : 'Tall drawer'}
                 aria-label={expanded ? 'Compact drawer' : 'Tall drawer'}
               >
-                {expanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                {expanded ? <Minimize2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <Maximize2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
               </button>
             )}
             {!isFullscreen && (
               <button
                 type="button"
                 onClick={onToggleOpen}
-                className="surface-chip inline-flex h-8 w-8 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
+                className="surface-chip inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
                 title={open ? 'Minimize drawer' : 'Expand drawer'}
                 aria-label={open ? 'Minimize drawer' : 'Expand drawer'}
               >
-                {open ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                {open ? <ChevronDown className="w-5 h-5 sm:w-4 sm:h-4" /> : <ChevronUp className="w-5 h-5 sm:w-4 sm:h-4" />}
               </button>
             )}
           </div>
@@ -678,18 +678,18 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
                                 {privacy.redactHostName(s.id, s.name)}
                               </span>
                             </div>
-                            <span className="surface-chip rounded-lg px-2 py-0.5 font-mono text-[10px] ink-3 shrink-0">
+                            <span className="surface-chip rounded-lg px-2 py-0.5 font-mono text-xs sm:text-[10px] ink-3 shrink-0">
                               {s.arch || 'ssh'}
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-2 font-mono text-[11px] ink-2">
-                            <Server className="w-3.5 h-3.5 ink-3 shrink-0" />
+                          <div className="flex items-center gap-2 font-mono text-xs sm:text-[11px] ink-2">
+                            <Server className="w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3 shrink-0" />
                             <span className="truncate">{privacy.redactIp(s.tailscaleIp)}</span>
                           </div>
 
                           {telemetry && telemetry.cpuPercent !== undefined && (
-                            <div className="flex items-center gap-2 text-[11px] font-mono ink-3 tabular-nums">
+                            <div className="flex items-center gap-2 text-xs sm:text-[11px] font-mono ink-3 tabular-nums">
                               <span>CPU {telemetry.cpuPercent.toFixed(0)}%</span>
                               <span>·</span>
                               <span>
@@ -703,10 +703,10 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
                         </div>
 
                         <div className="flex items-center justify-between border-t border-[var(--surface-border)] pt-2.5">
-                          <span className="text-[11px] font-medium ink-3 truncate">{s.os || 'Linux Host'}</span>
-                          <span className="liquid-pill inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold ink-1">
+                          <span className="text-xs sm:text-[11px] font-medium ink-3 truncate">{s.os || 'Linux Host'}</span>
+                          <span className="liquid-pill inline-flex min-h-[38px] sm:min-h-0 items-center gap-1 rounded-full px-3.5 py-1.5 sm:px-3 sm:py-1 text-xs sm:text-[11px] font-semibold ink-1">
                             Connect
-                            <ArrowUpRight className="w-3 h-3" />
+                            <ArrowUpRight className="w-4 h-4 sm:w-3 sm:h-3" />
                           </span>
                         </div>
                       </button>
@@ -739,11 +739,11 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
                   placeholder="PIN"
                   aria-label="SSH PIN"
                   inputMode="numeric"
-                  className="surface-chip w-32 rounded-xl px-3 py-2 text-sm ink-1 text-center focus:outline-none focus:border-[var(--surface-border-strong)]"
+                  className="surface-chip w-32 min-h-[44px] sm:min-h-0 rounded-xl px-3 py-2 text-base sm:text-sm ink-1 text-center focus:outline-none focus:border-[var(--surface-border-strong)]"
                 />
                 <button
                   type="submit"
-                  className="liquid-pill min-h-[38px] rounded-xl px-4 py-2 text-xs font-semibold ink-1 cursor-pointer"
+                  className="liquid-pill min-h-[44px] sm:min-h-[38px] rounded-xl px-4 py-2 text-xs font-semibold ink-1 cursor-pointer"
                 >
                   Unlock
                 </button>

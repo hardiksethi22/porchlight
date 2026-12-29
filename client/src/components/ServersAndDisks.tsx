@@ -231,28 +231,28 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
     <div className="space-y-4">
       {/* Sub-tabs Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="surface-chip inline-flex items-center gap-1 rounded-2xl p-1">
+        <div className="surface-chip flex w-full sm:w-auto sm:inline-flex items-center gap-1 rounded-2xl p-1">
           <button
             type="button"
             onClick={() => onChangeTab('nodes')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+            className={`flex-1 sm:flex-none justify-center inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-xl px-3 py-2 sm:py-1.5 text-[13px] sm:text-xs font-medium transition cursor-pointer whitespace-nowrap ${
               activeTab === 'nodes' ? 'liquid-pill ink-1' : 'ink-2 hover:ink-1'
             }`}
           >
-            <HardDrive className="w-3.5 h-3.5" />
+            <HardDrive className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
             Storage & Disks
           </button>
           <button
             type="button"
             onClick={() => onChangeTab('containers')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+            className={`flex-1 sm:flex-none justify-center inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-xl px-3 py-2 sm:py-1.5 text-[13px] sm:text-xs font-medium transition cursor-pointer whitespace-nowrap ${
               activeTab === 'containers' ? 'liquid-pill ink-1' : 'ink-2 hover:ink-1'
             }`}
           >
-            <Box className="w-3.5 h-3.5" />
+            <Box className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
             Containers ({containers.length})
             {upgradeableContainers.length > 0 && (
-              <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px] leading-none">
+              <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-xs sm:text-[11px] leading-none">
                 {upgradeableContainers.length}
               </span>
             )}
@@ -263,7 +263,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
           <button
             type="button"
             onClick={() => onSelectHostFilter(null)}
-            className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium cursor-pointer"
+            className="liquid-pill inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 sm:px-3 sm:py-1 text-xs font-medium cursor-pointer"
           >
             Host: <span className="font-mono">{selectedHostFilter}</span>
             <span aria-hidden="true" className="ink-3">×</span>
@@ -336,8 +336,8 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                       <span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[var(--bg-canvas,#0a0b0e)] ${statusDot}`} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <h3 className="truncate text-[15px] font-semibold tracking-tight ink-1">{hostName}</h3>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                        <h3 className="truncate text-base sm:text-[15px] font-semibold tracking-tight ink-1">{hostName}</h3>
                         <span
                           title={statusLabel}
                           className="sr-only"
@@ -352,15 +352,15 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                               toastLabel: `Copied ${privacy.redactIp(srv.tailscaleIp)}`,
                             });
                           }}
-                          className="surface-chip inline-flex min-h-[28px] sm:min-h-[26px] whitespace-nowrap items-center gap-1 rounded-lg px-2 py-0.5 font-mono text-[11px] ink-2 hover:ink-1 transition cursor-pointer"
+                          className="surface-chip inline-flex min-h-[38px] sm:min-h-[26px] whitespace-nowrap items-center gap-1.5 sm:gap-1 rounded-xl sm:rounded-lg px-2.5 py-1.5 sm:px-2 sm:py-0.5 font-mono text-xs sm:text-[11px] ink-2 hover:ink-1 transition cursor-pointer"
                           title="Copy Tailscale IP"
                         >
                           {privacy.redactIp(srv.tailscaleIp)}
-                          <Copy className="h-2.5 w-2.5 opacity-60" aria-hidden="true" />
+                          <Copy className="h-4 w-4 sm:h-2.5 sm:w-2.5 opacity-60" aria-hidden="true" />
                         </button>
                         {routeBadge && (
                           <span
-                            className={`rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${
+                            className={`rounded-full border px-2.5 py-1 sm:px-2 sm:py-0.5 text-xs sm:text-[10.5px] font-medium ${
                               routeBadge.isFallback ? 'badge-amber' : 'surface-chip ink-3'
                             }`}
                           >
@@ -370,14 +370,14 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                         {telemetry?.batteryPercent !== undefined && (
                           <span
                             title={`Battery: ${telemetry.batteryPercent}% (${telemetry.batteryStatus || 'Status'})`}
-                            className="surface-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px] ink-2"
+                            className="surface-chip inline-flex items-center gap-1 rounded-full px-2.5 py-1 sm:px-2 sm:py-0.5 font-mono text-xs sm:text-[10.5px] ink-2"
                           >
-                            <Power className="h-3 w-3" aria-hidden="true" />
+                            <Power className="h-4 w-4 sm:h-3 sm:w-3" aria-hidden="true" />
                             {telemetry.batteryPercent}%{telemetry.batteryStatus ? ` · ${telemetry.batteryStatus}` : ''}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] ink-3">
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-[11px] ink-3">
                         <span className="truncate">{srv.os} · {srv.arch}</span>
                         {telemetry?.uptime && (
                           <span className="inline-flex items-center gap-1 font-mono">
@@ -394,16 +394,16 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-1.5 w-full sm:w-auto shrink-0">
                     {consoleHref && (
                       <a
                         {...privacy.linkProps(consoleHref, (e) => e.stopPropagation())}
-                        className="surface-chip inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium ink-1 whitespace-nowrap [@media(hover:hover)_and_(pointer:fine)]:hover:brightness-110 transition"
+                        className="flex-1 min-w-[calc(50%-0.25rem)] sm:flex-none sm:min-w-0 justify-center surface-chip inline-flex min-h-[42px] sm:min-h-[32px] items-center gap-1.5 rounded-xl sm:rounded-full px-3 py-2 sm:py-1 text-xs sm:text-[11px] font-medium ink-1 whitespace-nowrap [@media(hover:hover)_and_(pointer:fine)]:hover:brightness-110 transition"
                         title={`Open ${srv.externalLinks?.consoleLabel || (srv.externalLinks?.casaosUrl ? 'CasaOS' : 'Console')} on ${hostName}`}
                       >
-                        <AppIcon name={srv.externalLinks?.consoleIcon || 'layout-grid'} className="h-3 w-3 shrink-0" />
+                        <AppIcon name={srv.externalLinks?.consoleIcon || 'layout-grid'} className="h-4 w-4 sm:h-3 sm:w-3 shrink-0" />
                         {srv.externalLinks?.consoleLabel || (srv.externalLinks?.casaosUrl ? 'CasaOS' : 'Console')}
-                        <ExternalLink className="h-2.5 w-2.5 opacity-60 shrink-0" aria-hidden="true" />
+                        <ExternalLink className="h-4 w-4 sm:h-2.5 sm:w-2.5 opacity-60 shrink-0" aria-hidden="true" />
                       </a>
                     )}
                     {onDiagnoseHost && (
@@ -413,10 +413,10 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                           e.stopPropagation();
                           onDiagnoseHost(srv.id);
                         }}
-                        className="surface-chip inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium ink-1 cursor-pointer whitespace-nowrap hover:ink-1"
+                        className="flex-1 min-w-[calc(50%-0.25rem)] sm:flex-none sm:min-w-0 justify-center surface-chip inline-flex min-h-[42px] sm:min-h-[32px] items-center gap-1.5 rounded-xl sm:rounded-full px-3 py-2 sm:py-1 text-xs sm:text-[11px] font-medium ink-1 cursor-pointer whitespace-nowrap hover:ink-1"
                         title={`Run diagnostics on ${hostName}`}
                       >
-                        <Stethoscope className="h-3 w-3 ink-2 shrink-0" aria-hidden="true" /> Doctor
+                        <Stethoscope className="h-4 w-4 sm:h-3 sm:w-3 ink-2 shrink-0" aria-hidden="true" /> Doctor
                       </button>
                     )}
                     <button
@@ -425,10 +425,10 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                         e.stopPropagation();
                         onBrowseFiles(srv.id);
                       }}
-                      className="surface-chip inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium ink-1 cursor-pointer whitespace-nowrap"
+                      className="flex-1 min-w-[calc(50%-0.25rem)] sm:flex-none sm:min-w-0 justify-center surface-chip inline-flex min-h-[42px] sm:min-h-[32px] items-center gap-1.5 rounded-xl sm:rounded-full px-3 py-2 sm:py-1 text-xs sm:text-[11px] font-medium ink-1 cursor-pointer whitespace-nowrap"
                       title={`Browse files on ${hostName}`}
                     >
-                      <FolderOpen className="h-3 w-3 ink-2 shrink-0" aria-hidden="true" /> Files
+                      <FolderOpen className="h-4 w-4 sm:h-3 sm:w-3 ink-2 shrink-0" aria-hidden="true" /> Files
                     </button>
                     {srv.sshEnabled && (
                       <button
@@ -438,31 +438,31 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                           e.stopPropagation();
                           onOpenTerminal(srv);
                         }}
-                        className="liquid-pill inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+                        className="flex-1 min-w-[calc(50%-0.25rem)] sm:flex-none sm:min-w-0 justify-center liquid-pill inline-flex min-h-[42px] sm:min-h-[32px] items-center gap-1.5 rounded-xl sm:rounded-full px-3 py-2 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
                         title={readOnly ? 'Disabled in READ_ONLY mode' : `SSH into ${hostName}`}
                       >
-                        <Terminal className="h-3 w-3 ink-2 shrink-0" aria-hidden="true" /> SSH
+                        <Terminal className="h-4 w-4 sm:h-3 sm:w-3 ink-2 shrink-0" aria-hidden="true" /> SSH
                       </button>
                     )}
                   </div>
                 </div>
 
                 {/* Flat 4-column hairline telemetry row */}
-                <div className="mt-4 grid grid-cols-2 @lg:grid-cols-4 border-y border-[var(--surface-border)] divide-y @lg:divide-y-0 divide-[var(--surface-border)]">
-                  <div className="py-3 pr-3 @lg:border-r border-[var(--surface-border)] space-y-1.5 min-w-0">
+                <div className="mt-4 grid grid-cols-2 @lg:grid-cols-4 border-y border-[var(--surface-border)]">
+                  <div className="py-3.5 sm:py-3 pr-3 border-b border-r @lg:border-b-0 border-[var(--surface-border)] space-y-1.5 min-w-0">
                     <div className="flex items-baseline justify-between gap-2 text-xs">
                       <span className="ink-3 font-medium">CPU</span>
-                      <span className="font-mono font-semibold ink-1 tabular-nums">
+                      <span className="font-mono text-base sm:text-xs font-semibold ink-1 tabular-nums">
                         {cpuPercent === null ? '—' : `${Math.round(cpuPercent)}%`}
                       </span>
                     </div>
-                    <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
+                    <div className="h-1 sm:h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
                       <div
                         className="h-full w-full origin-left rounded-full"
                         style={{ transform: `scaleX(${Math.max(0, Math.min(1, (cpuPercent ?? 0) / 100))})`, backgroundColor: cpuStroke }}
                       />
                     </div>
-                    <p className="truncate font-mono text-[11px] ink-3">
+                    <p className="truncate font-mono text-xs sm:text-[11px] ink-3">
                       {srv.specs.cores}c · load{' '}
                       {(() => {
                         const raw = telemetry?.loadAvg as unknown;
@@ -480,39 +480,39 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                     </p>
                   </div>
 
-                  <div className="py-3 pl-3 @lg:px-4 @lg:border-r border-[var(--surface-border)] space-y-1.5 min-w-0">
+                  <div className="py-3.5 sm:py-3 pl-3 @lg:px-4 border-b @lg:border-b-0 @lg:border-r border-[var(--surface-border)] space-y-1.5 min-w-0">
                     <div className="flex items-baseline justify-between gap-2 text-xs">
                       <span className="ink-3 font-medium">Memory</span>
-                      <span className="font-mono font-semibold ink-1 tabular-nums">
+                      <span className="font-mono text-base sm:text-xs font-semibold ink-1 tabular-nums">
                         {memPercent === null ? '—' : `${Math.round(memPercent)}%`}
                       </span>
                     </div>
-                    <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
+                    <div className="h-1 sm:h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
                       <div
                         className="h-full w-full origin-left rounded-full"
                         style={{ transform: `scaleX(${Math.max(0, Math.min(1, (memPercent ?? 0) / 100))})`, backgroundColor: memStroke }}
                       />
                     </div>
-                    <p className="truncate font-mono text-[11px] ink-3">
+                    <p className="truncate font-mono text-xs sm:text-[11px] ink-3">
                       {hasLiveHostMetrics && telemetry ? formatGbUsage(telemetry.memoryUsedGb, telemetry.memoryTotalGb) : '—'}
                       {telemetry?.swapTotalGb ? ` · swap ${telemetry.swapUsedGb?.toFixed(1) ?? '0'}G` : ''}
                     </p>
                   </div>
 
-                  <div className="py-3 pr-3 @lg:px-4 @lg:border-r border-[var(--surface-border)] space-y-1.5 min-w-0">
+                  <div className="py-3.5 sm:py-3 pr-3 @lg:px-4 border-r border-[var(--surface-border)] space-y-1.5 min-w-0">
                     <div className="flex items-baseline justify-between gap-2 text-xs">
                       <span className="ink-3 font-medium">Storage</span>
-                      <span className="font-mono font-semibold ink-1 tabular-nums">
+                      <span className="font-mono text-base sm:text-xs font-semibold ink-1 tabular-nums">
                         {diskPercent === null ? '—' : `${Math.round(diskPercent)}%`}
                       </span>
                     </div>
-                    <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
+                    <div className="h-1 sm:h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
                       <div
                         className="h-full w-full origin-left rounded-full"
                         style={{ transform: `scaleX(${Math.max(0, Math.min(1, (diskPercent ?? 0) / 100))})`, backgroundColor: diskStroke }}
                       />
                     </div>
-                    <p className="truncate font-mono text-[11px] ink-3">
+                    <p className="truncate font-mono text-xs sm:text-[11px] ink-3">
                       {smartSummary === 'FAILED'
                         ? 'SMART FAIL'
                         : smartSummary === 'WARN'
@@ -526,17 +526,17 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                     </p>
                   </div>
 
-                  <div className="py-3 pl-3 @lg:pl-4 space-y-1.5 min-w-0">
+                  <div className="py-3.5 sm:py-3 pl-3 @lg:pl-4 space-y-1.5 min-w-0">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="ink-3 font-medium inline-flex items-center gap-1">
-                        <Thermometer className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Thermometer className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                         Thermal
                       </span>
-                      <span className="font-mono font-semibold ink-1 tabular-nums">
+                      <span className="font-mono text-base sm:text-xs font-semibold ink-1 tabular-nums">
                         {telemetry?.temperatureC !== undefined ? `${telemetry.temperatureC}°C` : 'N/A'}
                       </span>
                     </div>
-                    <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
+                    <div className="h-1 sm:h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
                       <div
                         className="h-full w-full origin-left rounded-full"
                         style={{
@@ -556,7 +556,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                         }}
                       />
                     </div>
-                    <p className="truncate font-mono text-[11px] ink-3">
+                    <p className="truncate font-mono text-xs sm:text-[11px] ink-3">
                       {srv.dockerEnabled
                         ? `${telemetry?.containersRunning ?? 0}/${telemetry?.containersTotal ?? 0} containers`
                         : telemetry?.batteryPercent !== undefined
@@ -581,7 +581,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                 {(telemetry?.android?.storage || orderedChecks.length > 0) && (
                   <div className="relative mt-3 flex flex-wrap items-center gap-1.5">
                     {telemetry?.android?.storage && (
-                      <span className="surface-chip rounded-full px-2.5 py-1 text-[11px] font-mono ink-2">
+                      <span className="surface-chip rounded-full px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px] font-mono ink-2">
                         Archive: {telemetry.android.storage.stagedFilesCount ?? 0} files (
                         {telemetry.android.storage.stagedSizeMb ?? 0} MB)
                         {telemetry.android.storage.daysUntilCleanup !== undefined
@@ -593,7 +593,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                       <span
                         key={hc.id}
                         title={privacy.redactText(hc.summary)}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-medium ${
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 sm:py-1 text-xs sm:text-[10.5px] font-medium ${
                           hc.status === 'healthy'
                             ? 'surface-chip ink-2'
                             : hc.status === 'degraded'
@@ -604,7 +604,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                         }`}
                       >
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${
+                          className={`h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full ${
                             hc.status === 'healthy'
                               ? 'bg-emerald-400'
                               : hc.status === 'degraded'
@@ -625,7 +625,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                 <div className="relative mt-4">
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <p className="section-eyebrow">
-                      <HardDrive className="h-3 w-3" aria-hidden="true" /> Mounts &amp; Disks
+                      <HardDrive className="h-4 w-4 sm:h-3 sm:w-3" aria-hidden="true" /> Mounts &amp; Disks
                     </p>
                     <button
                       type="button"
@@ -633,10 +633,10 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                         e.stopPropagation();
                         setInspectServerId(srv.id);
                       }}
-                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer"
+                      className="inline-flex min-h-[40px] sm:min-h-0 items-center gap-1 rounded-full px-3 py-1.5 sm:px-2 sm:py-0.5 text-xs sm:text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer"
                     >
                       Full details
-                      <svg className="h-3 w-3" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      <svg className="h-4 w-4 sm:h-3 sm:w-3" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </button>
                   </div>
 
@@ -660,7 +660,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                           <div
                             key={`${srv.id}-${disk.mountpoint}`}
                             title={`${privacy.redactText(disk.filesystem)} (${disk.fsType || 'block'})`}
-                            className="surface-chip group/disk rounded-2xl p-3 transition hover:border-[var(--surface-border-strong)]"
+                            className="surface-chip group/disk rounded-2xl p-3.5 sm:p-3 transition hover:border-[var(--surface-border-strong)]"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <button
@@ -670,13 +670,13 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                                   onBrowseFiles(srv.id, disk.mountpoint);
                                 }}
                                 title={`Browse ${displayMount} in Files`}
-                                className="flex min-w-0 items-center gap-2 truncate text-left font-mono text-xs font-semibold ink-1 hover:underline cursor-pointer"
+                                className="flex min-h-[44px] sm:min-h-0 min-w-0 items-center gap-2 truncate text-left font-mono text-[13px] sm:text-xs font-semibold ink-1 hover:underline cursor-pointer"
                               >
-                                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${disk.isNetworkMount ? 'bg-sky-400/10 text-sky-300' : 'bg-[var(--surface-pill)] ink-2'}`}>
+                                <span className={`flex h-8 w-8 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-lg ${disk.isNetworkMount ? 'bg-sky-400/10 text-sky-300' : 'bg-[var(--surface-pill)] ink-2'}`}>
                                   {disk.isNetworkMount ? (
-                                    <Network className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <Network className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                                   ) : (
-                                    <HardDrive className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <HardDrive className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                                   )}
                                 </span>
                                 <span className="truncate">{displayMount}</span>
@@ -691,9 +691,9 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                                 ]
                                   .filter(Boolean)
                                   .join(' · ')}`}
-                                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${tone.pill}`}
+                                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 sm:px-2 sm:py-0.5 text-xs sm:text-[10.5px] font-medium ${tone.pill}`}
                               >
-                                <BadgeCheck className="h-3 w-3" aria-hidden="true" />
+                                <BadgeCheck className="h-4 w-4 sm:h-3 sm:w-3" aria-hidden="true" />
                                 {disk.smartStatus === 'FAILED'
                                   ? 'FAIL'
                                   : disk.smartStatus === 'PASSED'
@@ -706,17 +706,17 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                               </span>
                             </div>
 
-                            <div className="mt-3 flex items-baseline justify-between gap-2">
+                            <div className="mt-2.5 sm:mt-3 flex items-baseline justify-between gap-2">
                               <span className="data-value text-sm ink-1">{formatGbUsage(disk.usedGb, disk.totalGb, ' GB')}</span>
                               <span className={`font-mono text-xs font-semibold tabular-nums ${tone.text}`}>{formatPercent(disk.usedPercent)}</span>
                             </div>
-                            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+                            <div className="mt-1.5 h-2 sm:h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
                               <div
                                 className={`h-full w-full origin-left rounded-full bg-gradient-to-r ${tone.bar} motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]`}
                                 style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, disk.usedPercent / 100))})` }}
                               />
                             </div>
-                            <p className="mt-1.5 truncate font-mono text-[10.5px] ink-3">
+                            <p className="mt-1.5 truncate font-mono text-xs sm:text-[10.5px] ink-3">
                               {privacy.redactText(disk.filesystem)}
                               {disk.fsType ? ` · ${disk.fsType}` : ''}
                             </p>
@@ -741,7 +741,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectHostFilter(null)}
-                  className={`rounded-xl px-2.5 py-1.5 min-h-[30px] text-xs font-medium cursor-pointer shrink-0 whitespace-nowrap ${
+                  className={`rounded-xl px-3 py-2 sm:px-2.5 sm:py-1.5 min-h-[40px] sm:min-h-[30px] text-xs font-medium cursor-pointer shrink-0 whitespace-nowrap ${
                     selectedHostFilter === null ? 'liquid-pill ink-1' : 'ink-2 hover:ink-1'
                   }`}
                 >
@@ -754,7 +754,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                       key={s.id}
                       type="button"
                       onClick={() => onSelectHostFilter(selectedHostFilter === s.id ? null : s.id)}
-                      className={`rounded-xl px-2.5 py-1.5 min-h-[30px] text-xs font-medium cursor-pointer shrink-0 whitespace-nowrap ${
+                      className={`rounded-xl px-3 py-2 sm:px-2.5 sm:py-1.5 min-h-[40px] sm:min-h-[30px] text-xs font-medium cursor-pointer shrink-0 whitespace-nowrap ${
                         selectedHostFilter === s.id ? 'liquid-pill ink-1' : 'ink-2 hover:ink-1'
                       }`}
                     >
@@ -767,11 +767,11 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                 <button
                   type="button"
                   onClick={() => setOnlyUpgrades((u) => !u)}
-                  className={`inline-flex min-h-[32px] items-center gap-1 rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition border shrink-0 whitespace-nowrap ${
+                  className={`inline-flex min-h-[40px] sm:min-h-[32px] items-center gap-1.5 sm:gap-1 rounded-full px-3.5 py-2 sm:px-3 sm:py-1 text-xs font-medium cursor-pointer transition border shrink-0 whitespace-nowrap ${
                     onlyUpgrades ? 'pill-warn' : 'badge-amber hover:brightness-110'
                   }`}
                 >
-                  <ArrowUpCircle className="w-3.5 h-3.5 shrink-0" />
+                  <ArrowUpCircle className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                   Updates ({upgradeableContainers.length})
                 </button>
                 {apps.length > 0 && (
@@ -779,7 +779,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                     type="button"
                     onClick={() => setHideAppLinked((h) => !h)}
                     title="Hide containers that already have cards in Apps"
-                    className={`inline-flex min-h-[32px] items-center gap-1 rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition border shrink-0 whitespace-nowrap ${
+                    className={`inline-flex min-h-[40px] sm:min-h-[32px] items-center gap-1 rounded-full px-3.5 py-2 sm:px-3 sm:py-1 text-xs font-medium cursor-pointer transition border shrink-0 whitespace-nowrap ${
                       hideAppLinked
                         ? 'liquid-pill ink-1 border-[var(--surface-border-strong)]'
                         : 'surface-chip ink-2 hover:ink-1'
@@ -793,14 +793,14 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
 
             <div className="flex flex-wrap items-center gap-2 w-full">
               <div className="relative flex-1 min-w-[200px] sm:max-w-xs">
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ink-3" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3" />
                 <input
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Filter runtimes..."
                   aria-label="Filter containers"
-                  className="surface-chip w-full rounded-2xl pl-8 pr-3 py-2 text-xs ink-1 placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
+                  className="surface-chip w-full min-h-[44px] sm:min-h-0 rounded-2xl pl-9 sm:pl-8 pr-3 py-2.5 sm:py-2 text-base sm:text-xs ink-1 placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
                 />
               </div>
 
@@ -813,14 +813,14 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                     ? 'Simulated registry check in static demo (no live registry calls)'
                     : 'Check registries / WUD for newer container tags'
                 }
-                className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-60"
+                className="liquid-pill inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-full px-3.5 py-2 sm:px-3 sm:py-1.5 text-xs font-medium cursor-pointer disabled:opacity-60"
               >
                 {checkingUpdates ? (
-                  <RefreshCw className="w-3 h-3 ink-2 animate-spin" />
+                  <RefreshCw className="w-4 h-4 sm:w-3 sm:h-3 ink-2 animate-spin" />
                 ) : checkFeedback ? (
-                  <Check className="w-3 h-3 text-emerald-400" />
+                  <Check className="w-4 h-4 sm:w-3 sm:h-3 text-emerald-400" />
                 ) : (
-                  <RefreshCw className="w-3 h-3 ink-2" />
+                  <RefreshCw className="w-4 h-4 sm:w-3 sm:h-3 ink-2" />
                 )}
                 {checkFeedback || 'Check'}
               </button>
@@ -829,9 +829,9 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                 <a
                   {...privacy.linkProps(wudUrl)}
                   title={privacy.enabled ? privacy.redactUrl(wudUrl) : wudUrl}
-                  className="liquid-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium"
+                  className="liquid-pill inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-full px-3.5 py-2 sm:px-3 sm:py-1.5 text-xs font-medium"
                 >
-                  WUD <ExternalLink className="w-3 h-3" />
+                  WUD <ExternalLink className="w-4 h-4 sm:w-3 sm:h-3" />
                 </a>
               )}
 
@@ -839,9 +839,9 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                 <a
                   {...privacy.linkProps(dozzleUrl)}
                   title={privacy.enabled ? privacy.redactUrl(dozzleUrl) : dozzleUrl}
-                  className="liquid-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium"
+                  className="liquid-pill inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-full px-3.5 py-2 sm:px-3 sm:py-1.5 text-xs font-medium"
                 >
-                  Dozzle <ExternalLink className="w-3 h-3" />
+                  Dozzle <ExternalLink className="w-4 h-4 sm:w-3 sm:h-3" />
                 </a>
               )}
             </div>
@@ -849,7 +849,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
 
           {/* Media Stack Kill Switch */}
           {onControlStack && mediaStackStates.length > 0 && (
-            <div className="surface-chip rounded-2xl border border-white/[0.08] p-3 space-y-2">
+            <div className="surface-chip rounded-2xl border border-white/[0.08] p-3.5 sm:p-3 space-y-2.5 sm:space-y-2">
               {mediaStackStates.map((st) => {
                 const key = `${st.serverId}:${st.stack}`;
                 const busy = togglingStackKey === key;
@@ -861,15 +861,15 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                     key={`ks-${key}`}
                     className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                   >
-                    <div className="min-w-0 space-y-0.5">
+                    <div className="min-w-0 space-y-1 sm:space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold ink-1">
-                        <Power className={`w-3.5 h-3.5 shrink-0 ${st.killed ? 'ink-3' : 'text-emerald-400'}`} />
+                        <Power className={`w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0 ${st.killed ? 'ink-3' : 'text-emerald-400'}`} />
                         <span>Media Stack Kill Switch</span>
-                        <span className="surface-chip rounded-md px-1.5 py-0.5 font-mono text-[10.5px] ink-3">
+                        <span className="surface-chip rounded-md px-2 py-0.5 sm:px-1.5 font-mono text-xs sm:text-[10.5px] ink-3">
                           {privacy.redactHostName(st.serverId, hostLabel)}
                         </span>
                         <span
-                          className={`rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${
+                          className={`rounded-full border px-2.5 py-0.5 sm:px-2 text-xs sm:text-[10.5px] font-medium ${
                             st.killed ? 'surface-chip ink-3' : 'pill-ok'
                           }`}
                         >
@@ -878,7 +878,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                             : `Active · ${st.running}/${st.total} running`}
                         </span>
                       </div>
-                      <p className="text-[11px] ink-3">
+                      <p className="text-xs sm:text-[11px] ink-3">
                         {st.killed
                           ? 'Stopped to save resources — config preserved.'
                           : 'Stops the media stack & WARP without losing config.'}
@@ -889,14 +889,14 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                       disabled={busy || readOnly}
                       onClick={() => void handleControlStack(st.serverId, st.stack, action)}
                       title={readOnly ? 'Disabled while READ_ONLY=true' : undefined}
-                      className={`inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium cursor-pointer transition disabled:opacity-50 shrink-0 whitespace-nowrap ${
+                      className={`inline-flex min-h-[42px] sm:min-h-[34px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-full border px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-medium cursor-pointer transition disabled:opacity-50 shrink-0 whitespace-nowrap ${
                         st.killed ? 'pill-ok hover:brightness-110' : 'pill-err hover:brightness-110'
                       }`}
                     >
                       {busy ? (
-                        <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                        <RefreshCw className="w-4 h-4 sm:w-3.5 sm:h-3.5 animate-spin shrink-0" />
                       ) : (
-                        <Power className="w-3.5 h-3.5 shrink-0" />
+                        <Power className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                       )}
                       {busy
                         ? st.killed
@@ -925,17 +925,17 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
             );
             if (auServers.length === 0) return null;
             return (
-              <div className="surface-chip rounded-2xl border border-white/[0.08] p-3 space-y-2.5">
+              <div className="surface-chip rounded-2xl border border-white/[0.08] p-3.5 sm:p-3 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-semibold ink-1">
-                    <RefreshCw className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <RefreshCw className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400 shrink-0" />
                     Weekly Docker Auto-Update
                   </div>
-                  <span className="text-[11px] ink-3">
+                  <span className="text-xs sm:text-[11px] ink-3">
                     Floating tags auto-pulled · pinned versions skipped
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-2">
                   {auServers.map((s) => {
                     const au = hosts[s.id]!.autoUpdate!;
                     const badge = getAutoUpdateBadge(au);
@@ -944,33 +944,33 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                     return (
                       <div
                         key={`au-${s.id}`}
-                        className="liquid-glass-subtle rounded-xl border border-white/[0.06] px-3 py-2.5 space-y-1.5"
+                        className="liquid-glass-subtle rounded-xl border border-white/[0.06] p-3.5 sm:px-3 sm:py-2.5 space-y-1.5"
                       >
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-xs font-semibold ink-1 truncate">
+                            <span className="text-[13px] sm:text-xs font-semibold ink-1 truncate">
                               {privacy.redactHostName(s.id, s.name)}
                             </span>
                             {au.scheduler && (
-                              <span className="surface-chip rounded-md px-1.5 py-0.5 font-mono text-[11px] ink-3 shrink-0">
+                              <span className="surface-chip rounded-md px-2 py-0.5 sm:px-1.5 font-mono text-xs sm:text-[11px] ink-3 shrink-0">
                                 {au.scheduler}
                               </span>
                             )}
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
-                            <span className={`rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${badge.pillClass}`}>
+                            <span className={`rounded-full border px-2.5 py-1 sm:px-2 sm:py-0.5 text-xs sm:text-[10.5px] font-medium ${badge.pillClass}`}>
                               {badge.label}
                             </span>
                             <button
                               type="button"
                               onClick={() => setInspectServerId(s.id)}
-                              className="surface-chip rounded-full px-2 py-0.5 text-[10.5px] font-medium ink-2 hover:ink-1 cursor-pointer"
+                              className="surface-chip inline-flex min-h-[38px] sm:min-h-0 items-center rounded-full px-3 py-1.5 sm:px-2 sm:py-0.5 text-xs sm:text-[10.5px] font-medium ink-2 hover:ink-1 cursor-pointer"
                             >
                               Details
                             </button>
                           </div>
                         </div>
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono ink-2">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-[11px] font-mono ink-2">
                           <span>{au.schedule}</span>
                           {au.lastRunAt && (
                             <span className="ink-3">
@@ -979,7 +979,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                           )}
                           {nextUtc && <span className="ink-3">Next: {nextUtc}</span>}
                         </div>
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] ink-3">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-[11px] ink-3">
                           <span>
                             {au.checkedCount} checked · {au.updatedCount} updated · {au.skippedPinnedCount} pinned
                             {(au.skippedStoppedCount ?? 0) > 0 ? ` · ${au.skippedStoppedCount} stopped` : ''}
@@ -1000,13 +1000,13 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
 
           {/* Pending Upgrades Strip */}
           {upgradeableContainers.length > 0 && (
-            <div className="pill-warn rounded-2xl border p-3 space-y-2">
-              <div className="flex items-center justify-between gap-2">
+            <div className="pill-warn rounded-2xl border p-3.5 sm:p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-semibold">
-                  <ArrowUpCircle className="w-4 h-4" />
+                  <ArrowUpCircle className="w-4 h-4 shrink-0" />
                   {upgradeableContainers.length} image update{upgradeableContainers.length === 1 ? '' : 's'} ready
                 </div>
-                <span className="text-[10.5px] opacity-80">Click badge to copy pull command</span>
+                <span className="text-xs sm:text-[10.5px] opacity-80">Tap badge to copy pull command</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {upgradeableContainers.map((c) => {
@@ -1018,14 +1018,14 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                       type="button"
                       onClick={() => void copyPullCmd(c)}
                       title={`Copy: docker pull ${privacy.redactText(c.image)}`}
-                      className="surface-chip inline-flex max-w-full items-center gap-1.5 overflow-hidden rounded-xl px-2.5 py-1 text-[11px] ink-1 cursor-pointer"
+                      className="surface-chip inline-flex min-h-[40px] sm:min-h-0 max-w-full items-center gap-1.5 overflow-hidden rounded-xl px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs sm:text-[11px] ink-1 cursor-pointer"
                     >
                       <span className="font-semibold shrink-0">{c.name}</span>
-                      <span className="min-w-0 truncate font-mono text-[10.5px] text-amber-300 font-medium">{label}</span>
+                      <span className="min-w-0 truncate font-mono text-xs sm:text-[10.5px] text-amber-300 font-medium">{label}</span>
                       {copiedId === c.id ? (
-                        <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                        <Check className="w-4 h-4 sm:w-3 sm:h-3 text-emerald-400 shrink-0" />
                       ) : (
-                        <Copy className="w-3 h-3 opacity-60 shrink-0" />
+                        <Copy className="w-4 h-4 sm:w-3 sm:h-3 opacity-60 shrink-0" />
                       )}
                     </button>
                   );
@@ -1046,7 +1046,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                     setHideAppLinked(false);
                     setQuery('');
                   }}
-                  className="liquid-pill rounded-full px-3 py-1 text-xs font-medium cursor-pointer"
+                  className="liquid-pill min-h-[40px] sm:min-h-0 rounded-full px-4 py-2 sm:px-3 sm:py-1 text-xs font-medium cursor-pointer"
                 >
                   Reset filters
                 </button>
@@ -1056,13 +1056,13 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
             <div className="space-y-3 lg:max-h-[calc(100vh-290px)] lg:overflow-y-auto pr-0.5">
               {stackGroups.map((group) => (
                 <div key={group.id} className="surface-chip overflow-hidden rounded-2xl border border-white/[0.07]">
-                  <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.025] px-3.5 py-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.025] px-3.5 py-2.5">
                     <div className="flex items-center gap-2 min-w-0">
-                      <Box className="w-3.5 h-3.5 ink-3 shrink-0" />
+                      <Box className="w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3 shrink-0" />
                       <span className="truncate font-mono text-xs font-semibold uppercase tracking-wider ink-2">
                         {group.stack}
                       </span>
-                      <span className="surface-chip rounded-md px-2 py-0.5 font-mono text-[11px] ink-3 shrink-0">
+                      <span className="surface-chip rounded-md px-2 py-0.5 font-mono text-xs sm:text-[11px] ink-3 shrink-0">
                         {privacy.redactHostName(group.serverId, group.serverId)}
                       </span>
                     </div>
@@ -1079,11 +1079,11 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                             type="button"
                             disabled={busy || readOnly}
                             onClick={() => void handleControlStack(group.serverId, group.stack, isStopped ? 'start' : 'stop')}
-                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium cursor-pointer disabled:opacity-50 ${
+                            className={`inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-full border px-3 py-1.5 sm:px-2 sm:py-0.5 text-xs sm:text-[10.5px] font-medium cursor-pointer disabled:opacity-50 ${
                               isStopped ? 'pill-ok' : 'pill-err'
                             }`}
                           >
-                            <Power className="w-3 h-3" />
+                            <Power className="w-4 h-4 sm:w-3 sm:h-3" />
                             {busy ? '…' : isStopped ? 'Start' : 'Kill'}
                           </button>
                         );
@@ -1104,19 +1104,19 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                         <div
                           key={c.id}
                           onClick={() => setInspectContainer(c)}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 hover:bg-white/[0.03] transition cursor-pointer"
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-2.5 px-3.5 py-3.5 sm:py-2.5 hover:bg-white/[0.03] transition cursor-pointer"
                         >
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`h-2 w-2 shrink-0 rounded-full ${
+                                className={`h-2.5 w-2.5 sm:h-2 sm:w-2 shrink-0 rounded-full ${
                                   running ? 'bg-emerald-400' : 'bg-rose-400'
                                 }`}
                               />
-                              <span className="truncate text-sm font-semibold ink-1">{c.name}</span>
+                              <span className="truncate text-[13px] sm:text-sm font-semibold ink-1">{c.name}</span>
                               {mappedApp && (
                                 <span
-                                  className="surface-chip rounded-full px-2 py-0.5 text-[11px] font-mono ink-2"
+                                  className="surface-chip rounded-full px-2 py-0.5 text-xs sm:text-[11px] font-mono ink-2"
                                   title="Managed web app card is in Apps"
                                 >
                                   app
@@ -1130,38 +1130,38 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                                     void copyPullCmd(c);
                                   }}
                                   title={`Copy: docker pull ${privacy.redactText(c.image)}`}
-                                  className="pill-warn inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium border cursor-pointer shrink-0"
+                                  className="pill-warn inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-full px-2.5 py-1.5 sm:px-2 sm:py-0.5 text-xs sm:text-[11px] font-medium border cursor-pointer shrink-0"
                                 >
-                                  <ArrowUpCircle className="w-3 h-3" />
+                                  <ArrowUpCircle className="w-4 h-4 sm:w-3 sm:h-3" />
                                   {copiedId === c.id ? 'copied pull' : 'update'}
                                 </button>
                               )}
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-2 font-mono text-xs ink-3 pl-4">
-                              <span className="truncate max-w-[260px] sm:max-w-sm">
+                            <div className="flex flex-wrap items-center gap-2 font-mono text-xs ink-3 pl-[18px] sm:pl-4">
+                              <span className="truncate max-w-full sm:max-w-sm">
                                 {privacy.redactText(c.image)}
                               </span>
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between sm:justify-end gap-3 pl-4 sm:pl-0 shrink-0">
-                            <div className="flex items-center gap-2.5 font-mono text-xs ink-2 w-44 sm:w-48">
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pl-[18px] sm:pl-0 shrink-0">
+                            <div className="flex items-center gap-2.5 font-mono text-xs ink-2 w-full sm:w-48">
                               <div className="flex items-center gap-1.5 flex-1">
-                                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
+                                <div className="h-2 sm:h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
                                   <div
                                     className="h-full w-full origin-left rounded-full bg-zinc-300 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
                                     style={{ transform: `scaleX(${Math.max(0, Math.min(1, (c.cpuPercent ?? 0) / 100))})` }}
                                   />
                                 </div>
-                                <span className="tabular-nums w-10 text-right">{formatPercent(c.cpuPercent)}</span>
+                                <span className="tabular-nums w-11 sm:w-10 text-right">{formatPercent(c.cpuPercent)}</span>
                               </div>
                               <span className="tabular-nums ink-3 shrink-0 w-16 text-right">
                                 {formatMemoryMb(c.memoryUsedMb)}
                               </span>
                             </div>
 
-                            <div className="flex items-center gap-1 shrink-0">
+                            <div className="flex items-center gap-2 sm:gap-1 shrink-0">
                               {onControlContainers && (
                                 <button
                                   type="button"
@@ -1172,18 +1172,18 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                                   }}
                                   title={readOnly ? 'Disabled in READ_ONLY mode' : running ? `Stop ${c.name}` : `Start ${c.name}`}
                                   aria-label={running ? `Stop ${c.name}` : `Start ${c.name}`}
-                                  className={`surface-chip inline-flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                                  className={`surface-chip inline-flex h-10 w-10 sm:h-7 sm:w-7 items-center justify-center rounded-xl sm:rounded-lg cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                                     running
                                       ? 'ink-2 hover:bg-rose-500/15 hover:text-rose-400'
                                       : 'ink-2 hover:bg-emerald-500/15 hover:text-emerald-400'
                                   }`}
                                 >
                                   {busyContainerKey === `${c.serverId}:${c.name}` ? (
-                                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                                    <RefreshCw className="w-4 h-4 sm:w-3.5 sm:h-3.5 animate-spin" />
                                   ) : running ? (
-                                    <Square className="w-3 h-3 fill-current" />
+                                    <Square className="w-4 h-4 sm:w-3 sm:h-3 fill-current" />
                                   ) : (
-                                    <Play className="w-3 h-3 fill-current" />
+                                    <Play className="w-4 h-4 sm:w-3 sm:h-3 fill-current" />
                                   )}
                                 </button>
                               )}
@@ -1194,9 +1194,9 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                                   onOpenLogs(c.serverId, c.name);
                                 }}
                                 title="Stream container logs"
-                                className="surface-chip inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
+                                className="surface-chip flex-1 sm:flex-none justify-center inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-xl sm:rounded-lg px-3 py-2 sm:px-2.5 sm:py-1 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
                               >
-                                <ScrollText className="w-3.5 h-3.5" />
+                                <ScrollText className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                                 Logs
                               </button>
                             </div>
@@ -1252,9 +1252,9 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                   onOpenLogs(inspectContainer.serverId, inspectContainer.name);
                   setInspectContainer(null);
                 }}
-                className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer"
+                className="liquid-pill inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-3.5 py-2 sm:py-1.5 text-xs font-medium cursor-pointer"
               >
-                <ScrollText className="w-3.5 h-3.5" /> Stream Logs
+                <ScrollText className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Stream Logs
               </button>
               {onControlContainers && !readOnly && (
                 <>
@@ -1267,14 +1267,14 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                         inspectContainer.state === 'running' ? 'stop' : 'start',
                       )
                     }
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50 ${
+                    className={`inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full border px-3.5 py-2 sm:px-3 sm:py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50 ${
                       inspectContainer.state === 'running' ? 'pill-err' : 'pill-ok'
                     }`}
                   >
                     {inspectContainer.state === 'running' ? (
-                      <Square className="w-3 h-3 fill-current" />
+                      <Square className="w-4 h-4 sm:w-3 sm:h-3 fill-current" />
                     ) : (
-                      <Play className="w-3 h-3 fill-current" />
+                      <Play className="w-4 h-4 sm:w-3 sm:h-3 fill-current" />
                     )}
                     {inspectContainer.state === 'running' ? 'Stop' : 'Start'}
                   </button>
@@ -1282,24 +1282,24 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                     type="button"
                     disabled={busyContainerKey === `${inspectContainer.serverId}:${inspectContainer.name}`}
                     onClick={() => void handleControlContainer(inspectContainer, 'restart')}
-                    className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ink-1 cursor-pointer disabled:opacity-50"
+                    className="surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-3.5 py-2 sm:px-3 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer disabled:opacity-50"
                   >
-                    <RotateCw className="w-3 h-3" /> Restart
+                    <RotateCw className="w-4 h-4 sm:w-3 sm:h-3" /> Restart
                   </button>
                 </>
               )}
               <button
                 type="button"
                 onClick={() => void copyPullCmd(inspectContainer)}
-                className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+                className="surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-3.5 py-2 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer"
               >
                 {copiedId === inspectContainer.id ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" /> Copied Pull
+                    <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400" /> Copied Pull
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5" /> Copy Pull Command
+                    <Copy className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Copy Pull Command
                   </>
                 )}
               </button>
@@ -1328,7 +1328,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
 
             {inspectContainer.ports.length > 0 && (
               <div className="surface-chip rounded-xl p-3.5 space-y-1.5">
-                <span className="text-[11px] uppercase tracking-wider ink-3 block">Ports</span>
+                <span className="text-xs sm:text-[11px] uppercase tracking-wider ink-3 block">Ports</span>
                 <div className="flex flex-wrap gap-1.5">
                   {inspectContainer.ports.map((p) => (
                     <span key={p} className="surface-chip rounded-md px-2 py-0.5 font-mono ink-1">
@@ -1341,8 +1341,8 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
 
             {inspectContainer.mounts.length > 0 && (
               <div className="surface-chip rounded-xl p-3.5 space-y-1.5">
-                <span className="text-[11px] uppercase tracking-wider ink-3 block">Volume Mounts</span>
-                <div className="space-y-1 font-mono text-[11px] ink-2">
+                <span className="text-xs sm:text-[11px] uppercase tracking-wider ink-3 block">Volume Mounts</span>
+                <div className="space-y-1 font-mono text-xs sm:text-[11px] ink-2">
                   {inspectContainer.mounts.slice(0, 8).map((m) => (
                     <p key={m} className="truncate">{privacy.redactText(m)}</p>
                   ))}

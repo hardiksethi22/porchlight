@@ -43,7 +43,7 @@ function renderStatusIcon(status: DiagnosticCheckResult['status']) {
   if (status === 'pass') return <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />;
   if (status === 'warn') return <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />;
   if (status === 'fail') return <XCircle className="w-4 h-4 text-rose-400 shrink-0" />;
-  return <RefreshCw className="w-3.5 h-3.5 ink-3 shrink-0" />;
+  return <RefreshCw className="w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3 shrink-0" />;
 }
 
 /**
@@ -137,18 +137,18 @@ export const DiagnosticsDrawer: React.FC<DiagnosticsDrawerProps> = ({
             type="button"
             disabled={running}
             onClick={() => void runDiagnostics()}
-            className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+            className="liquid-pill inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 py-2 sm:py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
           >
-            {running ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+            {running ? <RefreshCw className="w-4 h-4 sm:w-3.5 sm:h-3.5 animate-spin" /> : <Play className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
             {running ? 'Running Probes...' : 'Re-run Diagnostics'}
           </button>
           {config.readOnly && (
-            <span className="pill-warn inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium">
-              <Shield className="w-3 h-3" /> Read-Only Safe
+            <span className="pill-warn inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs sm:text-[11px] font-medium">
+              <Shield className="w-4 h-4 sm:w-3 sm:h-3" /> Read-Only Safe
             </span>
           )}
           {report && (
-            <span className="ml-auto text-[11px] font-mono ink-3">
+            <span className="sm:ml-auto text-xs sm:text-[11px] font-mono ink-3">
               {new Date(report.finishedAt).toLocaleTimeString()}
             </span>
           )}
@@ -163,7 +163,7 @@ export const DiagnosticsDrawer: React.FC<DiagnosticsDrawerProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setCategory(tab.id)}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-medium border transition cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-0 rounded-full px-3.5 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11px] font-medium border transition cursor-pointer ${
                 category === tab.id ? 'liquid-pill ink-1' : 'surface-chip ink-3 hover:ink-1'
               }`}
             >
@@ -173,11 +173,11 @@ export const DiagnosticsDrawer: React.FC<DiagnosticsDrawerProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-1">
             <button
               type="button"
               onClick={() => setServerId('all')}
-              className={`rounded-lg px-2 py-1 text-[11px] font-medium cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-0 rounded-lg px-3 sm:px-2 py-2 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer ${
                 serverId === 'all' ? 'liquid-pill ink-1' : 'surface-chip ink-3 hover:ink-1'
               }`}
             >
@@ -188,7 +188,7 @@ export const DiagnosticsDrawer: React.FC<DiagnosticsDrawerProps> = ({
                 key={srv.id}
                 type="button"
                 onClick={() => setServerId(srv.id)}
-                className={`rounded-lg px-2 py-1 text-[11px] font-medium cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-0 rounded-lg px-3 sm:px-2 py-2 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer ${
                   serverId === srv.id ? 'liquid-pill ink-1' : 'surface-chip ink-3 hover:ink-1'
                 }`}
               >
@@ -198,13 +198,13 @@ export const DiagnosticsDrawer: React.FC<DiagnosticsDrawerProps> = ({
           </div>
 
           {report && (
-            <div className="flex items-center gap-1.5 font-mono text-[11px]">
-              <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5">{report.counts.pass} pass</span>
+            <div className="flex items-center gap-1.5 font-mono text-xs sm:text-[11px]">
+              <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-1 sm:py-0.5">{report.counts.pass} pass</span>
               {report.counts.warn > 0 && (
-                <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5">{report.counts.warn} warn</span>
+                <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-1 sm:py-0.5">{report.counts.warn} warn</span>
               )}
               {report.counts.fail > 0 && (
-                <span className="pill-err shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5">{report.counts.fail} fail</span>
+                <span className="pill-err shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-1 sm:py-0.5">{report.counts.fail} fail</span>
               )}
             </div>
           )}
@@ -212,7 +212,7 @@ export const DiagnosticsDrawer: React.FC<DiagnosticsDrawerProps> = ({
       </div>
 
       {error && (
-        <div className="rounded-xl pill-err border p-3 text-xs font-mono">
+        <div className="rounded-xl pill-err border p-3.5 sm:p-3 text-[13px] sm:text-xs font-mono">
           {privacy.redactText(error)}
         </div>
       )}
@@ -220,17 +220,17 @@ export const DiagnosticsDrawer: React.FC<DiagnosticsDrawerProps> = ({
       {visibleChecks.length === 0 && !running ? (
         <div className="liquid-glass-subtle rounded-2xl p-6 text-center space-y-2">
           <Stethoscope className="w-6 h-6 ink-3 mx-auto" />
-          <p className="text-xs ink-2">No checks matched the selected filter.</p>
+          <p className="text-[13px] sm:text-xs ink-2">No checks matched the selected filter.</p>
         </div>
       ) : (
         <div className="space-y-2.5">
           {visibleChecks.map((check) => (
             <div
               key={check.id}
-              className="liquid-glass-subtle rounded-2xl p-3.5 space-y-2 text-xs"
+              className="liquid-glass-subtle rounded-2xl p-4 sm:p-3.5 space-y-2 text-[13px] sm:text-xs"
             >
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-start gap-2 min-w-0">
+                <div className="flex items-start gap-2.5 sm:gap-2 min-w-0">
                   <span className="mt-0.5">{renderStatusIcon(check.status)}</span>
                   <div className="min-w-0">
                     <div className="font-semibold ink-1">
@@ -241,7 +241,7 @@ export const DiagnosticsDrawer: React.FC<DiagnosticsDrawerProps> = ({
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0 font-mono text-[11px] ink-3">
+                <div className="flex items-center gap-1.5 shrink-0 font-mono text-xs sm:text-[11px] ink-3">
                   {check.latencyMs !== undefined && <span>{check.latencyMs}ms</span>}
                   {check.serverId && (
                     <span className="surface-chip rounded-full px-2 py-0.5">
@@ -252,18 +252,18 @@ export const DiagnosticsDrawer: React.FC<DiagnosticsDrawerProps> = ({
               </div>
 
               {check.detail && (
-                <div className="surface-chip rounded-xl px-2.5 py-1.5 font-mono text-[11px] ink-2 break-words">
+                <div className="surface-chip rounded-xl px-3 sm:px-2.5 py-2 sm:py-1.5 font-mono text-xs sm:text-[11px] ink-2 break-words">
                   {privacy.redactText(check.detail)}
                 </div>
               )}
 
               {(check.command || check.output) && (
-                <div className="surface-chip rounded-xl p-2.5 font-mono text-[11px] ink-3 space-y-1">
+                <div className="surface-chip rounded-xl p-3 sm:p-2.5 font-mono text-xs sm:text-[11px] ink-3 space-y-1">
                   {check.command && (
                     <div className="truncate ink-2">$ {privacy.redactText(check.command)}</div>
                   )}
                   {check.output && (
-                    <pre className="whitespace-pre-wrap break-words ink-3 max-h-24 overflow-y-auto">
+                    <pre className="whitespace-pre-wrap break-words ink-3 lg:max-h-24 lg:overflow-y-auto">
                       {privacy.redactText(check.output)}
                     </pre>
                   )}
@@ -271,17 +271,17 @@ export const DiagnosticsDrawer: React.FC<DiagnosticsDrawerProps> = ({
               )}
 
               {check.remediation && (
-                <div className="rounded-xl pill-warn border px-3 py-2 flex items-start justify-between gap-2 text-[11px]">
+                <div className="rounded-xl pill-warn border px-3 py-2 flex items-start justify-between gap-2 text-xs sm:text-[11px]">
                   <span className="break-words">{privacy.redactText(check.remediation)}</span>
                   <button
                     type="button"
                     onClick={() =>
                       void copyToClipboard(check.remediation!, { toastLabel: 'Copied fix hint' })
                     }
-                    className="surface-chip rounded-lg p-1 ink-2 hover:ink-1 cursor-pointer shrink-0"
+                    className="surface-chip flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-xl sm:rounded-lg p-2 sm:p-1 ink-2 hover:ink-1 cursor-pointer shrink-0"
                     title="Copy remediation hint"
                   >
-                    <Copy className="w-3 h-3" />
+                    <Copy className="w-4 h-4 sm:w-3 sm:h-3" />
                   </button>
                 </div>
               )}

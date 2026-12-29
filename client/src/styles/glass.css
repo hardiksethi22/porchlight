@@ -739,6 +739,21 @@ button,
   -webkit-touch-callout: none;
 }
 
+/* Tactile native-like press feedback & readable micro-floor on touch screens */
+@media (hover: none), (pointer: coarse) {
+  .surface-chip:active,
+  .liquid-pill:active,
+  .card-interactive:active {
+    transform: scale(0.985);
+    transition-duration: 90ms;
+  }
+
+  .data-label,
+  .section-eyebrow {
+    font-size: 12px;
+  }
+}
+
 @media (pointer: coarse) {
   input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
   textarea,
@@ -1024,7 +1039,7 @@ button,
   .animate-modal-in,
   .animate-drawer-in,
   .animate-sheet-in {
-    animation-name: fadeIn !important;
+    animation: none !important;
   }
   .animate-dash-flow,
   .animate-pulse,

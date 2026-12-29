@@ -282,21 +282,21 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
           className="touch-none shrink-0 px-4 pt-3 pb-2 space-y-2"
         >
           <div
-            className="mx-auto h-1 w-10 rounded-full"
+            className="mx-auto h-1.5 w-12 rounded-full"
             style={{ backgroundColor: 'var(--surface-border-strong)' }}
             aria-hidden="true"
           />
           <div className="flex items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
-              <h2 className="text-sm font-semibold tracking-tight ink-1">Workspace & Tools</h2>
+              <h2 className="text-base font-semibold tracking-tight ink-1">Workspace & Tools</h2>
               {demoMode && (
-                <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium">
+                <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium">
                   Demo
                 </span>
               )}
               {readOnly && (
-                <span className="pill-warn shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium">
-                  <Shield className="w-3 h-3" /> Read-Only
+                <span className="pill-warn shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium">
+                  <Shield className="w-3.5 h-3.5" /> Read-Only
                 </span>
               )}
             </div>
@@ -304,20 +304,20 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close more menu"
-              className="surface-chip flex h-9 w-9 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer shrink-0"
+              className="surface-chip flex h-10 w-10 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer shrink-0"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        <div className="scroll-pane flex-1 min-h-0 overflow-y-auto px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom,0px))] space-y-4">
+        <div className="scroll-pane flex-1 min-h-0 overflow-y-auto px-4 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] space-y-5">
           {/* Secondary Views */}
-          <div className="space-y-1.5">
-            <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.06em] ink-3">
+          <div className="space-y-2">
+            <p className="px-1 text-xs font-semibold uppercase tracking-[0.06em] ink-3">
               Views
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               {secondaryViews.map((item) => {
                 const Icon = item.icon;
                 const active = activePage === item.id;
@@ -330,17 +330,17 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
                       onClose();
                     }}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex min-h-[46px] items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-left text-xs font-medium transition cursor-pointer ${
+                    className={`flex min-h-[56px] items-center justify-between gap-2 rounded-2xl px-3.5 py-3 text-left text-[13px] font-medium transition cursor-pointer ${
                       active ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
                     }`}
                   >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <Icon className="w-4 h-4 shrink-0" />
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Icon className="w-5 h-5 shrink-0" />
                       <span className="truncate">{item.label}</span>
                     </span>
                     {item.badge !== undefined && (
                       <span
-                        className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums ${
+                        className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-xs leading-none tabular-nums ${
                           item.badgeTone === 'err'
                             ? 'pill-err border'
                             : 'surface-chip ink-1'
@@ -356,12 +356,12 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
           </div>
 
           {/* Tools & Preferences */}
-          <div className="space-y-1.5">
-            <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.06em] ink-3">
+          <div className="space-y-2">
+            <p className="px-1 text-xs font-semibold uppercase tracking-[0.06em] ink-3">
               Tools & Preferences
             </p>
-            <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-2 gap-2.5">
                 {onOpenNotifications && (
                   <button
                     type="button"
@@ -369,16 +369,16 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
                       onClose();
                       onOpenNotifications();
                     }}
-                    className="surface-chip flex min-h-[46px] items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer transition"
+                    className="surface-chip flex min-h-[56px] items-center justify-between gap-2 rounded-2xl px-3.5 py-3 text-[13px] font-medium ink-2 hover:ink-1 cursor-pointer transition"
                   >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <Bell className="w-4 h-4 shrink-0" />
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Bell className="w-5 h-5 shrink-0" />
                       <span className="truncate">Notifications</span>
                     </span>
                     {unreadNotifications > 0 && (
                       <span
                         aria-hidden="true"
-                        className="pill-err rounded-full border px-1.5 py-0.5 font-mono text-[11px] leading-none"
+                        className="pill-err rounded-full border px-2 py-0.5 font-mono text-xs leading-none"
                       >
                         {unreadNotifications}
                       </span>
@@ -392,16 +392,16 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
                       onClose();
                       onOpenDoctor();
                     }}
-                    className="surface-chip flex min-h-[46px] items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer transition"
+                    className="surface-chip flex min-h-[56px] items-center justify-between gap-2 rounded-2xl px-3.5 py-3 text-[13px] font-medium ink-2 hover:ink-1 cursor-pointer transition"
                   >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <Stethoscope className="w-4 h-4 shrink-0" />
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Stethoscope className="w-5 h-5 shrink-0" />
                       <span className="truncate">Doctor</span>
                     </span>
                     {doctorAlertTone !== 'none' && (
                       <span
                         aria-hidden="true"
-                        className={`h-2 w-2 rounded-full shrink-0 ${
+                        className={`h-2.5 w-2.5 rounded-full shrink-0 ${
                           doctorAlertTone === 'fail' ? 'bg-rose-400' : 'bg-amber-400'
                         }`}
                       />
@@ -415,9 +415,9 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
                       onRefresh();
                       onClose();
                     }}
-                    className="surface-chip flex min-h-[46px] items-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer transition"
+                    className="surface-chip flex min-h-[56px] items-center gap-2.5 rounded-2xl px-3.5 py-3 text-[13px] font-medium ink-2 hover:ink-1 cursor-pointer transition"
                   >
-                    <RefreshCw className={`w-4 h-4 shrink-0 ${refreshing ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`w-5 h-5 shrink-0 ${refreshing ? 'animate-spin' : ''}`} />
                     <span className="truncate">Refresh Now</span>
                   </button>
                 )}
@@ -427,9 +427,9 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
                     onClose();
                     onOpenGoblin();
                   }}
-                  className="surface-chip flex min-h-[46px] items-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer transition"
+                  className="surface-chip flex min-h-[56px] items-center gap-2.5 rounded-2xl px-3.5 py-3 text-[13px] font-medium ink-2 hover:ink-1 cursor-pointer transition"
                 >
-                  <Compass className="w-4 h-4 shrink-0" />
+                  <Compass className="w-5 h-5 shrink-0" />
                   <span className="truncate">Rack Blueprint</span>
                 </button>
                 <button
@@ -438,9 +438,9 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
                     onClose();
                     onOpenSettings();
                   }}
-                  className="surface-chip flex min-h-[46px] items-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer transition"
+                  className="surface-chip flex min-h-[56px] items-center gap-2.5 rounded-2xl px-3.5 py-3 text-[13px] font-medium ink-2 hover:ink-1 cursor-pointer transition"
                 >
-                  <SlidersHorizontal className="w-4 h-4 shrink-0" />
+                  <SlidersHorizontal className="w-5 h-5 shrink-0" />
                   <span className="truncate">Settings</span>
                 </button>
               </div>
@@ -449,21 +449,21 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
                 type="button"
                 onClick={onTogglePrivacy}
                 aria-pressed={isPrivacyOn}
-                className={`flex min-h-[46px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs font-medium transition cursor-pointer ${
+                className={`flex min-h-[56px] w-full items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-[13px] font-medium transition cursor-pointer ${
                   isPrivacyOn ? 'pill-ok' : 'surface-chip ink-2 hover:ink-1'
                 }`}
               >
-                <span className="flex items-center gap-2 min-w-0">
+                <span className="flex items-center gap-2.5 min-w-0">
                   {isPrivacyOn ? (
-                    <EyeOff className="w-4 h-4 shrink-0" />
+                    <EyeOff className="w-5 h-5 shrink-0" />
                   ) : (
-                    <Eye className="w-4 h-4 shrink-0" />
+                    <Eye className="w-5 h-5 shrink-0" />
                   )}
                   <span className="truncate">Privacy Mode</span>
-                  <span className="font-mono text-[11px] ink-3 shrink-0">⌘⇧P</span>
+                  <span className="font-mono text-xs ink-3 shrink-0">⌘⇧P</span>
                 </span>
                 <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-mono ${
+                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-mono ${
                     isPrivacyOn ? 'bg-emerald-500/20 text-emerald-300' : 'surface-chip ink-3'
                   }`}
                 >
@@ -478,14 +478,14 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
                     onClose();
                     onLogout();
                   }}
-                  className="surface-chip flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-medium text-rose-300 cursor-pointer transition"
+                  className="surface-chip flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-[14px] font-medium text-rose-300 cursor-pointer transition"
                 >
-                  <LogOut className="w-4 h-4 shrink-0" />
+                  <LogOut className="w-5 h-5 shrink-0" />
                   <span>Sign Out</span>
                 </button>
               )}
 
-              <GitHubStarLink className="min-h-[44px] w-full" />
+              <GitHubStarLink className="min-h-[48px] w-full" />
             </div>
           </div>
         </div>

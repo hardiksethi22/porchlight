@@ -2,13 +2,20 @@
 <resources>
     <color name="bg_canvas">#0b0d11</color>
     <color name="surface_card">#11141a</color>
-    <color name="surface_chip">#171b23</color>
-    <color name="surface_border">#232834</color>
+    <color name="surface_elevated">#141820</color>
+    <color name="surface_border">#252b38</color>
+    <color name="sheet_handle">#3a4254</color>
     <color name="ink_1">#f2f4f8</color>
     <color name="ink_2">#b8c1d1</color>
-    <color name="ink_3">#8c96a8</color>
+    <color name="ink_3">#8f9aaf</color>
     <color name="accent_amber">#f0c67a</color>
-    <color name="accent_err">#f87171</color>
-    <color name="accent_btn_bg">#f2f4f8</color>
+    <color name="accent_amber_soft">#1ff0c67a</color>
+    <color name="accent_amber_border">#4df0c67a</color>
     <color name="accent_btn_ink">#0b0d11</color>
+    <color name="accent_err">#f87171</color>
+    <color name="accent_err_soft">#1f1416</color>
+    <color name="accent_err_border">#4a2628</color>
+    <color name="ripple_on_amber">#330b0d11</color>
+    <color name="ripple_amber_subtle">#26f0c67a</color>
+    <color name="ripple_light_subtle">#1affffff</color>
 </resources>

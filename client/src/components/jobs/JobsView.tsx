@@ -643,7 +643,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
           }`}
         >
           <span>{privacy.redactText(toast.text)}</span>
-          <button type="button" onClick={() => setToast(null)} className="opacity-70 hover:opacity-100 cursor-pointer">
+          <button type="button" onClick={() => setToast(null)} className="-mr-2 sm:mr-0 inline-flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center text-base sm:text-xs opacity-70 hover:opacity-100 cursor-pointer">
             ×
           </button>
         </div>
@@ -660,24 +660,24 @@ export const JobsView: React.FC<JobsViewProps> = ({
           />
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-5 gap-y-2.5 flex-1 min-w-0">
             <div>
-              <span className="block text-[11px] ink-3">Homelab</span>
-              <span className="font-mono text-lg font-semibold ink-1 tabular-nums">{summary.total}</span>
+              <span className="block text-xs sm:text-[11px] ink-3">Homelab</span>
+              <span className="font-mono text-xl sm:text-lg font-semibold ink-1 tabular-nums">{summary.total}</span>
             </div>
             <div>
-              <span className="block text-[11px] ink-3">Running</span>
-              <span className={`font-mono text-lg font-semibold tabular-nums ${summary.running > 0 ? 'text-sky-400' : 'ink-1'}`}>
+              <span className="block text-xs sm:text-[11px] ink-3">Running</span>
+              <span className={`font-mono text-xl sm:text-lg font-semibold tabular-nums ${summary.running > 0 ? 'text-sky-400' : 'ink-1'}`}>
                 {summary.running}
               </span>
             </div>
             <div>
-              <span className="block text-[11px] ink-3">Failed</span>
-              <span className={`font-mono text-lg font-semibold tabular-nums ${summary.failed > 0 ? 'text-rose-400' : 'ink-1'}`}>
+              <span className="block text-xs sm:text-[11px] ink-3">Failed</span>
+              <span className={`font-mono text-xl sm:text-lg font-semibold tabular-nums ${summary.failed > 0 ? 'text-rose-400' : 'ink-1'}`}>
                 {summary.failed}
               </span>
             </div>
             <div className="min-w-0">
-              <span className="block text-[11px] ink-3">Next Up</span>
-              <span className="block truncate font-mono text-sm font-semibold ink-1 tabular-nums">
+              <span className="block text-xs sm:text-[11px] ink-3">Next Up</span>
+              <span className="block truncate font-mono text-base sm:text-sm font-semibold ink-1 tabular-nums">
                 {summary.nextJob ? formatCountdown(summary.nextJob.nextRunAt) || '—' : '—'}
               </span>
             </div>
@@ -688,23 +688,23 @@ export const JobsView: React.FC<JobsViewProps> = ({
         <div className="py-4 px-2 sm:px-4 lg:col-span-7 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#6ba8f5]" />
+              <Clock className="w-5 h-5 sm:w-4 sm:h-4 text-[#6ba8f5]" />
               <h2 className="text-sm font-semibold tracking-tight ink-1">24h Schedule (UTC)</h2>
             </div>
             {selectedHour !== null ? (
               <button
                 type="button"
                 onClick={() => setSelectedHour(null)}
-                className="surface-chip rounded-full px-2.5 py-0.5 text-[11px] font-mono ink-2 hover:ink-1 cursor-pointer"
+                className="surface-chip inline-flex min-h-[40px] sm:min-h-0 items-center rounded-full px-3 py-1.5 sm:px-2.5 sm:py-0.5 text-xs sm:text-[11px] font-mono ink-2 hover:ink-1 cursor-pointer"
               >
                 {String(selectedHour).padStart(2, '0')}:00 ×
               </button>
             ) : (
-              <span className="text-[11px] ink-3">Click an hour to filter</span>
+              <span className="text-xs sm:text-[11px] ink-3">Tap an hour to filter</span>
             )}
           </div>
 
-          <div className="grid grid-cols-24 gap-[2px] sm:gap-1 items-end h-[58px] pt-2" role="group" aria-label="Jobs scheduled by UTC hour">
+          <div className="grid grid-cols-24 gap-[2px] sm:gap-1 items-end h-[64px] sm:h-[58px] pt-2" role="group" aria-label="Jobs scheduled by UTC hour">
             {hourlyDistribution.map((bucket, hour) => {
               const active = selectedHour === hour;
               const pct = bucket.length > 0 ? Math.max(24, Math.round((bucket.length / maxBin) * 100)) : 8;
@@ -735,7 +735,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
               );
             })}
           </div>
-          <div className="flex items-center justify-between text-[10px] font-mono ink-3 tabular-nums">
+          <div className="flex items-center justify-between text-xs sm:text-[10px] font-mono ink-3 tabular-nums">
             <span>00:00</span>
             <span>06:00</span>
             <span>12:00</span>
@@ -749,12 +749,12 @@ export const JobsView: React.FC<JobsViewProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 px-0.5">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           {linuxServers.length > 1 && (
-            <div className="glass-segment">
+            <div className="glass-segment max-w-full overflow-x-auto scrollbar-none">
               <button
                 type="button"
                 aria-pressed={hostFilter === null}
                 onClick={() => setHostFilter(null)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer transition ${
+                className={`min-h-[40px] sm:min-h-0 rounded-full px-3 py-2 sm:px-2.5 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition shrink-0 whitespace-nowrap ${
                   hostFilter === null ? 'ink-1' : 'ink-3 hover:ink-1'
                 }`}
               >
@@ -766,12 +766,12 @@ export const JobsView: React.FC<JobsViewProps> = ({
                   type="button"
                   aria-pressed={hostFilter === s.id}
                   onClick={() => setHostFilter(hostFilter === s.id ? null : s.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer transition ${
+                  className={`inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-full px-3 py-2 sm:px-2.5 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition shrink-0 whitespace-nowrap ${
                     hostFilter === s.id ? 'ink-1' : 'ink-3 hover:ink-1'
                   }`}
                 >
                   <span
-                    className="h-1.5 w-1.5 rounded-full"
+                    className="h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full"
                     style={{ backgroundColor: hostColorMap.get(s.id) }}
                   />
                   {privacy.redactHostName(s.id, s.name)}
@@ -787,7 +787,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
                 type="button"
                 aria-pressed={kindFilter === k}
                 onClick={() => setKindFilter(k)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer transition ${
+                className={`min-h-[40px] sm:min-h-0 rounded-full px-3 py-2 sm:px-2.5 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition whitespace-nowrap ${
                   kindFilter === k ? 'ink-1' : 'ink-3 hover:ink-1'
                 }`}
               >
@@ -801,7 +801,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
               type="button"
               aria-pressed={showSystem}
               onClick={() => setShowSystem((v) => !v)}
-              className={`rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer transition ${
+              className={`min-h-[40px] sm:min-h-0 rounded-full border px-3 py-2 sm:px-2.5 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition whitespace-nowrap ${
                 showSystem ? 'liquid-pill ink-1' : 'surface-chip ink-3 hover:ink-1'
               }`}
             >
@@ -811,15 +811,15 @@ export const JobsView: React.FC<JobsViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
-          <div className="relative flex-1 sm:w-52 lg:flex-initial">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ink-3" />
+          <div className="relative flex-1 min-w-[180px] sm:w-52 lg:flex-initial">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter jobs…"
               aria-label="Filter jobs"
-              className="glass-input w-full rounded-xl pl-8 pr-3 py-1.5 text-xs ink-1"
+              className="glass-input w-full min-h-[44px] sm:min-h-0 rounded-xl pl-9 sm:pl-8 pr-3 py-2.5 sm:py-1.5 text-base sm:text-xs ink-1"
             />
           </div>
           <button
@@ -827,18 +827,18 @@ export const JobsView: React.FC<JobsViewProps> = ({
             onClick={() => void fetchJobs(false)}
             disabled={loading}
             aria-label="Refresh jobs"
-            className="surface-chip flex h-8 w-8 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
+            className="surface-chip flex h-11 w-11 sm:h-8 sm:w-8 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button
             type="button"
             disabled={readOnly || linuxServers.length === 0}
             onClick={openCreateForm}
             title={readOnly ? 'Disabled in READ_ONLY mode' : 'Create a new scheduled cron job'}
-            className="liquid-pill inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+            className="liquid-pill inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-xl px-4 py-2.5 sm:px-3 sm:py-1.5 text-[13px] sm:text-xs font-semibold cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             New Job
           </button>
         </div>
@@ -849,7 +849,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
         <div className="space-y-1.5">
           {Object.entries(snapshot.serverErrors).map(([srvId, msg]) => (
             <div key={srvId} className="pill-warn rounded-xl border px-3.5 py-2 text-xs flex items-center gap-2">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              <AlertTriangle className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
               <span>
                 <strong>{privacy.redactHostName(srvId, srvId)}:</strong> {privacy.redactText(msg)}
               </span>
@@ -880,7 +880,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
                 setSelectedHour(null);
                 setQuery('');
               }}
-              className="liquid-pill rounded-full px-3 py-1 text-xs font-medium cursor-pointer"
+              className="liquid-pill min-h-[40px] sm:min-h-0 rounded-full px-4 py-2 sm:px-3 sm:py-1 text-xs font-medium cursor-pointer"
             >
               Reset filters
             </button>
@@ -899,21 +899,21 @@ export const JobsView: React.FC<JobsViewProps> = ({
             return (
               <article
                 key={job.id}
-                className="glass-tile rounded-2xl p-4 flex flex-col justify-between gap-3"
+                className="glass-tile rounded-2xl p-4 flex flex-col justify-between gap-3.5 sm:gap-3"
               >
                 <div className="flex items-start justify-between gap-3 min-w-0">
-                  <div className="min-w-0 space-y-1">
+                  <div className="min-w-0 space-y-1.5 sm:space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm font-semibold tracking-tight ink-1 truncate">
+                      <h3 className="text-[15px] sm:text-sm font-semibold tracking-tight ink-1 truncate">
                         {job.name}
                       </h3>
                       <span
-                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium surface-chip ink-2"
+                        className="inline-flex items-center gap-1.5 sm:gap-1 rounded-full px-2.5 py-1 sm:px-2 sm:py-0.5 text-xs sm:text-[11px] font-medium surface-chip ink-2"
                       >
-                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: hostColor }} />
+                        <span className="h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full" style={{ backgroundColor: hostColor }} />
                         {privacy.redactHostName(job.serverId, job.serverName)}
                       </span>
-                      <span className="surface-chip rounded-md px-1.5 py-0.5 font-mono text-[10px] ink-3 uppercase">
+                      <span className="surface-chip rounded-md px-2 py-0.5 sm:px-1.5 font-mono text-xs sm:text-[10px] ink-3 uppercase">
                         {job.kind === 'systemd-timer' ? 'systemd' : 'cron'}
                       </span>
                     </div>
@@ -922,16 +922,16 @@ export const JobsView: React.FC<JobsViewProps> = ({
                     )}
                   </div>
 
-                  <span className={`inline-flex items-center gap-1.5 shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${st.className}`}>
-                    {job.status === 'running' && <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />}
+                  <span className={`inline-flex items-center gap-1.5 shrink-0 rounded-full px-2.5 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium ${st.className}`}>
+                    {job.status === 'running' && <span className="h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full bg-current animate-pulse" />}
                     {st.label}
                   </span>
                 </div>
 
                 {/* Schedule + Command Strip */}
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono ink-2 border-t border-white/[0.06] pt-2.5">
-                  <span title={`Raw schedule: ${job.schedule}`} className="inline-flex items-center gap-1 ink-1">
-                    <Clock className="w-3 h-3 ink-3" />
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-[11px] font-mono ink-2 border-t border-white/[0.06] pt-2.5">
+                  <span title={`Raw schedule: ${job.schedule}`} className="inline-flex items-center gap-1.5 sm:gap-1 ink-1">
+                    <Clock className="w-4 h-4 sm:w-3 sm:h-3 ink-3 shrink-0" />
                     {humanSched}
                   </span>
                   {nextCd && <span className="ink-3 tabular-nums">next {nextCd}</span>}
@@ -943,22 +943,22 @@ export const JobsView: React.FC<JobsViewProps> = ({
 
                 <div
                   title={privacy.redactText(job.command)}
-                  className="truncate rounded-xl surface-chip px-2.5 py-1.5 font-mono text-[11px] ink-3"
+                  className="truncate rounded-xl surface-chip px-3 py-2 sm:px-2.5 sm:py-1.5 font-mono text-xs sm:text-[11px] ink-3"
                 >
                   {privacy.redactText(job.command)}
                 </div>
 
                 {/* Controls */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-2 pt-0.5">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-1.5">
                     {job.status === 'running' ? (
                       <button
                         type="button"
                         disabled={isBusy || readOnly}
                         onClick={() => void runAction(job, 'stop')}
-                        className="pill-err inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50"
+                        className="pill-err flex-1 sm:flex-none justify-center inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-xl sm:rounded-lg border px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
-                        <Square className="w-3 h-3 fill-current" />
+                        <Square className="w-4 h-4 sm:w-3 sm:h-3 fill-current" />
                         Stop
                       </button>
                     ) : (
@@ -966,9 +966,9 @@ export const JobsView: React.FC<JobsViewProps> = ({
                         type="button"
                         disabled={isBusy || readOnly}
                         onClick={() => void runAction(job, 'trigger')}
-                        className="liquid-pill inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50"
+                        className="liquid-pill flex-1 sm:flex-none justify-center inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-xl sm:rounded-lg px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
-                        {isBusy ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3" />}
+                        {isBusy ? <RefreshCw className="w-4 h-4 sm:w-3 sm:h-3 animate-spin" /> : <Play className="w-4 h-4 sm:w-3 sm:h-3" />}
                         Run Now
                       </button>
                     )}
@@ -976,9 +976,9 @@ export const JobsView: React.FC<JobsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => openLogs(job)}
-                      className="surface-chip inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
+                      className="surface-chip flex-1 sm:flex-none justify-center inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-xl sm:rounded-lg px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer whitespace-nowrap"
                     >
-                      <ScrollText className="w-3.5 h-3.5" />
+                      <ScrollText className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                       Logs
                     </button>
 
@@ -987,24 +987,25 @@ export const JobsView: React.FC<JobsViewProps> = ({
                         type="button"
                         onClick={() => void openScriptEditor(job)}
                         title={`View or edit ${job.scriptPath}`}
-                        className="surface-chip inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
+                        className="surface-chip flex-1 sm:flex-none justify-center inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-xl sm:rounded-lg px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer whitespace-nowrap"
                       >
-                        <FileCode2 className="w-3.5 h-3.5" />
+                        <FileCode2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                         Script
                       </button>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center justify-end gap-1.5 sm:gap-1">
                     <button
                       type="button"
                       disabled={isBusy || readOnly}
                       onClick={() => void runAction(job, job.enabled ? 'disable' : 'enable')}
                       title={job.enabled ? 'Pause schedule' : 'Resume schedule'}
                       aria-label={job.enabled ? `Pause ${job.name}` : `Resume ${job.name}`}
-                      className="surface-chip flex h-8 w-8 items-center justify-center rounded-lg ink-2 hover:ink-1 cursor-pointer disabled:opacity-50"
+                      className="surface-chip flex h-10 sm:h-8 w-auto sm:w-8 flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl sm:rounded-lg px-3 sm:px-0 text-xs font-medium ink-2 hover:ink-1 cursor-pointer disabled:opacity-50"
                     >
-                      {job.enabled ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                      {job.enabled ? <Pause className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <Play className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
+                      <span className="sm:hidden">{job.enabled ? 'Pause' : 'Resume'}</span>
                     </button>
 
                     {job.kind === 'cron' && (
@@ -1015,16 +1016,16 @@ export const JobsView: React.FC<JobsViewProps> = ({
                           onClick={() => openEditForm(job)}
                           title="Edit cron job"
                           aria-label={`Edit ${job.name}`}
-                          className="surface-chip flex h-8 w-8 items-center justify-center rounded-lg ink-2 hover:ink-1 cursor-pointer disabled:opacity-50"
+                          className="surface-chip flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-xl sm:rounded-lg ink-2 hover:ink-1 cursor-pointer disabled:opacity-50 shrink-0"
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <Pencil className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                         </button>
                         {confirmDeleteId === job.id ? (
                           <button
                             type="button"
                             disabled={isBusy || readOnly}
                             onClick={() => void runAction(job, 'delete')}
-                            className="pill-err rounded-lg border px-2.5 h-8 text-xs font-semibold cursor-pointer"
+                            className="pill-err rounded-xl sm:rounded-lg border px-3 sm:px-2.5 h-10 sm:h-8 text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
                           >
                             Confirm Delete
                           </button>
@@ -1035,9 +1036,9 @@ export const JobsView: React.FC<JobsViewProps> = ({
                             onClick={() => setConfirmDeleteId(job.id)}
                             title="Delete cron job"
                             aria-label={`Delete ${job.name}`}
-                            className="surface-chip flex h-8 w-8 items-center justify-center rounded-lg ink-3 hover:text-rose-400 cursor-pointer disabled:opacity-50"
+                            className="surface-chip flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-xl sm:rounded-lg ink-3 hover:text-rose-400 cursor-pointer disabled:opacity-50 shrink-0"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                           </button>
                         )}
                       </>
@@ -1068,17 +1069,17 @@ export const JobsView: React.FC<JobsViewProps> = ({
                 type="button"
                 disabled={readOnly || busyJobId === logJob.id}
                 onClick={() => void runAction(logJob, logJob.status === 'running' ? 'stop' : 'trigger')}
-                className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50"
+                className="liquid-pill inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50"
               >
-                {logJob.status === 'running' ? <Square className="w-3 h-3 fill-current" /> : <Play className="w-3 h-3" />}
+                {logJob.status === 'running' ? <Square className="w-4 h-4 sm:w-3 sm:h-3 fill-current" /> : <Play className="w-4 h-4 sm:w-3 sm:h-3" />}
                 {logJob.status === 'running' ? 'Stop' : 'Run Now'}
               </button>
               <button
                 type="button"
                 onClick={() => void fetchLogs(logJob)}
-                className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+                className="surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${logLoading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${logLoading ? 'animate-spin' : ''}`} />
                 Refresh
               </button>
               <button
@@ -1092,9 +1093,9 @@ export const JobsView: React.FC<JobsViewProps> = ({
                     }
                   });
                 }}
-                className="ml-auto surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+                className="ml-auto surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer"
               >
-                {logCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {logCopied ? <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400" /> : <Copy className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
                 {logCopied ? 'Copied' : 'Copy'}
               </button>
             </>
@@ -1103,13 +1104,13 @@ export const JobsView: React.FC<JobsViewProps> = ({
       >
         <div className="space-y-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ink-3" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3" />
             <input
               type="text"
               value={logFilter}
               onChange={(e) => setLogFilter(e.target.value)}
               placeholder="Filter log lines…"
-              className="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs ink-1"
+              className="glass-input w-full min-h-[44px] sm:min-h-0 rounded-xl pl-9 sm:pl-8 pr-3 py-2.5 sm:py-2 text-base sm:text-xs ink-1"
             />
           </div>
           <div className="rounded-2xl border border-white/[0.08] bg-black/40 p-3.5 text-xs sm:text-[11px] leading-relaxed font-mono overflow-x-auto lg:max-h-[60vh] lg:overflow-y-auto space-y-0.5">
@@ -1158,18 +1159,18 @@ export const JobsView: React.FC<JobsViewProps> = ({
                 type="button"
                 disabled={readOnly || busyJobId === scriptJob.id}
                 onClick={() => void runAction(scriptJob, 'trigger')}
-                className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer disabled:opacity-50"
+                className="surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer disabled:opacity-50"
               >
-                <Play className="w-3 h-3" />
+                <Play className="w-4 h-4 sm:w-3 sm:h-3" />
                 Run Now
               </button>
               <button
                 type="button"
                 disabled={readOnly || !scriptMeta?.writable || scriptSaving || scriptLoading}
                 onClick={() => void saveScript()}
-                className="liquid-pill ml-auto inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="liquid-pill ml-auto inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 py-2 sm:py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
-                {scriptSaving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                {scriptSaving ? <RefreshCw className="w-4 h-4 sm:w-3.5 sm:h-3.5 animate-spin" /> : <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
                 Save Script
               </button>
             </>
@@ -1180,10 +1181,10 @@ export const JobsView: React.FC<JobsViewProps> = ({
           {scriptError && <div className="pill-err rounded-xl border px-3 py-2">{privacy.redactText(scriptError)}</div>}
           {scriptMeta && (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="surface-chip rounded-lg px-2 py-0.5 font-mono text-[11px] ink-2 uppercase">
+              <span className="surface-chip rounded-lg px-2.5 py-1 sm:px-2 sm:py-0.5 font-mono text-xs sm:text-[11px] ink-2 uppercase">
                 {scriptMeta.language}
               </span>
-              <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+              <span className={`rounded-full border px-2.5 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium ${
                 readOnly || !scriptMeta.writable ? 'pill-warn' : 'pill-ok'
               }`}>
                 {readOnly ? 'Read-only mode' : scriptMeta.writable ? 'Editable · chmod 0755' : 'System read-only'}
@@ -1197,7 +1198,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
             spellCheck={false}
             wrap="off"
             rows={20}
-            className="w-full min-h-[380px] h-[58dvh] rounded-2xl border border-white/[0.08] bg-black/45 p-3.5 font-mono text-[12px] leading-relaxed ink-1 overflow-x-auto focus:outline-none focus:ring-2 focus:ring-[#6ba8f5]/40 read-only:opacity-80"
+            className="w-full min-h-[260px] lg:min-h-[380px] h-[52dvh] lg:h-[58dvh] rounded-2xl border border-white/[0.08] bg-black/45 p-3.5 font-mono text-base sm:text-[12px] leading-relaxed ink-1 overflow-x-auto focus:outline-none focus:ring-2 focus:ring-[#6ba8f5]/40 read-only:opacity-80"
           />
         </div>
       </DetailSideCard>
@@ -1214,7 +1215,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setForm(null)}
-                className="surface-chip rounded-full px-4 py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
+                className="surface-chip min-h-[42px] sm:min-h-0 rounded-full px-4 py-2 sm:py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
               >
                 Cancel
               </button>
@@ -1222,9 +1223,9 @@ export const JobsView: React.FC<JobsViewProps> = ({
                 type="submit"
                 form="job-editor-form"
                 disabled={formSaving}
-                className="liquid-pill ml-auto inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="liquid-pill ml-auto inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 py-2 sm:py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
-                {formSaving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                {formSaving ? <RefreshCw className="w-4 h-4 sm:w-3.5 sm:h-3.5 animate-spin" /> : <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
                 {form.mode === 'edit' ? 'Save Changes' : 'Create Job'}
               </button>
             </>
@@ -1259,26 +1260,26 @@ export const JobsView: React.FC<JobsViewProps> = ({
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Nightly DB Backup"
-                className="glass-input w-full rounded-xl px-3 py-2 ink-1"
+                className="glass-input w-full min-h-[44px] sm:min-h-0 rounded-xl px-3 py-2.5 sm:py-2 text-base sm:text-xs ink-1"
               />
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="font-medium ink-2" htmlFor="job-schedule">Schedule (UTC)</label>
-                <span className="font-mono text-[11px] ink-3">
+                <span className="font-mono text-xs sm:text-[11px] ink-3">
                   {isValidCronSchedule(form.schedule)
                     ? describeCronSchedule(form.schedule)
                     : 'Invalid expression'}
                 </span>
               </div>
-              <div className="flex flex-wrap gap-1">
+              <div className="flex flex-wrap gap-1.5 sm:gap-1">
                 {CRON_PRESETS.map((preset) => (
                   <button
                     key={preset.schedule}
                     type="button"
                     onClick={() => setForm({ ...form, schedule: preset.schedule })}
-                    className={`rounded-full px-2 py-1 text-[11px] font-medium cursor-pointer transition whitespace-nowrap ${
+                    className={`min-h-[40px] sm:min-h-0 rounded-full px-3 py-1.5 sm:px-2 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition whitespace-nowrap ${
                       form.schedule === preset.schedule ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
                     }`}
                   >
@@ -1293,7 +1294,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
                 value={form.schedule}
                 onChange={(e) => setForm({ ...form, schedule: e.target.value })}
                 placeholder="0 3 * * *"
-                className="glass-input w-full rounded-xl px-3 py-2 font-mono ink-1"
+                className="glass-input w-full min-h-[44px] sm:min-h-0 rounded-xl px-3 py-2.5 sm:py-2 text-base sm:text-xs font-mono ink-1"
               />
             </div>
 
@@ -1305,7 +1306,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
                     type="button"
                     aria-pressed={form.execMode === m}
                     onClick={() => setForm({ ...form, execMode: m })}
-                    className={`rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer transition ${
+                    className={`min-h-[40px] sm:min-h-0 rounded-full px-3.5 py-2 sm:px-3 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition ${
                       form.execMode === m ? 'ink-1' : 'ink-3 hover:ink-1'
                     }`}
                   >
@@ -1343,7 +1344,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
                   onChange={(e) => setForm({ ...form, scriptContent: e.target.value })}
                   spellCheck={false}
                   rows={8}
-                  className="w-full rounded-xl border border-white/[0.08] bg-black/45 p-3 font-mono text-[11.5px] leading-relaxed ink-1 focus:outline-none focus:ring-2 focus:ring-[#6ba8f5]/40"
+                  className="w-full rounded-xl border border-white/[0.08] bg-black/45 p-3 font-mono text-base sm:text-[11.5px] leading-relaxed ink-1 focus:outline-none focus:ring-2 focus:ring-[#6ba8f5]/40"
                 />
               </div>
             ) : (
@@ -1356,7 +1357,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
                   value={form.command}
                   onChange={(e) => setForm({ ...form, command: e.target.value })}
                   placeholder="/usr/local/bin/backup.sh"
-                  className="glass-input w-full rounded-xl px-3 py-2 font-mono ink-1"
+                  className="glass-input w-full min-h-[44px] sm:min-h-0 rounded-xl px-3 py-2.5 sm:py-2 text-base sm:text-xs font-mono ink-1"
                 />
               </div>
             )}
@@ -1369,7 +1370,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
                 value={form.logFile}
                 onChange={(e) => setForm({ ...form, logFile: e.target.value })}
                 placeholder="/home/user/.local/state/house-tour-jobs/backup.log"
-                className="glass-input w-full rounded-xl px-3 py-2 font-mono ink-1"
+                className="glass-input w-full min-h-[44px] sm:min-h-0 rounded-xl px-3 py-2.5 sm:py-2 text-base sm:text-xs font-mono ink-1"
               />
             </div>
 
@@ -1381,17 +1382,17 @@ export const JobsView: React.FC<JobsViewProps> = ({
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 placeholder="Short note shown on the job card"
-                className="glass-input w-full rounded-xl px-3 py-2 ink-1"
+                className="glass-input w-full min-h-[44px] sm:min-h-0 rounded-xl px-3 py-2.5 sm:py-2 text-base sm:text-xs ink-1"
               />
             </div>
 
-            <label className="flex items-center justify-between gap-3 rounded-xl surface-chip px-3.5 py-2.5 cursor-pointer">
+            <label className="flex min-h-[48px] sm:min-h-0 items-center justify-between gap-3 rounded-xl surface-chip px-3.5 py-2.5 cursor-pointer">
               <span className="font-medium ink-1">Enable schedule immediately</span>
               <input
                 type="checkbox"
                 checked={form.enabled}
                 onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
-                className="h-4 w-4 accent-[#6ba8f5]"
+                className="h-5 w-5 sm:h-4 sm:w-4 accent-[#6ba8f5]"
               />
             </label>
           </form>

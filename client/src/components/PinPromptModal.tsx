@@ -104,7 +104,7 @@ export const PinPromptModal: React.FC<PinPromptModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pin-prompt-title"
@@ -113,18 +113,18 @@ export const PinPromptModal: React.FC<PinPromptModalProps> = ({
       <form
         onSubmit={(e) => void submit(e)}
         onClick={(e) => e.stopPropagation()}
-        className="glass-popover w-full max-w-sm rounded-3xl border border-white/[0.12] p-5 space-y-4 shadow-2xl"
+        className="glass-popover w-full max-w-none sm:max-w-sm rounded-t-3xl sm:rounded-3xl border border-b-0 sm:border-b border-white/[0.12] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] sm:p-5 space-y-5 sm:space-y-4 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="surface-chip flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ink-1">
-              <Lock className="h-4 w-4" aria-hidden="true" />
+          <div className="flex items-center gap-3 sm:gap-2.5 min-w-0">
+            <span className="surface-chip flex h-11 w-11 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl ink-1">
+              <Lock className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden="true" />
             </span>
-            <div>
-              <h2 id="pin-prompt-title" className="text-sm font-semibold ink-1">
+            <div className="min-w-0">
+              <h2 id="pin-prompt-title" className="text-base sm:text-sm font-semibold ink-1">
                 Terminal PIN Required
               </h2>
-              <p className="text-[11px] ink-3">
+              <p className="text-xs sm:text-[11px] ink-3 mt-0.5 sm:mt-0">
                 {reason || 'Enter HOMELAB_TERMINAL_PIN to continue.'}
               </p>
             </div>
@@ -133,9 +133,9 @@ export const PinPromptModal: React.FC<PinPromptModalProps> = ({
             type="button"
             onClick={onCancel}
             aria-label="Cancel PIN prompt"
-            className="surface-chip rounded-lg p-1 ink-3 hover:ink-1 cursor-pointer"
+            className="surface-chip flex h-10 w-10 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-xl sm:rounded-lg ink-3 hover:ink-1 cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5 sm:h-4 sm:w-4" />
           </button>
         </div>
 
@@ -148,23 +148,23 @@ export const PinPromptModal: React.FC<PinPromptModalProps> = ({
             placeholder="Enter PIN..."
             aria-label="Terminal PIN"
             autoComplete="off"
-            className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm ink-1"
+            className="glass-input min-h-[48px] sm:min-h-0 w-full rounded-xl px-4 py-3 sm:px-3.5 sm:py-2.5 text-base sm:text-sm ink-1"
           />
-          {error && <p className="text-xs text-rose-400">{error}</p>}
+          {error && <p className="text-[13px] sm:text-xs text-rose-400">{error}</p>}
         </div>
 
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="surface-chip rounded-full px-3.5 py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
+            className="surface-chip min-h-[48px] sm:min-h-0 w-full sm:w-auto rounded-full px-4 py-2.5 sm:px-3.5 sm:py-1.5 text-sm sm:text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="liquid-pill rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+            className="liquid-pill min-h-[48px] sm:min-h-0 w-full sm:w-auto rounded-full px-5 py-2.5 sm:px-4 sm:py-1.5 text-sm sm:text-xs font-semibold cursor-pointer disabled:opacity-50"
           >
             {submitting ? 'Verifying…' : 'Unlock'}
           </button>

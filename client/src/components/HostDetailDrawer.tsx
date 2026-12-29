@@ -95,9 +95,9 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
                 onClose();
                 onOpenTerminal(server);
               }}
-              className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer"
+              className="liquid-pill inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium cursor-pointer"
             >
-              <Terminal className="w-3.5 h-3.5" /> Open SSH
+              <Terminal className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Open SSH
             </button>
           )}
           <button
@@ -106,9 +106,9 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
               onClose();
               onBrowseFiles(server);
             }}
-            className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+            className="surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer"
           >
-            <FolderOpen className="w-3.5 h-3.5" /> Browse Files
+            <FolderOpen className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Browse Files
           </button>
           {onInspectDisks && (
             <button
@@ -117,9 +117,9 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
                 onClose();
                 onInspectDisks(server.id);
               }}
-              className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+              className="surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer"
             >
-              Disks & Stack <ArrowUpRight className="w-3.5 h-3.5" />
+              Disks & Stack <ArrowUpRight className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             </button>
           )}
           {onViewSecurityFindings && (
@@ -129,9 +129,9 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
                 onClose();
                 onViewSecurityFindings(server.id);
               }}
-              className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+              className="surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer"
             >
-              <ShieldCheck className="w-3.5 h-3.5" /> Security Findings
+              <ShieldCheck className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Security Findings
             </button>
           )}
           {onShowInTailmesh && (
@@ -141,9 +141,9 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
                 onClose();
                 onShowInTailmesh(server.id);
               }}
-              className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+              className="surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer"
             >
-              <Network className="w-3.5 h-3.5" /> Show in Tailmesh
+              <Network className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Show in Tailmesh
             </button>
           )}
           {onDiagnoseHost && (
@@ -153,30 +153,30 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
                 onClose();
                 onDiagnoseHost(server.id);
               }}
-              className="ml-auto surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+              className="sm:ml-auto surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer"
             >
-              <Stethoscope className="w-3.5 h-3.5" /> Diagnose
+              <Stethoscope className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Diagnose
             </button>
           )}
         </>
       }
     >
-      <div className="liquid-glass-subtle rounded-2xl divide-y divide-white/[0.06] text-xs overflow-hidden">
-        <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+      <div className="liquid-glass-subtle rounded-2xl divide-y divide-white/[0.06] text-[13px] sm:text-xs overflow-hidden">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
           <span className="ink-3">Status & Uptime</span>
           <span className="inline-flex items-center gap-1.5 font-mono font-medium ink-1 text-right">
             <span className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`} />
             {statusLabel} · {telemetry?.uptime || server.os}
           </span>
         </div>
-        <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
           <span className="ink-3">CPU & Load</span>
           <span className="font-mono font-medium ink-1 text-right tabular-nums">
             {hasLiveHostMetrics && telemetry ? formatPercent(telemetry.cpuPercent) : '—'} · {server.specs.cores} cores
             {telemetry?.loadAvg ? ` (${telemetry.loadAvg.map((v) => v.toFixed(2)).join(' ')})` : ''}
           </span>
         </div>
-        <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
           <span className="ink-3">Memory & Swap</span>
           <span className="font-mono font-medium ink-1 text-right tabular-nums">
             {hasLiveHostMetrics && telemetry
@@ -185,7 +185,7 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
             {telemetry?.swapTotalGb ? ` · Swap ${formatGbUsage(telemetry.swapUsedGb ?? 0, telemetry.swapTotalGb)}` : ''}
           </span>
         </div>
-        <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
           <span className="ink-3">Thermal & Power</span>
           <span className="font-mono font-medium ink-1 text-right tabular-nums">
             {telemetry?.temperatureC !== undefined ? `${telemetry.temperatureC}°C` : 'n/a'}
@@ -203,7 +203,7 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
           telemetry?.batteryHealthLabel ||
           edge?.batteryHealth ||
           (telemetry?.batteryCycles !== undefined && telemetry.batteryCycles > 0)) && (
-          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
             <span className="ink-3">Battery Health</span>
             <span
               className={`font-mono font-medium text-right tabular-nums ${
@@ -228,7 +228,7 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
           </div>
         )}
         {routeBadge && (
-          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
             <span className="ink-3">Transport & Seen</span>
             <span className="font-mono font-medium ink-1 text-right tabular-nums">
               {privacy.redactText(routeBadge.label)}
@@ -236,7 +236,7 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
             </span>
           </div>
         )}
-        <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
           <span className="ink-3">Tailscale Mesh</span>
           <span className="font-mono font-medium ink-1 text-right tabular-nums">
             {displayIp}
@@ -244,14 +244,14 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
           </span>
         </div>
         {(server.dockerEnabled || (telemetry?.containersTotal ?? 0) > 0) && (
-          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
             <span className="ink-3">Containers</span>
             <span className="font-mono font-medium ink-1 text-right tabular-nums">
               {telemetry?.containersRunning ?? 0}/{telemetry?.containersTotal ?? 0} running
             </span>
           </div>
         )}
-        <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
           <span className="ink-3">Processor</span>
           <span className="font-mono ink-2 text-right truncate max-w-[230px]" title={server.specs.cpuModel}>
             {server.specs.cpuModel}
@@ -261,7 +261,7 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
 
       {telemetry?.error && (!online || probeUnavailable) && (
         <div
-          className={`rounded-xl border p-3 text-xs font-mono break-words ${
+          className={`rounded-xl border p-3.5 sm:p-3 text-[13px] sm:text-xs font-mono break-words ${
             tailnetUp || online ? 'pill-warn' : 'pill-err'
           }`}
         >
@@ -271,42 +271,42 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
 
       {edge && (
         <section className="space-y-2">
-          <h3 className="text-xs font-medium ink-3 px-0.5">
+          <h3 className="text-xs font-semibold sm:font-medium ink-3 px-0.5">
             Edge Node Health & Rolling Storage
           </h3>
-          <div className="liquid-glass-subtle rounded-2xl divide-y divide-white/[0.06] text-xs overflow-hidden">
-            <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5">
+          <div className="liquid-glass-subtle rounded-2xl divide-y divide-white/[0.06] text-[13px] sm:text-xs overflow-hidden">
+            <div className="flex flex-wrap items-center gap-1.5 px-4 py-3 sm:py-2.5">
               {edge.syncthingRunning !== undefined && (
-                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${edge.syncthingRunning ? 'pill-ok' : 'pill-err'}`}>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium ${edge.syncthingRunning ? 'pill-ok' : 'pill-err'}`}>
                   Syncthing {edge.syncthingRunning ? 'Active' : 'Stopped'}
                 </span>
               )}
               {edge.beszelAgentRunning !== undefined && (
-                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${edge.beszelAgentRunning ? 'pill-ok' : 'pill-err'}`}>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium ${edge.beszelAgentRunning ? 'pill-ok' : 'pill-err'}`}>
                   Beszel {edge.beszelAgentRunning ? 'Active' : 'Stopped'}
                 </span>
               )}
               {edge.wakeLockActive !== undefined && (
-                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${edge.wakeLockActive ? 'pill-ok' : 'pill-warn'}`}>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium ${edge.wakeLockActive ? 'pill-ok' : 'pill-warn'}`}>
                   Wake-Lock {edge.wakeLockActive ? 'Held' : 'Inactive'}
                 </span>
               )}
               {edge.rootGranted !== undefined && (
-                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${edge.rootGranted ? 'pill-ok' : 'pill-warn'}`}>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium ${edge.rootGranted ? 'pill-ok' : 'pill-warn'}`}>
                   Root {edge.rootGranted ? 'Magisk' : 'Limited'}
                 </span>
               )}
             </div>
             {edge.storage && (
               <>
-                <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+                <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
                   <span className="ink-3">30d Archive Staging</span>
                   <span className="font-mono font-medium ink-1 tabular-nums">
                     {edge.storage.stagedFilesCount ?? 0} files · {edge.storage.stagedSizeMb ?? 0} MB
                   </span>
                 </div>
                 {edge.storage.oldestFile && (
-                  <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+                  <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
                     <span className="ink-3">Oldest Staged File</span>
                     <span className="font-mono ink-2 truncate max-w-[230px]">
                       {privacy.redactText(edge.storage.oldestFile)}
@@ -314,7 +314,7 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
                   </div>
                 )}
                 {(edge.storage.daysUntilCleanup !== undefined || edge.storage.nextCleanupIn) && (
-                  <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+                  <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
                     <span className="ink-3">Retention Schedule</span>
                     <span className="font-mono ink-1 tabular-nums">
                       {edge.storage.daysUntilCleanup !== undefined
@@ -338,13 +338,13 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
         return (
           <section className="space-y-2">
             <div className="flex items-center justify-between gap-2 px-0.5">
-              <h3 className="text-xs font-medium ink-3">Weekly Docker Auto-Update</h3>
-              <span className={`rounded-full border px-2 py-0.5 text-[10.5px] font-medium shrink-0 ${badge.pillClass}`}>
+              <h3 className="text-xs font-semibold sm:font-medium ink-3">Weekly Docker Auto-Update</h3>
+              <span className={`rounded-full border px-2.5 sm:px-2 py-0.5 text-xs sm:text-[11px] font-medium shrink-0 ${badge.pillClass}`}>
                 {badge.label}
               </span>
             </div>
-            <div className="liquid-glass-subtle rounded-2xl divide-y divide-white/[0.06] overflow-hidden text-xs">
-              <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+            <div className="liquid-glass-subtle rounded-2xl divide-y divide-white/[0.06] overflow-hidden text-[13px] sm:text-xs">
+              <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
                 <span className="ink-3">Schedule</span>
                 <span className="font-mono ink-1 text-right">
                   {au.schedule}
@@ -352,13 +352,13 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
                 </span>
               </div>
               {nextUtc && (
-                <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+                <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
                   <span className="ink-3">Next Run</span>
                   <span className="font-mono ink-1 tabular-nums">{nextUtc}</span>
                 </div>
               )}
               {au.lastRunAt && (
-                <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+                <div className="flex items-center justify-between gap-2 px-4 py-3 sm:py-2.5">
                   <span className="ink-3">Last Run</span>
                   <span className="font-mono ink-1 tabular-nums">
                     {lastRel || formatAutoUpdateUtc(au.lastRunAt)}
@@ -366,52 +366,52 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
                   </span>
                 </div>
               )}
-              <div className="px-4 py-2.5 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
-                  <span className="surface-chip rounded-lg px-2 py-0.5 ink-1">{au.checkedCount} checked</span>
-                  <span className="surface-chip rounded-lg px-2 py-0.5 ink-1">{au.updatedCount} updated</span>
-                  <span className="surface-chip rounded-lg px-2 py-0.5 ink-2">{au.skippedPinnedCount} pinned</span>
+              <div className="px-4 py-3 sm:py-2.5 space-y-2 sm:space-y-1.5">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-[11px] font-mono">
+                  <span className="surface-chip rounded-lg px-2.5 sm:px-2 py-1 sm:py-0.5 ink-1">{au.checkedCount} checked</span>
+                  <span className="surface-chip rounded-lg px-2.5 sm:px-2 py-1 sm:py-0.5 ink-1">{au.updatedCount} updated</span>
+                  <span className="surface-chip rounded-lg px-2.5 sm:px-2 py-1 sm:py-0.5 ink-2">{au.skippedPinnedCount} pinned</span>
                   {(au.skippedStoppedCount ?? 0) > 0 && (
-                    <span className="surface-chip rounded-lg px-2 py-0.5 ink-2">
+                    <span className="surface-chip rounded-lg px-2.5 sm:px-2 py-1 sm:py-0.5 ink-2">
                       {au.skippedStoppedCount} stopped
                     </span>
                   )}
                   {au.errorCount > 0 && (
-                    <span className="pill-err rounded-lg border px-2 py-0.5">{au.errorCount} errors</span>
+                    <span className="pill-err rounded-lg border px-2.5 sm:px-2 py-1 sm:py-0.5">{au.errorCount} errors</span>
                   )}
                   {au.prunedSpace && (
-                    <span className="surface-chip rounded-lg px-2 py-0.5 ink-3">Pruned {au.prunedSpace}</span>
+                    <span className="surface-chip rounded-lg px-2.5 sm:px-2 py-1 sm:py-0.5 ink-3">Pruned {au.prunedSpace}</span>
                   )}
                 </div>
                 {au.updated.length > 0 && (
-                  <p className="text-[11px] ink-2">
+                  <p className="text-xs sm:text-[11px] ink-2">
                     Updated: <span className="font-mono ink-1">{au.updated.map((u) => u.name).join(', ')}</span>
                   </p>
                 )}
                 {au.skippedStopped && au.skippedStopped.length > 0 && (
-                  <p className="text-[11px] ink-3">
+                  <p className="text-xs sm:text-[11px] ink-3">
                     Stopped skipped:{' '}
                     <span className="font-mono">{privacy.redactText(au.skippedStopped.join(', '))}</span>
                   </p>
                 )}
                 {au.pinned.length > 0 && (
-                  <p className="text-[11px] ink-3">
+                  <p className="text-xs sm:text-[11px] ink-3">
                     Pinned skipped:{' '}
                     <span className="font-mono">{privacy.redactText(au.pinned.map((p) => p.name).join(', '))}</span>
                   </p>
                 )}
                 {au.errors.map((err, i) => (
-                  <p key={`${err.name}-${i}`} className="text-[11px] text-rose-300 font-mono break-all">
+                  <p key={`${err.name}-${i}`} className="text-xs sm:text-[11px] text-rose-300 font-mono break-all">
                     {err.name}: {privacy.redactText(err.error)}
                   </p>
                 ))}
               </div>
               {au.recentRuns && au.recentRuns.length > 0 && (
-                <div className="px-4 py-2.5 space-y-1.5">
-                  <span className="text-[11px] ink-3 block">Recent Runs</span>
-                  <div className="space-y-1">
+                <div className="px-4 py-3 sm:py-2.5 space-y-1.5">
+                  <span className="text-xs sm:text-[11px] ink-3 block">Recent Runs</span>
+                  <div className="space-y-1.5 sm:space-y-1">
                     {au.recentRuns.slice(0, 4).map((run, idx) => (
-                      <div key={`${run.runAt}-${idx}`} className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                      <div key={`${run.runAt}-${idx}`} className="flex items-center justify-between gap-2 text-xs sm:text-[11px] font-mono">
                         <span className="ink-2 truncate">
                           {formatAutoUpdateUtc(run.runAt) || run.runAt}
                           {run.updatedNames.length > 0 ? ` · ${run.updatedNames.join(', ')}` : ''}
@@ -432,16 +432,16 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
 
       {healthChecks.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-xs font-medium ink-3 px-0.5">
+          <h3 className="text-xs font-semibold sm:font-medium ink-3 px-0.5">
             Host Health Checks ({healthChecks.length})
           </h3>
-          <div className="liquid-glass-subtle rounded-2xl divide-y divide-white/[0.06] overflow-hidden text-xs">
+          <div className="liquid-glass-subtle rounded-2xl divide-y divide-white/[0.06] overflow-hidden text-[13px] sm:text-xs">
             {healthChecks.map((hc) => (
-              <div key={hc.id} className="px-4 py-2.5 space-y-0.5">
+              <div key={hc.id} className="px-4 py-3 sm:py-2.5 space-y-1 sm:space-y-0.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold ink-1 truncate">{hc.name}</span>
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-[10.5px] font-medium shrink-0 ${
+                    className={`rounded-full border px-2.5 sm:px-2 py-0.5 text-xs sm:text-[11px] font-medium shrink-0 ${
                       hc.status === 'healthy'
                         ? 'pill-ok'
                         : hc.status === 'degraded'
@@ -454,8 +454,8 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
                     {hc.status}
                   </span>
                 </div>
-                <p className="ink-2 font-mono text-[11px]">{privacy.redactText(hc.summary)}</p>
-                {hc.detail && <p className="ink-3 text-[11px]">{privacy.redactText(hc.detail)}</p>}
+                <p className="ink-2 font-mono text-xs sm:text-[11px]">{privacy.redactText(hc.summary)}</p>
+                {hc.detail && <p className="ink-3 text-xs sm:text-[11px]">{privacy.redactText(hc.detail)}</p>}
               </div>
             ))}
           </div>
@@ -464,7 +464,7 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
 
       {disks.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-xs font-medium ink-3 px-0.5">
+          <h3 className="text-xs font-semibold sm:font-medium ink-3 px-0.5">
             Mounted Storage ({disks.length})
           </h3>
           <div className="liquid-glass-subtle rounded-2xl divide-y divide-white/[0.06] overflow-hidden">
@@ -473,7 +473,7 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
                 normalizeDisplayMountPath(d.mountpoint, hostFsPrefix),
               );
               return (
-                <div key={d.mountpoint} className="px-4 py-2.5 space-y-1 text-xs">
+                <div key={d.mountpoint} className="px-4 py-3 sm:py-2.5 space-y-1 text-[13px] sm:text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono font-semibold ink-1 truncate">{displayMount}</span>
                     <span className="font-mono ink-2 tabular-nums shrink-0">

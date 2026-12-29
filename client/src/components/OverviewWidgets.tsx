@@ -629,7 +629,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               e.stopPropagation();
               updateWidget(w.id, { size: opt.id });
             }}
-            className={`min-h-5 min-w-5 inline-flex items-center justify-center rounded-full px-1.5 font-mono text-[10px] font-semibold cursor-pointer transition-colors ${
+            className={`min-h-10 min-w-10 sm:min-h-5 sm:min-w-5 inline-flex items-center justify-center rounded-full px-2.5 sm:px-1.5 font-mono text-xs sm:text-[10px] font-semibold cursor-pointer transition-colors ${
               active === opt.id ? 'liquid-pill ink-1' : 'ink-3 hover:ink-1'
             }`}
           >
@@ -674,9 +674,9 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
         } ${isDropTarget ? 'ring-1 ring-sky-400/70 rounded-2xl' : ''}`}
       >
         {editLayout && (
-          <div className="mb-1.5 flex items-center justify-between gap-2 rounded-xl surface-chip px-2.5 py-1 text-[11px]">
+          <div className="mb-1.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-xl surface-chip px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px]">
             <span className="inline-flex items-center gap-1.5 ink-2 min-w-0">
-              <GripVertical className="w-3.5 h-3.5 ink-3 cursor-grab shrink-0" aria-hidden="true" />
+              <GripVertical className="w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3 cursor-grab shrink-0" aria-hidden="true" />
               <span className="truncate font-medium ink-1">{widgetLabel(w, apps)}</span>
             </span>
             <div className="flex items-center gap-1 shrink-0">
@@ -686,26 +686,26 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                 disabled={index === 0}
                 aria-label={`Move ${widgetLabel(w, apps)} up`}
                 onClick={() => moveWidget(index, index - 1)}
-                className="rounded p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer"
+                className="inline-flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-xl sm:rounded sm:p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer"
               >
-                <ArrowUp className="w-3 h-3" />
+                <ArrowUp className="w-4 h-4 sm:w-3 sm:h-3" />
               </button>
               <button
                 type="button"
                 disabled={index === widgets.length - 1}
                 aria-label={`Move ${widgetLabel(w, apps)} down`}
                 onClick={() => moveWidget(index, index + 1)}
-                className="rounded p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer"
+                className="inline-flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-xl sm:rounded sm:p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer"
               >
-                <ArrowDown className="w-3 h-3" />
+                <ArrowDown className="w-4 h-4 sm:w-3 sm:h-3" />
               </button>
               <button
                 type="button"
                 aria-label={`Remove ${widgetLabel(w, apps)}`}
                 onClick={() => removeWidget(w.id)}
-                className="rounded p-1 ink-3 hover:text-rose-400 cursor-pointer"
+                className="inline-flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-xl sm:rounded sm:p-1 ink-3 hover:text-rose-400 cursor-pointer"
               >
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="w-4 h-4 sm:w-3 sm:h-3" />
               </button>
             </div>
           </div>
@@ -743,7 +743,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
         <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold tracking-tight ink-1">{title || 'Memory Leaders'}</h3>
-            <span className="font-mono text-[11px] ink-3">RAM</span>
+            <span className="font-mono text-xs sm:text-[11px] ink-3">RAM</span>
           </div>
           <div className="space-y-2">
             {topContainers.map((c) => {
@@ -755,19 +755,19 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                   key={c.id}
                   type="button"
                   onClick={() => onOpenLogs(c.serverId, c.name)}
-                  className="w-full flex items-center gap-2.5 text-left group cursor-pointer"
+                  className="w-full min-h-[44px] sm:min-h-0 py-1 sm:py-0 flex items-center gap-2.5 text-left group cursor-pointer"
                 >
                   <BrandMark
                     name={linkedApp?.icon || 'container'}
                     appId={linkedApp?.id}
                     containerName={c.name}
                     insightType={linkedApp?.insightConfig?.type}
-                    className="h-7 w-7 shrink-0"
+                    className="h-8 w-8 sm:h-7 sm:w-7 shrink-0"
                   />
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center justify-between gap-2 text-[13px] sm:text-xs">
                       <span className="truncate font-medium ink-1 group-hover:underline">{c.name}</span>
-                      <span className="font-mono text-[11px] ink-2 tabular-nums shrink-0">{formatMemoryMb(mem)}</span>
+                      <span className="font-mono text-xs sm:text-[11px] ink-2 tabular-nums shrink-0">{formatMemoryMb(mem)}</span>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
                       <div
@@ -793,47 +793,98 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
       return wrapWidget(
         w,
         idx,
-        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-3 overflow-x-auto overscroll-x-contain">
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
               <Server className="w-4 h-4 ink-3" />
               {title || 'Host Matrix'}
             </h3>
-            <button type="button" onClick={() => onNavigateServers('nodes')} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
-              Nodes <ArrowRight className="w-3 h-3" />
+            <button type="button" onClick={() => onNavigateServers('nodes')} className="inline-flex min-h-[40px] sm:min-h-0 px-2 sm:px-0 items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+              Nodes <ArrowRight className="w-4 h-4 sm:w-3 sm:h-3" />
             </button>
           </div>
-          <table className="w-full text-left text-xs border-collapse min-w-[440px]">
-            <thead>
-              <tr className="border-b border-[var(--surface-border)] text-[10.5px] uppercase tracking-wider ink-3">
-                <th className="py-1.5 pr-3 font-medium">Node</th>
-                <th className="py-1.5 px-2 font-medium text-right">CPU</th>
-                <th className="py-1.5 px-2 font-medium text-right">RAM</th>
-                <th className="py-1.5 px-2 font-medium text-right">Disk</th>
-                <th className="py-1.5 px-2 font-medium text-right">Temp</th>
-                <th className="py-1.5 pl-2 font-medium text-right">Uptime</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--surface-border)] font-mono tabular-nums">
-              {servers.map((s) => {
-                const t = hosts[s.id];
-                const online = Boolean(t?.online);
-                return (
-                  <tr key={s.id}>
-                    <td className="py-2 pr-3 font-sans font-medium ink-1 whitespace-nowrap">
-                      <span className={`inline-block mr-2 h-1.5 w-1.5 rounded-full ${online ? 'bg-emerald-400' : 'bg-rose-400'}`} />
-                      {privacy.redactHostName(s.id, s.name)}
-                    </td>
-                    <td className="py-2 px-2 text-right ink-2">{online ? formatPercent(t?.cpuPercent) : '—'}</td>
-                    <td className="py-2 px-2 text-right ink-2">{online ? formatPercent(t?.memoryPercent) : '—'}</td>
-                    <td className="py-2 px-2 text-right ink-2">{online && t?.diskPercent !== undefined ? `${Math.round(t.diskPercent)}%` : '—'}</td>
-                    <td className="py-2 px-2 text-right ink-2">{t?.temperatureC !== undefined ? `${Math.round(t.temperatureC)}°C` : '—'}</td>
-                    <td className="py-2 pl-2 text-right ink-3">{online ? t?.uptime || '—' : 'offline'}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          {/* Mobile Node Cards (< sm) */}
+          <div className="sm:hidden space-y-2.5">
+            {servers.map((s) => {
+              const t = hosts[s.id];
+              const online = Boolean(t?.online);
+              return (
+                <div key={s.id} className="surface-chip rounded-xl p-3 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                      <span className={`h-2 w-2 rounded-full shrink-0 ${online ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                      <span className="truncate text-sm font-semibold ink-1">
+                        {privacy.redactHostName(s.id, s.name)}
+                      </span>
+                    </span>
+                    <span className={`font-mono text-xs tabular-nums shrink-0 ${online ? 'ink-3' : 'text-rose-300'}`}>
+                      {online ? t?.uptime || '—' : 'offline'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-2 text-xs">
+                    <div className="min-w-0">
+                      <span className="block text-xs ink-3">CPU</span>
+                      <span className="block font-mono text-[13px] font-semibold ink-1 tabular-nums">
+                        {online ? formatPercent(t?.cpuPercent) : '—'}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-xs ink-3">RAM</span>
+                      <span className="block font-mono text-[13px] font-semibold ink-1 tabular-nums">
+                        {online ? formatPercent(t?.memoryPercent) : '—'}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-xs ink-3">Disk</span>
+                      <span className="block font-mono text-[13px] font-semibold ink-1 tabular-nums">
+                        {online && t?.diskPercent !== undefined ? `${Math.round(t.diskPercent)}%` : '—'}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-xs ink-3">Temp</span>
+                      <span className="block font-mono text-[13px] font-semibold ink-1 tabular-nums">
+                        {t?.temperatureC !== undefined ? `${Math.round(t.temperatureC)}°C` : '—'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {/* Desktop / Tablet Matrix Table (sm+) */}
+          <div className="hidden sm:block overflow-x-auto overscroll-x-contain">
+            <table className="w-full text-left text-xs border-collapse min-w-[440px]">
+              <thead>
+                <tr className="border-b border-[var(--surface-border)] text-[10.5px] uppercase tracking-wider ink-3">
+                  <th className="py-1.5 pr-3 font-medium">Node</th>
+                  <th className="py-1.5 px-2 font-medium text-right">CPU</th>
+                  <th className="py-1.5 px-2 font-medium text-right">RAM</th>
+                  <th className="py-1.5 px-2 font-medium text-right">Disk</th>
+                  <th className="py-1.5 px-2 font-medium text-right">Temp</th>
+                  <th className="py-1.5 pl-2 font-medium text-right">Uptime</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--surface-border)] font-mono tabular-nums">
+                {servers.map((s) => {
+                  const t = hosts[s.id];
+                  const online = Boolean(t?.online);
+                  return (
+                    <tr key={s.id}>
+                      <td className="py-2 pr-3 font-sans font-medium ink-1 whitespace-nowrap">
+                        <span className={`inline-block mr-2 h-1.5 w-1.5 rounded-full ${online ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                        {privacy.redactHostName(s.id, s.name)}
+                      </td>
+                      <td className="py-2 px-2 text-right ink-2">{online ? formatPercent(t?.cpuPercent) : '—'}</td>
+                      <td className="py-2 px-2 text-right ink-2">{online ? formatPercent(t?.memoryPercent) : '—'}</td>
+                      <td className="py-2 px-2 text-right ink-2">{online && t?.diskPercent !== undefined ? `${Math.round(t.diskPercent)}%` : '—'}</td>
+                      <td className="py-2 px-2 text-right ink-2">{t?.temperatureC !== undefined ? `${Math.round(t.temperatureC)}°C` : '—'}</td>
+                      <td className="py-2 pl-2 text-right ink-3">{online ? t?.uptime || '—' : 'offline'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>,
       );
     }
@@ -854,8 +905,8 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               {title || 'Tailmesh & Drift'}
             </h3>
             {onNavigateTailmesh && (
-              <button type="button" onClick={onNavigateTailmesh} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
-                Inspect <ArrowRight className="w-3 h-3" />
+              <button type="button" onClick={onNavigateTailmesh} className="inline-flex min-h-[40px] sm:min-h-0 px-2 sm:px-0 items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+                Inspect <ArrowRight className="w-4 h-4 sm:w-3 sm:h-3" />
               </button>
             )}
           </div>
@@ -863,20 +914,20 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
             <div className="surface-chip h-16 rounded-xl animate-pulse opacity-40" />
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-              <div className="surface-chip rounded-xl p-2.5">
-                <span className="block text-[10.5px] ink-3">Peers</span>
+              <div className="surface-chip rounded-xl p-3 sm:p-2.5">
+                <span className="block text-xs sm:text-[10.5px] ink-3">Peers</span>
                 <span className="font-mono text-base font-semibold ink-1 tabular-nums">{online}/{tailmeshSnap.peers.length}</span>
               </div>
-              <div className="surface-chip rounded-xl p-2.5">
-                <span className="block text-[10.5px] ink-3">DERP</span>
+              <div className="surface-chip rounded-xl p-3 sm:p-2.5">
+                <span className="block text-xs sm:text-[10.5px] ink-3">DERP</span>
                 <span className={`font-mono text-base font-semibold tabular-nums ${derp > 0 ? 'text-amber-400' : 'ink-1'}`}>{derp}</span>
               </div>
-              <div className="surface-chip rounded-xl p-2.5">
-                <span className="block text-[10.5px] ink-3">PF Verified</span>
+              <div className="surface-chip rounded-xl p-3 sm:p-2.5">
+                <span className="block text-xs sm:text-[10.5px] ink-3">PF Verified</span>
                 <span className="font-mono text-base font-semibold ink-1 tabular-nums">{pfCount}</span>
               </div>
-              <div className="surface-chip rounded-xl p-2.5">
-                <span className="block text-[10.5px] ink-3">Drift / Fail</span>
+              <div className="surface-chip rounded-xl p-3 sm:p-2.5">
+                <span className="block text-xs sm:text-[10.5px] ink-3">Drift / Fail</span>
                 <span className={`font-mono text-base font-semibold tabular-nums ${driftCount + isoFails > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
                   {driftCount + isoFails}
                 </span>
@@ -900,8 +951,8 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               {title || 'Security Audit'}
             </h3>
             {onNavigateAudit && (
-              <button type="button" onClick={onNavigateAudit} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
-                View <ArrowRight className="w-3 h-3" />
+              <button type="button" onClick={onNavigateAudit} className="inline-flex min-h-[40px] sm:min-h-0 px-2 sm:px-0 items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+                View <ArrowRight className="w-4 h-4 sm:w-3 sm:h-3" />
               </button>
             )}
           </div>
@@ -910,25 +961,25 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
           ) : (
             <>
               <div className="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums">
-                <div className="surface-chip rounded-xl p-2">
-                  <span className="block text-[11px] font-sans ink-3">Critical</span>
+                <div className="surface-chip rounded-xl p-2.5 sm:p-2">
+                  <span className="block text-xs sm:text-[11px] font-sans ink-3">Critical</span>
                   <span className={`text-base font-semibold ${counts.crit > 0 ? 'text-rose-400' : 'ink-1'}`}>{counts.crit}</span>
                 </div>
-                <div className="surface-chip rounded-xl p-2">
-                  <span className="block text-[11px] font-sans ink-3">Warn</span>
+                <div className="surface-chip rounded-xl p-2.5 sm:p-2">
+                  <span className="block text-xs sm:text-[11px] font-sans ink-3">Warn</span>
                   <span className={`text-base font-semibold ${counts.warn > 0 ? 'text-amber-400' : 'ink-1'}`}>{counts.warn}</span>
                 </div>
-                <div className="surface-chip rounded-xl p-2">
-                  <span className="block text-[11px] font-sans ink-3">Pass</span>
+                <div className="surface-chip rounded-xl p-2.5 sm:p-2">
+                  <span className="block text-xs sm:text-[11px] font-sans ink-3">Pass</span>
                   <span className="text-base font-semibold text-emerald-400">{counts.pass}</span>
                 </div>
               </div>
               {topFindings.length > 0 && (
-                <div className="space-y-1 border-t border-[var(--surface-border)] pt-2">
+                <div className="space-y-1.5 sm:space-y-1 border-t border-[var(--surface-border)] pt-2">
                   {topFindings.map((f) => (
-                    <div key={f.id} className="flex items-center justify-between gap-2 text-[11px]">
+                    <div key={f.id} className="flex items-center justify-between gap-2 text-xs sm:text-[11px]">
                       <span className="truncate ink-2">{privacy.redactText(f.title)}</span>
-                      <span className="font-mono text-[11px] ink-3 shrink-0">{privacy.redactHostName(f.nodeId || f.nodeLabel, f.nodeLabel)}</span>
+                      <span className="font-mono text-xs sm:text-[11px] ink-3 shrink-0">{privacy.redactHostName(f.nodeId || f.nodeLabel, f.nodeLabel)}</span>
                     </div>
                   ))}
                 </div>
@@ -949,12 +1000,12 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               <ArrowUpCircle className="w-4 h-4 text-sky-400" />
               {title || 'Updates Queue'}
             </h3>
-            <button type="button" onClick={() => onNavigateServers('containers')} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
-              {updatesList.length} ready <ArrowRight className="w-3 h-3" />
+            <button type="button" onClick={() => onNavigateServers('containers')} className="inline-flex min-h-[40px] sm:min-h-0 px-2 sm:px-0 items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+              {updatesList.length} ready <ArrowRight className="w-4 h-4 sm:w-3 sm:h-3" />
             </button>
           </div>
           {updatesList.length === 0 ? (
-            <p className="py-4 text-xs ink-3">All tracked containers are up to date.</p>
+            <p className="py-4 text-[13px] sm:text-xs ink-3">All tracked containers are up to date.</p>
           ) : (
             <div className="divide-y divide-[var(--surface-border)]">
               {updatesList.slice(0, 4).map((c) => (
@@ -962,13 +1013,13 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                   key={c.id}
                   type="button"
                   onClick={() => onNavigateServers('containers')}
-                  className="w-full py-2 flex items-center justify-between gap-2 text-left text-xs hover:bg-white/[0.03] rounded-lg px-1 -mx-1 cursor-pointer"
+                  className="w-full min-h-[48px] sm:min-h-0 py-2.5 sm:py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-0.5 text-left text-[13px] sm:text-xs hover:bg-white/[0.03] rounded-lg px-1.5 sm:px-1 -mx-1.5 sm:-mx-1 cursor-pointer"
                 >
                   <div className="min-w-0">
                     <span className="block font-medium ink-1 truncate">{c.name}</span>
-                    <span className="block font-mono text-[10.5px] ink-3 truncate">{privacy.redactHostName(c.serverId, c.serverId)}</span>
+                    <span className="block font-mono text-xs sm:text-[10.5px] ink-3 truncate">{privacy.redactHostName(c.serverId, c.serverId)}</span>
                   </div>
-                  <span className="font-mono text-[10.5px] text-amber-400 shrink-0">
+                  <span className="font-mono text-xs sm:text-[10.5px] text-amber-400 shrink-0">
                     {c.imageUpdate?.currentTag} → {c.imageUpdate?.latestTag || 'new'}
                   </span>
                 </button>
@@ -991,15 +1042,15 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               {title || 'Active Alerts'}
             </h3>
             {onOpenNotifications && (
-              <button type="button" onClick={onOpenNotifications} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
-                Inbox <ArrowRight className="w-3 h-3" />
+              <button type="button" onClick={onOpenNotifications} className="inline-flex min-h-[40px] sm:min-h-0 px-2 sm:px-0 items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+                Inbox <ArrowRight className="w-4 h-4 sm:w-3 sm:h-3" />
               </button>
             )}
           </div>
           {!notifSnap ? (
             <div className="surface-chip h-14 rounded-xl animate-pulse opacity-40" />
           ) : items.length === 0 ? (
-            <p className="py-4 text-xs ink-3">No unacknowledged alerts.</p>
+            <p className="py-4 text-[13px] sm:text-xs ink-3">No unacknowledged alerts.</p>
           ) : (
             <div className="divide-y divide-[var(--surface-border)]">
               {items.map((a) => (
@@ -1007,13 +1058,13 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                   key={a.id}
                   type="button"
                   onClick={onOpenNotifications}
-                  className="w-full py-2 flex items-start justify-between gap-2 text-left text-xs hover:bg-white/[0.03] rounded-lg px-1 -mx-1 cursor-pointer"
+                  className="w-full min-h-[44px] sm:min-h-0 py-2.5 sm:py-2 flex items-start justify-between gap-2 text-left text-[13px] sm:text-xs hover:bg-white/[0.03] rounded-lg px-1.5 sm:px-1 -mx-1.5 sm:-mx-1 cursor-pointer"
                 >
                   <div className="min-w-0 flex items-start gap-2">
-                    <span className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${a.severity === 'critical' ? 'bg-rose-400' : 'bg-amber-400'}`} />
+                    <span className={`mt-1.5 h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full shrink-0 ${a.severity === 'critical' ? 'bg-rose-400' : 'bg-amber-400'}`} />
                     <span className="truncate ink-1">{privacy.redactText(a.title)}</span>
                   </div>
-                  <span className="font-mono text-[10.5px] ink-3 shrink-0">{formatRelativeTimestamp(a.timestamp) || 'now'}</span>
+                  <span className="font-mono text-xs sm:text-[10.5px] ink-3 shrink-0">{formatRelativeTimestamp(a.timestamp) || 'now'}</span>
                 </button>
               ))}
             </div>
@@ -1032,16 +1083,16 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               <HardDrive className="w-4 h-4 text-[#dda171]" />
               {title || 'Storage'}
             </h3>
-            <button type="button" onClick={() => onNavigateServers('nodes')} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
-              Disks <ArrowRight className="w-3 h-3" />
+            <button type="button" onClick={() => onNavigateServers('nodes')} className="inline-flex min-h-[40px] sm:min-h-0 px-2 sm:px-0 items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+              Disks <ArrowRight className="w-4 h-4 sm:w-3 sm:h-3" />
             </button>
           </div>
           <div className="space-y-2.5">
             {storageRows.map((row) => (
               <div key={row.id} className="space-y-1">
-                <div className="flex items-center justify-between text-xs gap-2">
+                <div className="flex items-center justify-between text-[13px] sm:text-xs gap-2">
                   <span className="font-medium ink-1 truncate">{row.name}</span>
-                  <span className="font-mono text-[11px] ink-2 tabular-nums shrink-0">
+                  <span className="font-mono text-xs sm:text-[11px] ink-2 tabular-nums shrink-0">
                     {row.used}/{row.total} GB · {row.pct}%
                   </span>
                 </div>
@@ -1075,19 +1126,19 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               <CalendarClock className="w-4 h-4 text-[#7ac4a5]" />
               {title || 'Jobs'}
             </h3>
-            <button type="button" onClick={onNavigateJobs} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
-              Manage <ArrowRight className="w-3 h-3" />
+            <button type="button" onClick={onNavigateJobs} className="inline-flex min-h-[40px] sm:min-h-0 px-2 sm:px-0 items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+              Manage <ArrowRight className="w-4 h-4 sm:w-3 sm:h-3" />
             </button>
           </div>
           <div className="flex items-center gap-4">
             <DonutRing percent={pct} stroke={failed > 0 ? '#f28b96' : '#68b897'} size={54} value={`${visible.length}`} />
             <div className="grid grid-cols-2 gap-3 flex-1 text-xs">
               <div>
-                <span className="block text-[11px] ink-3">Running</span>
+                <span className="block text-xs sm:text-[11px] ink-3">Running</span>
                 <span className={`font-mono text-base font-semibold tabular-nums ${running > 0 ? 'text-sky-400' : 'ink-1'}`}>{running}</span>
               </div>
               <div>
-                <span className="block text-[11px] ink-3">Failed</span>
+                <span className="block text-xs sm:text-[11px] ink-3">Failed</span>
                 <span className={`font-mono text-base font-semibold tabular-nums ${failed > 0 ? 'text-rose-400' : 'ink-1'}`}>{failed}</span>
               </div>
             </div>
@@ -1099,10 +1150,10 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                   key={j.id}
                   type="button"
                   onClick={onNavigateJobs}
-                  className="w-full min-h-[28px] py-1 px-1.5 -mx-1.5 rounded-lg flex items-center justify-between gap-2 text-xs hover:bg-white/[0.04] hover:ink-1 ink-2 cursor-pointer transition"
+                  className="w-full min-h-[44px] sm:min-h-[28px] py-2 sm:py-1 px-1.5 -mx-1.5 rounded-lg flex items-center justify-between gap-2 text-[13px] sm:text-xs hover:bg-white/[0.04] hover:ink-1 ink-2 cursor-pointer transition"
                 >
                   <span className="truncate font-medium ink-1">{j.name}</span>
-                  <span className="font-mono text-[11px] ink-3 shrink-0">{describeCronSchedule(j.schedule)}</span>
+                  <span className="font-mono text-xs sm:text-[11px] ink-3 shrink-0">{describeCronSchedule(j.schedule)}</span>
                 </button>
               ))}
             </div>
@@ -1130,10 +1181,10 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
         <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <BrandMark name="shield" appId={adguard?.appId || 'adguardhome'} className="h-7 w-7 shrink-0" />
+              <BrandMark name="shield" appId={adguard?.appId || 'adguardhome'} className="h-8 w-8 sm:h-7 sm:w-7 shrink-0" />
               <h3 className="text-sm font-semibold tracking-tight ink-1 truncate">{title || 'AdGuard DNS'}</h3>
               {adguard?.protectionEnabled !== undefined && (
-                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${adguard.protectionEnabled ? 'pill-ok' : 'pill-warn'}`}>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs sm:text-[10.5px] font-medium ${adguard.protectionEnabled ? 'pill-ok' : 'pill-warn'}`}>
                   {adguard.protectionEnabled ? 'Protected' : 'Paused'}
                 </span>
               )}
@@ -1142,7 +1193,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               <span className="ink-1">{totalQ !== undefined ? totalQ.toLocaleString() : '—'} <span className="ink-3">queries</span></span>
               <span className="text-emerald-400 font-semibold">{blockedPct !== null ? `${blockedPct.toFixed(1)}%` : '—'} <span className="ink-3 font-normal">blocked</span></span>
               {syncthing && (
-                <span className="surface-chip rounded-full px-2.5 py-0.5 text-[11px] ink-2">
+                <span className="surface-chip rounded-full px-2.5 py-0.5 text-xs sm:text-[11px] ink-2">
                   Sync {syncthing.connectedDevices}/{syncthing.totalDevices} · {syncthing.folders.length}f
                 </span>
               )}
@@ -1156,12 +1207,12 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               </div>
               {size === 'lg' && topBlocked.length > 0 && (
                 <div className="lg:col-span-4 space-y-2 border-t lg:border-t-0 lg:border-l border-[var(--surface-border)] pt-3 lg:pt-0 lg:pl-4 min-w-0">
-                  <div className="text-[11px] font-medium uppercase tracking-wider ink-3">Top Blocked</div>
+                  <div className="text-xs sm:text-[11px] font-medium uppercase tracking-wider ink-3">Top Blocked</div>
                   <div className="space-y-1.5">
                     {topBlocked.map((item) => (
                       <div key={item.name} className="flex items-center justify-between gap-2 text-xs min-w-0">
-                        <span className="truncate font-mono text-[11px] ink-2">{privacy.redactText(item.name)}</span>
-                        <span className="font-mono text-[11px] text-rose-300 tabular-nums shrink-0">{item.count.toLocaleString()}</span>
+                        <span className="truncate font-mono text-xs sm:text-[11px] ink-2">{privacy.redactText(item.name)}</span>
+                        <span className="font-mono text-xs sm:text-[11px] text-rose-300 tabular-nums shrink-0">{item.count.toLocaleString()}</span>
                       </div>
                     ))}
                   </div>
@@ -1171,11 +1222,11 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
           ) : (
             <div className="grid grid-cols-2 gap-3">
               <div className="surface-chip rounded-xl p-3 space-y-1">
-                <span className="block text-[11px] ink-3">DNS Blocked</span>
+                <span className="block text-xs sm:text-[11px] ink-3">DNS Blocked</span>
                 <span className="font-mono text-base font-semibold ink-1 tabular-nums">{blockedPct !== null ? `${blockedPct.toFixed(1)}%` : '—'}</span>
               </div>
               <div className="surface-chip rounded-xl p-3 space-y-1">
-                <span className="block text-[11px] ink-3">Syncthing</span>
+                <span className="block text-xs sm:text-[11px] ink-3">Syncthing</span>
                 <span className="font-mono text-base font-semibold ink-1 tabular-nums">{syncthing ? `${syncthing.connectedDevices}/${syncthing.totalDevices}` : '—'}</span>
               </div>
             </div>
@@ -1194,18 +1245,18 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
             {title || 'Media & Photos'}
           </h3>
           {mediaApps.length === 0 ? (
-            <p className="py-4 text-xs ink-3">No media or photo insight apps configured.</p>
+            <p className="py-4 text-[13px] sm:text-xs ink-3">No media or photo insight apps configured.</p>
           ) : (
             <div className="grid grid-cols-2 gap-3">
               {mediaApps.map((app) => {
                 const insight = appInsights[app.id];
                 return (
                   <div key={app.id} className="surface-chip rounded-xl p-3 space-y-1 min-w-0">
-                    <span className="block text-[11px] ink-3 truncate">{privacy.redactText(app.name)}</span>
+                    <span className="block text-xs sm:text-[11px] ink-3 truncate">{privacy.redactText(app.name)}</span>
                     <span className="font-mono text-base font-semibold ink-1 tabular-nums truncate block">
                       {insight?.metrics[0]?.value ? privacy.redactText(insight.metrics[0].value) : '—'}
                     </span>
-                    <span className="block font-mono text-[11px] ink-3 truncate">
+                    <span className="block font-mono text-xs sm:text-[11px] ink-3 truncate">
                       {insight?.metrics[1]?.value ? privacy.redactText(insight.metrics[1].value) : app.category}
                     </span>
                   </div>
@@ -1235,7 +1286,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               <BrandMark name={app.icon} appId={app.id} containerName={app.containerName} insightType={app.insightConfig?.type} className="h-9 w-9 shrink-0" />
               <div className="min-w-0">
                 <h3 className="truncate text-sm font-semibold tracking-tight ink-1">{title || privacy.redactText(app.name)}</h3>
-                <span className="font-mono text-[11px] ink-3">{privacy.redactHostName(app.serverId, app.serverId)}</span>
+                <span className="font-mono text-xs sm:text-[11px] ink-3">{privacy.redactHostName(app.serverId, app.serverId)}</span>
               </div>
             </div>
             <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${st.dotClass}`} title={st.label} />
@@ -1244,13 +1295,13 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
             <div className="grid grid-cols-2 gap-2">
               {insight.metrics.slice(0, 4).map((m) => (
                 <div key={m.label} className="surface-chip rounded-xl px-2.5 py-2 min-w-0">
-                  <span className="block text-[11px] ink-3 truncate">{m.label}</span>
-                  <span className="block font-mono text-xs font-semibold ink-1 tabular-nums truncate">{privacy.redactText(m.value)}</span>
+                  <span className="block text-xs sm:text-[11px] ink-3 truncate">{m.label}</span>
+                  <span className="block font-mono text-[13px] sm:text-xs font-semibold ink-1 tabular-nums truncate">{privacy.redactText(m.value)}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="text-xs ink-2 truncate">{privacy.redactText(st.summary)}</div>
+            <div className="text-[13px] sm:text-xs ink-2 truncate">{privacy.redactText(st.summary)}</div>
           )}
         </a>,
       );
@@ -1270,7 +1321,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Quick local notes (stored in browser)…"
           rows={4}
-          className="glass-input w-full resize-none rounded-xl p-2.5 text-xs ink-1 leading-relaxed"
+          className="glass-input w-full resize-none rounded-xl p-3 sm:p-2.5 text-base sm:text-xs ink-1 leading-relaxed"
         />
       </div>,
     );
@@ -1281,46 +1332,46 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
   return (
     <section className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <h2 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
+        <h2 className="inline-flex items-center gap-2 text-[15px] sm:text-sm font-semibold tracking-tight ink-1">
           <LayoutGrid className="w-4 h-4 ink-3" />
           Widgets
         </h2>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {undoItem && (
             <button
               type="button"
               onClick={restoreUndo}
-              className="pill-ok inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer"
+              className="pill-ok inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-full border px-3.5 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer"
             >
-              <RotateCcw className="w-3 h-3" /> Undo remove
+              <RotateCcw className="w-4 h-4 sm:w-3 sm:h-3" /> Undo remove
             </button>
           )}
           <button
             type="button"
             aria-pressed={editLayout}
             onClick={() => setEditLayout((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer transition ${
+            className={`inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-full px-3.5 sm:px-3 py-2 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition ${
               editLayout ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
             }`}
           >
-            <Move className="w-3.5 h-3.5" />
+            <Move className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             {editLayout ? 'Done' : 'Edit layout'}
           </button>
           <button
             type="button"
             onClick={() => setEditorOpen(true)}
-            className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer transition"
+            className="surface-chip inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-full px-3.5 sm:px-3 py-2 sm:py-1 text-xs sm:text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer transition"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <SlidersHorizontal className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             Customize
           </button>
         </div>
       </div>
 
       {widgets.length === 0 ? (
-        <div className="liquid-glass rounded-2xl p-8 text-center space-y-2">
-          <p className="text-xs ink-3">No widgets pinned.</p>
-          <button type="button" onClick={() => setEditorOpen(true)} className="liquid-pill rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer">
+        <div className="liquid-glass rounded-2xl p-8 text-center space-y-2.5">
+          <p className="text-[13px] sm:text-xs ink-3">No widgets pinned.</p>
+          <button type="button" onClick={() => setEditorOpen(true)} className="liquid-pill min-h-[40px] sm:min-h-0 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium cursor-pointer">
             Add Widgets
           </button>
         </div>
@@ -1338,11 +1389,11 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
         footer={
           <div className="flex w-full items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <button type="button" onClick={exportLayoutsJson} className="surface-chip inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer">
-                <Download className="w-3 h-3" /> Export
+              <button type="button" onClick={exportLayoutsJson} className="surface-chip inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-full px-3 sm:px-2.5 py-2 sm:py-1.5 text-xs sm:text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer">
+                <Download className="w-4 h-4 sm:w-3 sm:h-3" /> Export
               </button>
-              <button type="button" onClick={() => fileInputRef.current?.click()} className="surface-chip inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer">
-                <Upload className="w-3 h-3" /> Import
+              <button type="button" onClick={() => fileInputRef.current?.click()} className="surface-chip inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-full px-3 sm:px-2.5 py-2 sm:py-1.5 text-xs sm:text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer">
+                <Upload className="w-4 h-4 sm:w-3 sm:h-3" /> Import
               </button>
               <input
                 ref={fileInputRef}
@@ -1359,9 +1410,9 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
             <button
               type="button"
               onClick={() => setWidgets(DEFAULT_WIDGETS)}
-              className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
+              className="surface-chip inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-full px-3.5 sm:px-3 py-2 sm:py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
               Reset
             </button>
           </div>
@@ -1370,14 +1421,14 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
         <div className="space-y-5 text-xs">
           {/* Layout Presets */}
           <div className="space-y-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3">Layouts</h3>
-            <div className="grid grid-cols-2 gap-1.5">
+            <h3 className="text-xs sm:text-[11px] font-semibold uppercase tracking-wider ink-3">Layouts</h3>
+            <div className="grid grid-cols-2 gap-2 sm:gap-1.5">
               {allPresets.map((preset) => (
-                <div key={preset.id} className="surface-chip flex items-center justify-between gap-1 rounded-xl px-2.5 py-1.5">
+                <div key={preset.id} className="surface-chip flex min-h-[44px] sm:min-h-0 items-center justify-between gap-1 rounded-xl px-3 sm:px-2.5 py-1.5">
                   <button
                     type="button"
                     onClick={() => applyPreset(preset)}
-                    className="flex-1 text-left font-medium ink-1 truncate cursor-pointer hover:underline"
+                    className="flex-1 min-h-[36px] sm:min-h-0 text-left text-[13px] sm:text-xs font-medium ink-1 truncate cursor-pointer hover:underline"
                   >
                     {preset.name}
                   </button>
@@ -1386,69 +1437,71 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                       type="button"
                       aria-label={`Delete layout ${preset.name}`}
                       onClick={() => setSavedLayouts((cur) => cur.filter((l) => l.id !== preset.id))}
-                      className="ink-3 hover:text-rose-400 cursor-pointer"
+                      className="inline-flex h-9 w-9 sm:h-auto sm:w-auto items-center justify-center rounded-lg ink-3 hover:text-rose-400 cursor-pointer shrink-0"
                     >
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 className="w-4 h-4 sm:w-3 sm:h-3" />
                     </button>
                   )}
                 </div>
               ))}
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2 sm:gap-1.5">
               <input
                 type="text"
                 value={newLayoutName}
                 onChange={(e) => setNewLayoutName(e.target.value)}
                 placeholder="Save current layout as…"
                 aria-label="New layout preset name"
-                className="surface-chip flex-1 rounded-xl px-2.5 py-1.5 text-xs ink-1 focus:outline-none"
+                className="surface-chip flex-1 min-h-[44px] sm:min-h-0 rounded-xl px-3 sm:px-2.5 py-2 sm:py-1.5 text-base sm:text-xs ink-1 focus:outline-none"
               />
               <button
                 type="button"
                 disabled={!newLayoutName.trim()}
                 onClick={saveCurrentLayout}
-                className="liquid-pill inline-flex items-center gap-1 rounded-xl px-3 py-1.5 font-medium cursor-pointer disabled:opacity-40"
+                className="liquid-pill inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-xl px-3.5 sm:px-3 py-2 sm:py-1.5 text-xs font-medium cursor-pointer disabled:opacity-40 shrink-0"
               >
-                <Save className="w-3 h-3" /> Save
+                <Save className="w-4 h-4 sm:w-3 sm:h-3" /> Save
               </button>
             </div>
           </div>
 
           {/* Active & Options */}
           <div className="space-y-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3">Active ({widgets.length})</h3>
-            <div className="space-y-1.5">
+            <h3 className="text-xs sm:text-[11px] font-semibold uppercase tracking-wider ink-3">Active ({widgets.length})</h3>
+            <div className="space-y-2 sm:space-y-1.5">
               {widgets.map((w, idx) => (
-                <div key={w.id} className="surface-chip rounded-xl px-3 py-2 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
+                <div key={w.id} className="surface-chip rounded-xl px-3 py-2.5 sm:py-2 space-y-2 sm:space-y-1.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <input
                       type="text"
                       value={w.title ?? ''}
                       onChange={(e) => updateWidget(w.id, { title: e.target.value || undefined })}
                       placeholder={BUILTIN_CATALOG.find((c) => c.kind === w.kind)?.title || widgetLabel(w, apps)}
                       aria-label={`Custom title for ${widgetLabel(w, apps)}`}
-                      className="bg-transparent font-medium ink-1 placeholder:opacity-80 min-w-0 flex-1 focus:outline-none text-xs"
+                      className="bg-transparent font-medium ink-1 placeholder:ink-3 min-w-0 flex-1 min-h-[40px] sm:min-h-0 focus:outline-none text-sm sm:text-xs"
                     />
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center justify-between sm:justify-end gap-1 shrink-0">
                       {renderSizePill(w)}
-                      <button
-                        type="button"
-                        title={w.hideOnMobile ? 'Hidden on mobile' : 'Visible on mobile'}
-                        aria-pressed={Boolean(w.hideOnMobile)}
-                        onClick={() => updateWidget(w.id, { hideOnMobile: !w.hideOnMobile })}
-                        className={`rounded-lg p-1 cursor-pointer ${w.hideOnMobile ? 'ink-1 bg-white/10' : 'ink-3 hover:ink-1'}`}
-                      >
-                        <EyeOff className="w-3.5 h-3.5" />
-                      </button>
-                      <button type="button" disabled={idx === 0} onClick={() => moveWidget(idx, idx - 1)} aria-label={`Move ${widgetLabel(w, apps)} up`} className="rounded-lg p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer">
-                        <ArrowUp className="w-3.5 h-3.5" />
-                      </button>
-                      <button type="button" disabled={idx === widgets.length - 1} onClick={() => moveWidget(idx, idx + 1)} aria-label={`Move ${widgetLabel(w, apps)} down`} className="rounded-lg p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer">
-                        <ArrowDown className="w-3.5 h-3.5" />
-                      </button>
-                      <button type="button" onClick={() => removeWidget(w.id)} aria-label={`Remove ${widgetLabel(w, apps)}`} className="rounded-lg p-1 ink-3 hover:text-rose-400 cursor-pointer">
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="flex items-center gap-0.5 sm:gap-1">
+                        <button
+                          type="button"
+                          title={w.hideOnMobile ? 'Hidden on mobile' : 'Visible on mobile'}
+                          aria-pressed={Boolean(w.hideOnMobile)}
+                          onClick={() => updateWidget(w.id, { hideOnMobile: !w.hideOnMobile })}
+                          className={`inline-flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-xl sm:rounded-lg sm:p-1 cursor-pointer ${w.hideOnMobile ? 'ink-1 bg-white/10' : 'ink-3 hover:ink-1'}`}
+                        >
+                          <EyeOff className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                        </button>
+                        <button type="button" disabled={idx === 0} onClick={() => moveWidget(idx, idx - 1)} aria-label={`Move ${widgetLabel(w, apps)} up`} className="inline-flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-xl sm:rounded-lg sm:p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer">
+                          <ArrowUp className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                        </button>
+                        <button type="button" disabled={idx === widgets.length - 1} onClick={() => moveWidget(idx, idx + 1)} aria-label={`Move ${widgetLabel(w, apps)} down`} className="inline-flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-xl sm:rounded-lg sm:p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer">
+                          <ArrowDown className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                        </button>
+                        <button type="button" onClick={() => removeWidget(w.id)} aria-label={`Remove ${widgetLabel(w, apps)}`} className="inline-flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-xl sm:rounded-lg sm:p-1 ink-3 hover:text-rose-400 cursor-pointer">
+                          <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1459,7 +1512,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
           {/* Pin App Stats Widget */}
           {selectableApps.length > 0 && (
             <div className="space-y-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3">Pin App Stats</h3>
+              <h3 className="text-xs sm:text-[11px] font-semibold uppercase tracking-wider ink-3">Pin App Stats</h3>
               <div className="flex items-center gap-2">
                 <GlassSelect
                   className="flex-1"
@@ -1472,8 +1525,8 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                     hint: privacy.redactHostName(a.serverId, a.serverId),
                   }))}
                 />
-                <button type="button" onClick={addAppWidget} className="liquid-pill inline-flex items-center gap-1 rounded-xl px-3 py-2 font-semibold cursor-pointer shrink-0">
-                  <Plus className="w-3.5 h-3.5" /> Pin
+                <button type="button" onClick={addAppWidget} className="liquid-pill inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 rounded-xl px-3.5 sm:px-3 py-2 text-xs font-semibold cursor-pointer shrink-0">
+                  <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Pin
                 </button>
               </div>
             </div>
@@ -1481,8 +1534,8 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
 
           {/* Built-in Catalog */}
           <div className="space-y-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3">Library</h3>
-            <div className="space-y-1.5">
+            <h3 className="text-xs sm:text-[11px] font-semibold uppercase tracking-wider ink-3">Library</h3>
+            <div className="space-y-2 sm:space-y-1.5">
               {BUILTIN_CATALOG.map((item) => {
                 const enabled = widgets.some((w) => w.kind === item.kind);
                 return (
@@ -1491,15 +1544,15 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                     type="button"
                     aria-pressed={enabled}
                     onClick={() => toggleBuiltin(item.kind)}
-                    className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition cursor-pointer ${
+                    className={`w-full min-h-[56px] sm:min-h-0 flex items-center justify-between gap-3 rounded-xl px-3.5 sm:px-3 py-3 sm:py-2.5 text-left transition cursor-pointer ${
                       enabled ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="font-semibold truncate">{item.title}</div>
-                      <div className="text-[11px] opacity-75 truncate">{item.desc}</div>
+                      <div className="text-sm sm:text-xs font-semibold truncate">{item.title}</div>
+                      <div className={`text-xs sm:text-[11px] truncate ${enabled ? 'ink-2' : 'ink-3'}`}>{item.desc}</div>
                     </div>
-                    <span className="font-mono text-[11px] shrink-0">{enabled ? 'On' : 'Add'}</span>
+                    <span className="font-mono text-xs sm:text-[11px] shrink-0">{enabled ? 'On' : 'Add'}</span>
                   </button>
                 );
               })}

@@ -38,7 +38,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
 }) => (
   <nav
     aria-label="Mobile quick navigation"
-    className="glass-chrome fixed bottom-0 inset-x-0 z-40 flex lg:hidden items-center justify-around gap-1 border-t border-[var(--surface-border)] px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom,0px))]"
+    className="glass-chrome fixed bottom-0 inset-x-0 z-40 flex lg:hidden items-center justify-around gap-1 border-t border-[var(--surface-border)] px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]"
   >
     {MOBILE_NAV_SLOTS.map((slot) => {
       const item = WORKSPACE_NAV_ITEMS.find((i) => i.id === slot.id);
@@ -51,18 +51,22 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           type="button"
           onClick={() => onNavigate(slot.id)}
           aria-current={active ? 'page' : undefined}
-          className={`relative flex min-h-[50px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 px-1 text-[11.5px] leading-tight font-medium motion-safe:transition-transform duration-100 ease-[var(--ease-out)] motion-safe:active:scale-95 cursor-pointer ${
+          className={`relative flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-1 px-1 text-xs leading-tight font-medium motion-safe:transition-[color,transform] duration-150 ease-[var(--ease-out)] motion-safe:active:scale-95 cursor-pointer ${
             active
-              ? 'bg-white/[0.09] ink-1 shadow-xs'
+              ? 'ink-1 font-semibold'
               : 'ink-3 [@media(hover:hover)_and_(pointer:fine)]:hover:ink-1'
           }`}
         >
-          <span className="relative">
-            <Icon className="w-5 h-5 shrink-0" />
+          <span
+            className={`relative flex items-center justify-center rounded-full px-4 py-1 transition-colors duration-150 ${
+              active ? 'bg-white/[0.12] shadow-xs' : 'bg-transparent'
+            }`}
+          >
+            <Icon className="w-[22px] h-[22px] shrink-0" />
             {slot.id === 'servers' && upgradesCount > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute -top-0.5 -right-1.5 h-1.5 w-1.5 rounded-full bg-amber-400"
+                className="absolute top-0.5 right-2.5 h-2 w-2 rounded-full bg-amber-400"
               />
             )}
           </span>
@@ -76,18 +80,22 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       onClick={onOpenMore}
       aria-expanded={moreSheetOpen}
       aria-haspopup="dialog"
-      className={`relative flex min-h-[50px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 px-1 text-[11.5px] leading-tight font-medium motion-safe:transition-transform duration-100 ease-[var(--ease-out)] motion-safe:active:scale-95 cursor-pointer ${
+      className={`relative flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-1 px-1 text-xs leading-tight font-medium motion-safe:transition-[color,transform] duration-150 ease-[var(--ease-out)] motion-safe:active:scale-95 cursor-pointer ${
         moreSheetOpen || isDrawerHostedActive
-          ? 'bg-white/[0.09] ink-1 shadow-xs'
+          ? 'ink-1 font-semibold'
           : 'ink-3 [@media(hover:hover)_and_(pointer:fine)]:hover:ink-1'
       }`}
     >
-      <span className="relative">
-        <MoreHorizontal className="w-5 h-5 shrink-0" />
+      <span
+        className={`relative flex items-center justify-center rounded-full px-4 py-1 transition-colors duration-150 ${
+          moreSheetOpen || isDrawerHostedActive ? 'bg-white/[0.12] shadow-xs' : 'bg-transparent'
+        }`}
+      >
+        <MoreHorizontal className="w-[22px] h-[22px] shrink-0" />
         {(auditCriticalCount > 0 || tabsCount > 0 || doctorAlertTone !== 'none') && (
           <span
             aria-hidden="true"
-            className={`absolute -top-0.5 -right-1.5 h-1.5 w-1.5 rounded-full ${
+            className={`absolute top-0.5 right-2.5 h-2 w-2 rounded-full ${
               auditCriticalCount > 0 || doctorAlertTone === 'fail'
                 ? 'bg-rose-400'
                 : doctorAlertTone === 'warn'

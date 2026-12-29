@@ -162,9 +162,36 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
   const displayBrand = privacy.redactBrandName(brand.name);
   const mobileDrawerRef = useRef<HTMLElement | null>(null);
   const mobileBackdropRef = useRef<HTMLDivElement | null>(null);
+  const onCloseMobileRef = useRef(onCloseMobile);
+  onCloseMobileRef.current = onCloseMobile;
+  const enterAnimsRef = useRef<Animation[]>([]);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    locked: null | 'h' | 'v';
+    captured: boolean;
+    samples: Array<{ x: number; t: number }>;
+  } | null>(null);
+  const dismissingRef = useRef(false);
+  const suppressClickRef = useRef(false);
+  const transitionTimerRef = useRef<number | null>(null);
+
+  const clearTransitionTimer = () => {
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
+    }
+  };
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen) {
+      dragRef.current = null;
+      dismissingRef.current = false;
+      suppressClickRef.current = false;
+      clearTransitionTimer();
+      return;
+    }
     const reduced =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
@@ -192,10 +219,183 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
         ),
       );
     }
+    enterAnimsRef.current = anims;
     return () => {
       for (const a of anims) a.cancel();
+      enterAnimsRef.current = [];
     };
   }, [mobileOpen]);
+
+  useEffect(() => () => clearTransitionTimer(), []);
+
+  const rubberBandRight = (dx: number) =>
+    dx > 0 ? ((dx * 100) / (100 + dx * 0.55)) * 0.25 : dx;
+
+  const recordSample = (x: number, t: number) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    drag.samples.push({ x, t });
+    if (drag.samples.length > 4) drag.samples.shift();
+  };
+
+  const computeVelocityX = (samples: Array<{ x: number; t: number }>) => {
+    const recent = samples.slice(-3);
+    if (recent.length < 2) return 0;
+    const first = recent[0];
+    const last = recent[recent.length - 1];
+    if (performance.now() - last.t > 100) return 0;
+    const dt = last.t - first.t;
+    return dt > 0 ? (last.x - first.x) / dt : 0;
+  };
+
+  const handleDrawerPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (dismissingRef.current) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    clearTransitionTimer();
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      locked: null,
+      captured: false,
+      samples: [{ x: e.clientX, t: performance.now() }],
+    };
+  };
+
+  const handleDrawerPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (drag.locked === null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        drag.locked = 'v';
+        return;
+      }
+      drag.locked = 'h';
+      for (const a of enterAnimsRef.current) a.cancel();
+      enterAnimsRef.current = [];
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.captured = true;
+      } catch {
+        // pointer may no longer be active
+      }
+    }
+    if (drag.locked !== 'h') return;
+    recordSample(e.clientX, performance.now());
+    const tx = rubberBandRight(dx);
+    const drawer = mobileDrawerRef.current;
+    const backdrop = mobileBackdropRef.current;
+    if (drawer) {
+      drawer.style.transition = 'none';
+      drawer.style.transform = `translate3d(${tx}px, 0, 0)`;
+    }
+    if (backdrop && drawer) {
+      const width = drawer.getBoundingClientRect().width || 296;
+      backdrop.style.transition = 'none';
+      backdrop.style.opacity = String(Math.max(0, Math.min(1, 1 + tx / width)));
+    }
+  };
+
+  const finishDrawerDrag = (e: React.PointerEvent<HTMLElement>, cancelled: boolean) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    recordSample(e.clientX, performance.now());
+    const wasHorizontal = drag.locked === 'h';
+    const captured = drag.captured;
+    const dx = e.clientX - drag.startX;
+    const velocity = computeVelocityX(drag.samples);
+    dragRef.current = null;
+    if (captured) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore if already released
+      }
+    }
+    if (!wasHorizontal) return;
+    if (Math.abs(dx) > 10) {
+      suppressClickRef.current = true;
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 0);
+    }
+
+    const drawer = mobileDrawerRef.current;
+    const backdrop = mobileBackdropRef.current;
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!cancelled && (dx < -80 || velocity < -0.42)) {
+      if (!drawer || reduceMotion) {
+        onCloseMobileRef.current();
+        return;
+      }
+      dismissingRef.current = true;
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        clearTransitionTimer();
+        drawer.removeEventListener('transitionend', onEnd);
+        onCloseMobileRef.current();
+      };
+      const onEnd = (ev: TransitionEvent) => {
+        if (ev.target === drawer && ev.propertyName === 'transform') done();
+      };
+      drawer.addEventListener('transitionend', onEnd);
+      drawer.style.transition = 'transform 220ms var(--ease-drawer)';
+      drawer.style.transform = 'translate3d(-100%, 0, 0)';
+      if (backdrop) {
+        backdrop.style.transition = 'opacity 200ms var(--ease-out)';
+        backdrop.style.opacity = '0';
+      }
+      transitionTimerRef.current = window.setTimeout(done, 280);
+      return;
+    }
+
+    if (!drawer) return;
+    if (reduceMotion) {
+      drawer.style.transition = '';
+      drawer.style.transform = '';
+      if (backdrop) {
+        backdrop.style.transition = '';
+        backdrop.style.opacity = '';
+      }
+      return;
+    }
+    const clearStyles = () => {
+      if (!dragRef.current && !dismissingRef.current) {
+        drawer.style.transition = '';
+        drawer.style.transform = '';
+        if (backdrop) {
+          backdrop.style.transition = '';
+          backdrop.style.opacity = '';
+        }
+      }
+    };
+    const onEnd = (ev: TransitionEvent) => {
+      if (ev.target !== drawer || ev.propertyName !== 'transform') return;
+      clearTransitionTimer();
+      drawer.removeEventListener('transitionend', onEnd);
+      clearStyles();
+    };
+    drawer.addEventListener('transitionend', onEnd);
+    drawer.style.transition = 'transform 240ms var(--ease-drawer)';
+    drawer.style.transform = 'translate3d(0, 0, 0)';
+    if (backdrop) {
+      backdrop.style.transition = 'opacity 220ms var(--ease-out)';
+      backdrop.style.opacity = '1';
+    }
+    transitionTimerRef.current = window.setTimeout(() => {
+      drawer.removeEventListener('transitionend', onEnd);
+      clearStyles();
+    }, 300);
+  };
 
   const renderBody = (isMobileDrawer: boolean) => {
     const slim = collapsed && !isMobileDrawer;
@@ -218,11 +418,19 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
               title={`${displayBrand} · Go to Home`}
               className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group"
             >
-              <span className="surface-chip flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-amber-300/20 group-hover:border-amber-300/35 transition-[border-color,background-color] duration-150">
-                <PorchlightMark className="w-[18px] h-[18px] ink-1" />
+              <span
+                className={`surface-chip flex shrink-0 items-center justify-center rounded-xl border-amber-300/20 group-hover:border-amber-300/35 transition-[border-color,background-color] duration-150 ${
+                  isMobileDrawer ? 'h-9 w-9' : 'h-8 w-8'
+                }`}
+              >
+                <PorchlightMark className={`${isMobileDrawer ? 'w-5 h-5' : 'w-[18px] h-[18px]'} ink-1`} />
               </span>
               {!slim && (
-                <span className="truncate text-sm font-semibold tracking-tight ink-1 group-hover:text-white transition-colors duration-150">
+                <span
+                  className={`truncate font-semibold tracking-tight ink-1 group-hover:text-white transition-colors duration-150 ${
+                    isMobileDrawer ? 'text-base' : 'text-sm'
+                  }`}
+                >
                   {displayBrand}
                 </span>
               )}
@@ -232,10 +440,10 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
               <button
                 type="button"
                 onClick={onCloseMobile}
-                className="surface-chip flex h-9 w-9 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer shrink-0 transition"
+                className="surface-chip flex h-10 w-10 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer shrink-0 transition"
                 aria-label="Close navigation"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             ) : (
               <button
@@ -267,7 +475,9 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                   onClick={onToggleDemoMode}
                   data-stream-state={streamState}
                   title={`Switch to ${demoMode ? 'Live telemetry' : 'Demo preview'}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer transition"
+                  className={`inline-flex items-center gap-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer transition ${
+                    isMobileDrawer ? 'min-h-[40px] py-1' : ''
+                  }`}
                 >
                   <span
                     aria-hidden="true"
@@ -302,7 +512,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
             {WORKSPACE_NAV_GROUPS.map((group) => (
               <div key={group.id} className="space-y-0.5">
                 {!slim && (
-                  <div className="px-3 pb-1 text-[11px] font-medium ink-3">
+                  <div className={`px-3 pb-1 font-medium ink-3 ${isMobileDrawer ? 'text-xs' : 'text-[11px]'}`}>
                     {group.label}
                   </div>
                 )}
@@ -330,8 +540,12 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                         title={label}
                         aria-current={active ? 'page' : undefined}
                         className={`group relative flex w-full items-center whitespace-nowrap ${
-                          slim ? 'justify-center px-2 py-2' : 'justify-between gap-2 px-2.5 py-1.5'
-                        } rounded-lg text-[13px] font-medium transition-colors duration-150 ease-[var(--ease-out)] cursor-pointer ${
+                          slim
+                            ? 'justify-center px-2 py-2 rounded-lg text-[13px]'
+                            : isMobileDrawer
+                              ? 'justify-between gap-2.5 min-h-[48px] px-3 py-2.5 rounded-xl text-[14px]'
+                              : 'justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[13px]'
+                        } font-medium transition-colors duration-150 ease-[var(--ease-out)] cursor-pointer ${
                           active
                             ? 'bg-white/[0.08] ink-1'
                             : 'ink-2 hover:ink-1 hover:bg-white/[0.04]'
@@ -339,7 +553,11 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           <span className="relative shrink-0">
-                            <Icon className={`w-4 h-4 ${active ? 'ink-1' : 'ink-3 group-hover:ink-1'}`} />
+                            <Icon
+                              className={`${isMobileDrawer ? 'w-5 h-5' : 'w-4 h-4'} ${
+                                active ? 'ink-1' : 'ink-3 group-hover:ink-1'
+                              }`}
+                            />
                             {slim && item.id === 'audit' && auditCriticalCount > 0 && (
                               <span aria-hidden="true" className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-rose-400" />
                             )}
@@ -364,28 +582,48 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                         {!slim && (
                           <>
                             {item.id === 'audit' && auditCriticalCount > 0 && (
-                              <span aria-hidden="true" className="pill-err shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums">
+                              <span
+                                aria-hidden="true"
+                                className={`pill-err shrink-0 rounded-full border font-mono leading-none tabular-nums ${
+                                  isMobileDrawer ? 'px-2 py-0.5 text-xs' : 'px-1.5 py-0.5 text-[11px]'
+                                }`}
+                              >
                                 {auditCriticalCount}
                               </span>
                             )}
                             {item.id === 'notifications' && unreadNotifications > 0 && (
-                              <span aria-hidden="true" className="pill-err shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums">
+                              <span
+                                aria-hidden="true"
+                                className={`pill-err shrink-0 rounded-full border font-mono leading-none tabular-nums ${
+                                  isMobileDrawer ? 'px-2 py-0.5 text-xs' : 'px-1.5 py-0.5 text-[11px]'
+                                }`}
+                              >
                                 {unreadNotifications}
                               </span>
                             )}
                             {item.id === 'servers' && upgradesCount > 0 && (
-                              <span aria-hidden="true" className="pill-warn shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums">
+                              <span
+                                aria-hidden="true"
+                                className={`pill-warn shrink-0 rounded-full border font-mono leading-none tabular-nums ${
+                                  isMobileDrawer ? 'px-2 py-0.5 text-xs' : 'px-1.5 py-0.5 text-[11px]'
+                                }`}
+                              >
                                 {upgradesCount}
                               </span>
                             )}
                             {item.id === 'tailmesh' && tailmeshAlertCount > 0 && (
-                              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
+                              <span aria-hidden="true" className={`${isMobileDrawer ? 'h-2.5 w-2.5' : 'h-2 w-2'} shrink-0 rounded-full bg-amber-400`} />
                             )}
                             {item.id === 'jobs' && jobsFailedCount > 0 && (
-                              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-rose-400" />
+                              <span aria-hidden="true" className={`${isMobileDrawer ? 'h-2.5 w-2.5' : 'h-2 w-2'} shrink-0 rounded-full bg-rose-400`} />
                             )}
                             {item.id === 'terminals' && tabsCount > 0 && (
-                              <span aria-hidden="true" className="surface-chip shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] ink-1 leading-none tabular-nums">
+                              <span
+                                aria-hidden="true"
+                                className={`surface-chip shrink-0 rounded-md font-mono ink-1 leading-none tabular-nums ${
+                                  isMobileDrawer ? 'px-2 py-0.5 text-xs' : 'px-1.5 py-0.5 text-[11px]'
+                                }`}
+                              >
                                 {tabsCount}
                               </span>
                             )}
@@ -414,15 +652,19 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
             }}
             title="Hardware Rack Blueprint"
             className={`flex w-full items-center ${
-              slim ? 'justify-center p-2.5' : 'justify-center gap-1.5 px-3 py-2'
-            } rounded-xl text-xs font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97]`}
+              slim
+                ? 'justify-center p-2.5 text-xs'
+                : isMobileDrawer
+                  ? 'justify-center gap-2 min-h-[48px] px-3 py-2.5 text-[14px]'
+                  : 'justify-center gap-1.5 px-3 py-2 text-xs'
+            } rounded-xl font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97]`}
           >
-            <Compass className="w-4 h-4 shrink-0" />
+            <Compass className={`${isMobileDrawer ? 'w-5 h-5' : 'w-4 h-4'} shrink-0`} />
             {!slim && <span>Rack Blueprint</span>}
           </button>
           <GitHubStarLink
             compact={slim}
-            className={`mt-1.5 w-full ${isMobileDrawer ? 'min-h-[44px]' : 'min-h-[30px]'}`}
+            className={`mt-1.5 w-full ${isMobileDrawer ? 'min-h-[48px]' : 'min-h-[30px]'}`}
           />
         </div>
       </div>
@@ -454,7 +696,18 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
           >
             <aside
               ref={mobileDrawerRef}
-              className="glass-rail h-dvh w-[280px] max-w-[85vw] border-r border-white/[0.1] shadow-2xl"
+              onPointerDown={handleDrawerPointerDown}
+              onPointerMove={handleDrawerPointerMove}
+              onPointerUp={(e) => finishDrawerDrag(e, false)}
+              onPointerCancel={(e) => finishDrawerDrag(e, true)}
+              onClickCapture={(e) => {
+                if (suppressClickRef.current) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  suppressClickRef.current = false;
+                }
+              }}
+              className="glass-rail touch-pan-y h-dvh w-[296px] max-w-[85vw] border-r border-white/[0.1] shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {renderBody(true)}

@@ -771,9 +771,9 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
       {/* Minimal Hairline Toolbar */}
       <header className="flex items-center justify-between gap-2 border-b border-[var(--surface-border)] bg-[var(--surface-panel-header)] px-3.5 py-2.5 sm:px-4">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <FolderOpen className="h-4 w-4 ink-3 shrink-0" aria-hidden="true" />
+          <FolderOpen className="h-5 w-5 sm:h-4 sm:w-4 ink-3 shrink-0" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="text-xs font-medium ink-1 truncate font-mono">
+            <p className="text-[13px] sm:text-xs font-medium ink-1 truncate font-mono">
               {privacy.redactHostName(activeServer.id, activeServer.name)} · {privacy.redactPath(activeResolvedPath)}
             </p>
           </div>
@@ -785,9 +785,9 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
             type="button"
             onClick={() => setSortMode((s) => (s === 'name' ? 'size' : 'name'))}
             title={sortMode === 'name' ? 'Sorting A–Z (tap to sort by size)' : 'Sorting by size (tap to sort A–Z)'}
-            className="surface-chip inline-flex min-h-[32px] items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
+            className="surface-chip inline-flex min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 justify-center items-center gap-1.5 rounded-xl px-2.5 py-1.5 sm:py-1 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
           >
-            <ArrowUpDown className="w-3.5 h-3.5" />
+            <ArrowUpDown className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             <span className="hidden sm:inline">{sortMode === 'name' ? 'Name' : 'Size'}</span>
           </button>
 
@@ -796,11 +796,11 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
             onClick={() => setShowHidden((s) => !s)}
             title={showHidden ? 'Hide dotfiles' : 'Show dotfiles'}
             aria-pressed={showHidden}
-            className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs border transition cursor-pointer ${
+            className={`inline-flex min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 justify-center items-center gap-1.5 rounded-xl px-2.5 py-1.5 sm:py-1 text-xs border transition cursor-pointer ${
               showHidden ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
             }`}
           >
-            {showHidden ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+            {showHidden ? <Eye className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <EyeOff className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
             <span className="hidden sm:inline">Dotfiles</span>
           </button>
 
@@ -822,9 +822,9 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                 disabled={uploading || listLoading}
                 onClick={() => fileInputRef.current?.click()}
                 title={`Upload file(s) to ${privacy.redactPath(activeResolvedPath)}`}
-                className="liquid-pill inline-flex min-h-[32px] items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium cursor-pointer disabled:opacity-50"
+                className="liquid-pill inline-flex min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 justify-center items-center gap-1.5 rounded-xl px-2.5 py-1.5 sm:py-1 text-xs font-medium cursor-pointer disabled:opacity-50"
               >
-                <Upload className={`w-3.5 h-3.5 ${uploading ? 'animate-pulse' : ''}`} />
+                <Upload className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${uploading ? 'animate-pulse' : ''}`} />
                 <span className="hidden sm:inline">{uploading ? 'Uploading...' : 'Upload'}</span>
               </button>
             </>
@@ -835,9 +835,9 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
             onClick={() => setRefreshNonce((n) => n + 1)}
             title="Refresh directory"
             aria-label="Refresh directory"
-            className="surface-chip inline-flex h-8 w-8 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
+            className="surface-chip inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${listLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${listLoading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </header>
@@ -862,11 +862,11 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
               placeholder="PIN"
               aria-label="File explorer PIN"
               inputMode="numeric"
-              className="surface-chip w-32 rounded-xl px-3 py-2 text-sm ink-1 text-center focus:outline-none focus:border-[var(--surface-border-strong)]"
+              className="surface-chip w-32 min-h-[44px] sm:min-h-0 rounded-xl px-3 py-2 text-base sm:text-sm ink-1 text-center focus:outline-none focus:border-[var(--surface-border-strong)]"
             />
             <button
               type="submit"
-              className="liquid-pill min-h-[38px] rounded-xl px-4 py-2 text-xs font-semibold ink-1 cursor-pointer"
+              className="liquid-pill min-h-[44px] sm:min-h-[38px] rounded-xl px-4 py-2 text-xs font-semibold ink-1 cursor-pointer"
             >
               Unlock
             </button>
@@ -876,7 +876,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
       ) : (
         <>
           {/* Compact Mobile Host & Places Strips (lg+ uses dedicated Finder Sidebar below) */}
-          <div className="lg:hidden border-b border-[var(--surface-border)] bg-[var(--surface-subcard)] px-3.5 py-2 space-y-2">
+          <div className="lg:hidden border-b border-[var(--surface-border)] bg-[var(--surface-subcard)] px-3.5 py-2.5 space-y-2">
             <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
               {servers.map((srv) => {
                 const active = srv.id === activeServer.id;
@@ -886,12 +886,12 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                     key={srv.id}
                     type="button"
                     onClick={() => selectHost(srv.id)}
-                    className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
                       active ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
                     }`}
                   >
                     <span
-                      className={`h-1.5 w-1.5 rounded-full ${
+                      className={`h-2 w-2 rounded-full ${
                         online ? 'bg-emerald-400' : 'bg-rose-400'
                       }`}
                     />
@@ -910,18 +910,18 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                     type="button"
                     title={item.label !== item.path ? `Host path: ${privacy.redactPath(item.path)}` : undefined}
                     onClick={() => navigateToPath(item.path)}
-                    className={`inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium border transition cursor-pointer shrink-0 whitespace-nowrap ${
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium border transition cursor-pointer shrink-0 whitespace-nowrap ${
                       active
                         ? 'badge-sky'
                         : 'border-[var(--surface-border)] bg-[var(--surface-chip)] ink-2 hover:ink-1'
                     }`}
                   >
                     {item.label.startsWith('Home') ? (
-                      <Home className="w-3 h-3 shrink-0" />
+                      <Home className="w-4 h-4 shrink-0" />
                     ) : item.isMount ? (
-                      <HardDrive className="w-3 h-3 shrink-0" />
+                      <HardDrive className="w-4 h-4 shrink-0" />
                     ) : (
-                      <Folder className="w-3 h-3 shrink-0" />
+                      <Folder className="w-4 h-4 shrink-0" />
                     )}
                     <span className="font-mono">{privacy.redactPath(item.label)}</span>
                   </button>
@@ -931,8 +931,8 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
           </div>
 
           {/* Unified Breadcrumb Path & Filter Strip */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 border-b border-[var(--surface-border)] px-3.5 py-2 sm:px-4">
-            <div className="surface-chip flex flex-1 min-w-0 items-center gap-1 rounded-2xl px-2 py-1">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 border-b border-[var(--surface-border)] px-3.5 py-2.5 sm:py-2 sm:px-4">
+            <div className="surface-chip flex flex-1 min-w-0 items-center gap-1 rounded-2xl px-1.5 py-1 sm:px-2">
               <button
                 type="button"
                 disabled={!listing?.parentPath || listing.serverId !== activeServerId || listLoading}
@@ -941,9 +941,9 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                 }}
                 title="Parent directory"
                 aria-label="Go to parent directory"
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ink-2 hover:ink-1 hover:bg-[var(--surface-chip-hover)] disabled:opacity-35 cursor-pointer disabled:cursor-default"
+                className="inline-flex h-10 w-10 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-xl ink-2 hover:ink-1 hover:bg-[var(--surface-chip-hover)] disabled:opacity-35 cursor-pointer disabled:cursor-default"
               >
-                <ArrowUp className="w-3.5 h-3.5" />
+                <ArrowUp className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
               </button>
 
               {editingPath ? (
@@ -961,18 +961,18 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                     aria-label="Folder path"
                     onChange={(e) => setPathDraft(e.target.value)}
                     onBlur={() => setEditingPath(false)}
-                    className="w-full bg-transparent font-mono text-xs ink-1 focus:outline-none"
+                    className="w-full bg-transparent py-1.5 sm:py-0 font-mono text-base sm:text-xs ink-1 focus:outline-none"
                   />
                 </form>
               ) : (
-                <div className="flex flex-1 items-center gap-0.5 overflow-x-auto scrollbar-none font-mono text-xs">
+                <div className="flex flex-1 items-center gap-0.5 overflow-x-auto scrollbar-none font-mono text-[13px] sm:text-xs">
                   {breadcrumbs.map((crumb, idx) => (
                     <React.Fragment key={crumb.path}>
-                      {idx > 1 && <ChevronRight className="w-3 h-3 ink-3 shrink-0" />}
+                      {idx > 1 && <ChevronRight className="w-4 h-4 sm:w-3 sm:h-3 ink-3 shrink-0" />}
                       <button
                         type="button"
                         onClick={() => navigateToPath(crumb.path)}
-                        className={`min-w-6 rounded-lg px-1.5 py-1 transition cursor-pointer shrink-0 ${
+                        className={`inline-flex items-center justify-center min-h-[40px] sm:min-h-0 min-w-[32px] sm:min-w-6 rounded-lg px-2 py-1.5 sm:px-1.5 sm:py-1 transition cursor-pointer shrink-0 ${
                           idx === breadcrumbs.length - 1
                             ? 'ink-1 font-semibold bg-[var(--surface-pill)]'
                             : 'ink-2 hover:ink-1 hover:bg-[var(--surface-chip-hover)]'
@@ -993,30 +993,30 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                 }}
                 title="Type a path directly"
                 aria-label="Edit path"
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ink-3 hover:ink-1 hover:bg-[var(--surface-chip-hover)] cursor-pointer"
+                className="inline-flex h-10 w-10 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-xl ink-3 hover:ink-1 hover:bg-[var(--surface-chip-hover)] cursor-pointer"
               >
-                <Edit3 className="w-3.5 h-3.5" />
+                <Edit3 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
               </button>
             </div>
 
             <div className="relative w-full sm:w-56 shrink-0">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ink-3" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3" />
               <input
                 type="text"
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
                 placeholder="Filter folder..."
                 aria-label="Filter this folder"
-                className="surface-chip w-full rounded-2xl pl-8 pr-8 py-1.5 text-xs ink-1 placeholder:text-zinc-500 focus:outline-none focus:border-[var(--surface-border-strong)]"
+                className="surface-chip w-full min-h-[44px] sm:min-h-0 rounded-2xl pl-9 sm:pl-8 pr-10 sm:pr-8 py-2 sm:py-1.5 text-base sm:text-xs ink-1 placeholder:text-zinc-500 focus:outline-none focus:border-[var(--surface-border-strong)]"
               />
               {filterText && (
                 <button
                   type="button"
                   onClick={() => setFilterText('')}
                   aria-label="Clear filter"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 ink-3 hover:ink-1 cursor-pointer"
+                  className="absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 sm:h-auto sm:w-auto items-center justify-center rounded-full p-0.5 ink-3 hover:ink-1 cursor-pointer"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-4 h-4 sm:w-3 sm:h-3" />
                 </button>
               )}
             </div>
@@ -1026,7 +1026,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
             <div className="px-3.5 sm:px-4 pt-3 space-y-2">
               {uploadStatus && (
                 <div className="pill-ok flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs">
-                  <Upload className="w-3.5 h-3.5 shrink-0" />
+                  <Upload className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                   <span className="truncate">{privacy.redactPath(uploadStatus)}</span>
                 </div>
               )}
@@ -1035,10 +1035,10 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                 <div
                   role="group"
                   aria-labelledby="upload-conflict-message"
-                  className="pill-warn flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-xs"
+                  className="pill-warn flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 sm:py-2 text-xs"
                 >
                   <span id="upload-conflict-message" role="alert" className="inline-flex items-center gap-2 min-w-0">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <AlertTriangle className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                     <span className="min-w-0 break-words">
                       {describeUploadConflict({ ...visibleConflict, dir: privacy.redactPath(visibleConflict.dir) })}
                     </span>
@@ -1048,7 +1048,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                       ref={keepExistingRef}
                       type="button"
                       onClick={() => setUploadConflict(null)}
-                      className="liquid-pill inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer"
+                      className="liquid-pill inline-flex min-h-[40px] sm:min-h-0 items-center rounded-full px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer"
                     >
                       Keep existing
                     </button>
@@ -1062,9 +1062,9 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                           dir: visibleConflict.dir,
                         })
                       }
-                      className="liquid-pill inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="liquid-pill inline-flex min-h-[40px] sm:min-h-0 items-center gap-1 rounded-full px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs sm:text-[11px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <Upload className="w-3 h-3" />
+                      <Upload className="w-4 h-4 sm:w-3 sm:h-3" />
                       {visibleConflict.files.length === 1 ? 'Replace' : `Replace ${visibleConflict.files.length}`}
                     </button>
                   </span>
@@ -1072,17 +1072,17 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
               )}
 
               {listError && (
-                <div className="pill-err flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-xs">
+                <div className="pill-err flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 sm:py-2 text-xs">
                   <span className="inline-flex items-center gap-2 min-w-0">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <AlertTriangle className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                     <span className="truncate">{privacy.redactText(listError)}</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => setRefreshNonce((n) => n + 1)}
-                    className="liquid-pill inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer shrink-0"
+                    className="liquid-pill inline-flex min-h-[40px] sm:min-h-0 items-center gap-1 rounded-full px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer shrink-0"
                   >
-                    <RefreshCw className="w-3 h-3" /> Retry
+                    <RefreshCw className="w-4 h-4 sm:w-3 sm:h-3" /> Retry
                   </button>
                 </div>
               )}
@@ -1184,7 +1184,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                 dragActive ? 'ring-2 ring-inset ring-sky-400/70 bg-sky-500/[0.06]' : ''
               }`}
             >
-              <div className="flex items-center justify-between border-b border-[var(--surface-border)] bg-[var(--surface-subcard)] px-3.5 py-2 text-[11px] ink-3">
+              <div className="flex items-center justify-between border-b border-[var(--surface-border)] bg-[var(--surface-subcard)] px-4 sm:px-3.5 py-2.5 sm:py-2 text-xs sm:text-[11px] ink-3">
                 <span>
                   {dragActive
                     ? 'Drop files here to upload'
@@ -1226,44 +1226,44 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                         key={entry.path}
                         type="button"
                         onClick={() => void openEntry(entry)}
-                        className={`group flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition cursor-pointer ${
+                        className={`group flex min-h-[54px] sm:min-h-0 w-full items-center justify-between gap-3 sm:gap-2.5 px-4 py-3 sm:px-3.5 sm:py-2.5 text-left transition cursor-pointer ${
                           isSelected
                             ? 'bg-[var(--surface-pill)] ink-1 shadow-[inset_2px_0_0_0_#6b9bd2]'
                             : 'hover:bg-[var(--surface-chip)] ink-1'
                         }`}
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="flex items-center gap-3 sm:gap-2.5 min-w-0">
                           <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl motion-safe:transition-transform motion-safe:duration-200 [@media(hover:hover)_and_(pointer:fine)]:motion-safe:group-hover:scale-105 ${badgeTone}`}
+                            className={`flex h-10 w-10 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl motion-safe:transition-transform motion-safe:duration-200 [@media(hover:hover)_and_(pointer:fine)]:motion-safe:group-hover:scale-105 ${badgeTone}`}
                           >
                             {isDir ? (
-                              <Folder className="w-4 h-4" />
+                              <Folder className="w-5 h-5 sm:w-4 sm:h-4" />
                             ) : isImg ? (
-                              <FileImage className="w-4 h-4" />
+                              <FileImage className="w-5 h-5 sm:w-4 sm:h-4" />
                             ) : isCode ? (
-                              <FileCode2 className="w-4 h-4" />
+                              <FileCode2 className="w-5 h-5 sm:w-4 sm:h-4" />
                             ) : (
-                              <FileIcon className="w-4 h-4 ink-2" />
+                              <FileIcon className="w-5 h-5 sm:w-4 sm:h-4 ink-2" />
                             )}
                           </span>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 min-w-0">
-                              <span className="truncate text-[13px] font-medium ink-1">
+                              <span className="truncate text-sm sm:text-[13px] font-medium ink-1">
                                 {privacy.redactText(entry.name)}
                               </span>
                               {isSensitive && (
                                 <Lock
-                                  className="w-3 h-3 text-amber-400 shrink-0"
+                                  className="w-4 h-4 sm:w-3 sm:h-3 text-amber-400 shrink-0"
                                   aria-label="Sensitive file"
                                 />
                               )}
                               {entry.linkTarget && (
-                                <span className="truncate font-mono text-[10px] ink-3">
+                                <span className="truncate font-mono text-xs sm:text-[10px] ink-3">
                                   → {privacy.redactPath(entry.linkTarget)}
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-2 font-mono text-[10.5px] ink-3">
+                            <div className="flex items-center gap-2 font-mono text-xs sm:text-[10.5px] ink-3">
                               {entry.permissions && <span>{entry.permissions}</span>}
                               {!isDir && ext && (
                                 <span className="uppercase">{ext.slice(1)}</span>
@@ -1272,9 +1272,9 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 shrink-0 font-mono text-[11px] ink-3 tabular-nums">
+                        <div className="flex items-center gap-1.5 shrink-0 font-mono text-xs sm:text-[11px] ink-3 tabular-nums">
                           <span>{isDir ? 'Folder' : formatBytes(entry.size)}</span>
-                          {isDir && <ChevronRight className="w-3.5 h-3.5 opacity-60" />}
+                          {isDir && <ChevronRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 opacity-60" />}
                         </div>
                       </button>
                     );
@@ -1348,14 +1348,14 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                 ) : fileLoading ? (
                   <div className="flex flex-1 flex-col overflow-hidden">
                     <div className="flex items-center justify-between border-b border-[var(--surface-border)] bg-[var(--surface-terminal-chrome)] px-4 py-2.5 lg:hidden">
-                      <span className="text-xs font-medium ink-2">Loading file...</span>
+                      <span className="text-[13px] font-medium ink-2">Loading file...</span>
                       <button
                         type="button"
                         onClick={closePreview}
-                        className="rounded-lg p-1.5 ink-2 hover:ink-1 cursor-pointer"
+                        className="surface-chip inline-flex h-10 w-10 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
                         aria-label="Close preview"
                       >
-                        <X className="w-4 h-4" />
+                        <X className="w-5 h-5" />
                       </button>
                     </div>
                     <div className="flex flex-1 items-center justify-center text-xs ink-3">
@@ -1365,14 +1365,14 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                 ) : fileError ? (
                   <div className="p-4 space-y-3">
                     <div className="flex items-center justify-between lg:hidden">
-                      <span className="text-xs font-semibold ink-1">Preview Error</span>
+                      <span className="text-sm font-semibold ink-1">Preview Error</span>
                       <button
                         type="button"
                         onClick={closePreview}
-                        className="rounded-lg p-1.5 ink-2 hover:ink-1 cursor-pointer"
+                        className="surface-chip inline-flex h-10 w-10 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
                         aria-label="Close preview"
                       >
-                        <X className="w-4 h-4" />
+                        <X className="w-5 h-5" />
                       </button>
                     </div>
                     <div className="pill-err rounded-xl border px-3.5 py-2.5 text-xs">{privacy.redactText(fileError)}</div>
@@ -1389,24 +1389,24 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="truncate font-mono text-xs font-semibold ink-1">
+                          <span className="truncate font-mono text-sm sm:text-xs font-semibold ink-1">
                             {selectedFile.name}
                           </span>
                           {selectedFileExt && (
-                            <span className="badge-sky rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold">
+                            <span className="badge-sky rounded-md border px-1.5 py-0.5 font-mono text-xs sm:text-[10px] font-semibold">
                               {selectedFileExt}
                             </span>
                           )}
-                          <span className="surface-chip rounded-md px-1.5 py-0.5 font-mono text-[10px] ink-3">
+                          <span className="surface-chip rounded-md px-1.5 py-0.5 font-mono text-xs sm:text-[10px] ink-3">
                             {formatBytes(selectedFile.size)}
                           </span>
                           {selectedFile.truncated && (
-                            <span className="pill-warn rounded-md border px-1.5 py-0.5 text-[10px]">
+                            <span className="pill-warn rounded-md border px-1.5 py-0.5 text-xs sm:text-[10px]">
                               Capped 256 KB
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 truncate font-mono text-[10px] ink-3">
+                        <p className="mt-0.5 truncate font-mono text-xs sm:text-[10px] ink-3">
                           {privacy.redactPath(normalizeDisplayMountPath(selectedFile.path, hostFsPrefix))}
                         </p>
                       </div>
@@ -1415,13 +1415,13 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                         <button
                           type="button"
                           onClick={() => void copyText('path', selectedFile.path)}
-                          className="surface-chip inline-flex min-h-[30px] items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] ink-2 hover:ink-1 cursor-pointer"
+                          className="surface-chip inline-flex min-h-[42px] min-w-[42px] sm:min-h-[30px] sm:min-w-0 justify-center items-center gap-1 rounded-xl px-3 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11px] ink-2 hover:ink-1 cursor-pointer"
                           title="Copy full path"
                         >
                           {copiedKey === 'path' ? (
-                            <Check className="w-3 h-3 text-emerald-400" />
+                            <Check className="w-4 h-4 sm:w-3 sm:h-3 text-emerald-400" />
                           ) : (
-                            <Copy className="w-3 h-3" />
+                            <Copy className="w-4 h-4 sm:w-3 sm:h-3" />
                           )}
                           <span className="hidden sm:inline">Path</span>
                         </button>
@@ -1431,23 +1431,23 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                             <button
                               type="button"
                               onClick={() => setWordWrap((w) => !w)}
-                              className={`inline-flex min-h-[30px] items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] border cursor-pointer ${
+                              className={`inline-flex min-h-[42px] min-w-[42px] sm:min-h-[30px] sm:min-w-0 justify-center items-center gap-1 rounded-xl px-3 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11px] border cursor-pointer ${
                                 wordWrap ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
                               }`}
                               title="Toggle word wrap"
                             >
-                              <WrapText className="w-3 h-3" />
+                              <WrapText className="w-4 h-4 sm:w-3 sm:h-3" />
                             </button>
                             <button
                               type="button"
                               onClick={() => void copyText('content', selectedFile.content!)}
-                              className="surface-chip inline-flex min-h-[30px] items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] ink-2 hover:ink-1 cursor-pointer"
+                              className="surface-chip inline-flex min-h-[42px] sm:min-h-[30px] items-center gap-1.5 sm:gap-1 rounded-xl px-3 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11px] ink-2 hover:ink-1 cursor-pointer"
                               title="Copy file contents"
                             >
                               {copiedKey === 'content' ? (
-                                <Check className="w-3 h-3 text-emerald-400" />
+                                <Check className="w-4 h-4 sm:w-3 sm:h-3 text-emerald-400" />
                               ) : (
-                                <Copy className="w-3 h-3" />
+                                <Copy className="w-4 h-4 sm:w-3 sm:h-3" />
                               )}
                               <span>Copy</span>
                             </button>
@@ -1458,20 +1458,20 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                           type="button"
                           disabled={downloading}
                           onClick={() => void handleDownload()}
-                          className="liquid-pill inline-flex min-h-[30px] items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-medium cursor-pointer"
+                          className="liquid-pill inline-flex min-h-[42px] min-w-[42px] sm:min-h-[30px] sm:min-w-0 justify-center items-center gap-1.5 sm:gap-1 rounded-xl px-3 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer"
                         >
-                          <Download className="w-3 h-3" />
+                          <Download className="w-4 h-4 sm:w-3 sm:h-3" />
                           <span className="hidden sm:inline">{downloading ? 'Saving...' : 'Save'}</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={closePreview}
-                          className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-xl surface-chip ink-2 hover:ink-1 cursor-pointer"
+                          className="lg:hidden inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl surface-chip ink-2 hover:ink-1 cursor-pointer"
                           aria-label="Close file preview"
                           title="Close preview"
                         >
-                          <X className="w-4 h-4" />
+                          <X className="w-5 h-5" />
                         </button>
                       </div>
                     </div>
@@ -1480,28 +1480,28 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                       {selectedFile.tooLargeToPreview ? (
                         <div className="flex h-full flex-col items-center justify-center gap-2.5 p-6 text-center">
                           <AlertTriangle className="w-8 h-8 text-amber-400" />
-                          <p className="text-xs font-semibold ink-1">
+                          <p className="text-sm sm:text-xs font-semibold ink-1">
                             File too large to preview inline ({formatBytes(selectedFile.size)})
                           </p>
-                          <p className="text-[11px] ink-3">
+                          <p className="text-xs sm:text-[11px] ink-3">
                             Preview limit is {formatBytes(selectedFile.previewLimitBytes || 2 * 1024 * 1024)} to keep the browser responsive.
                           </p>
                           <button
                             type="button"
                             onClick={() => void handleDownload()}
-                            className="liquid-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer"
+                            className="liquid-pill mt-1 inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-medium cursor-pointer"
                           >
-                            <Download className="w-3.5 h-3.5" /> Download ({formatBytes(selectedFile.size)})
+                            <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Download ({formatBytes(selectedFile.size)})
                           </button>
                         </div>
                       ) : (selectedFile.isSensitive || isSensitiveFilenameClient(selectedFile.name)) &&
                         !revealedPaths.has(`${activeServerId}:${selectedFile.path}`) ? (
                         <div className="flex h-full flex-col items-center justify-center gap-2.5 p-6 text-center">
                           <ShieldAlert className="w-8 h-8 text-amber-400" />
-                          <p className="text-xs font-semibold ink-1">
+                          <p className="text-sm sm:text-xs font-semibold ink-1">
                             Sensitive file detected ({selectedFile.name})
                           </p>
-                          <p className="max-w-sm text-[11px] ink-3">
+                          <p className="max-w-sm text-xs sm:text-[11px] ink-3">
                             This file may contain secrets, SSH keys, or credentials. Confirm before rendering its contents on screen.
                           </p>
                           <button
@@ -1513,9 +1513,9 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                                 return next;
                               })
                             }
-                            className="liquid-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer"
+                            className="liquid-pill mt-1 inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-medium cursor-pointer"
                           >
-                            <Eye className="w-3.5 h-3.5" /> Reveal Contents
+                            <Eye className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Reveal Contents
                           </button>
                         </div>
                       ) : selectedFile.isImage ? (
@@ -1539,16 +1539,16 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                           <button
                             type="button"
                             onClick={() => void handleDownload()}
-                            className="liquid-pill mt-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer"
+                            className="liquid-pill mt-1 inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 py-2 sm:px-3.5 sm:py-1.5 text-xs font-medium cursor-pointer"
                           >
-                            <Download className="w-3.5 h-3.5" /> Download ({formatBytes(selectedFile.size)})
+                            <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Download ({formatBytes(selectedFile.size)})
                           </button>
                         </div>
                       ) : showLineNumbers ? (
-                        <div className="p-2 sm:p-3 font-mono text-[11.5px] leading-relaxed ink-1">
+                        <div className="p-2.5 sm:p-3 font-mono text-xs sm:text-[11.5px] leading-relaxed ink-1">
                           {previewLines.map((line, idx) => (
                             <div key={idx} className="flex items-start gap-3 px-1 rounded hover:bg-[var(--surface-chip)]">
-                              <span className="w-8 shrink-0 select-none text-right font-mono text-[10.5px] ink-3 tabular-nums pt-[1px]">
+                              <span className="w-9 sm:w-8 shrink-0 select-none text-right font-mono text-xs sm:text-[10.5px] ink-3 tabular-nums pt-[1px]">
                                 {idx + 1}
                               </span>
                               <span
@@ -1563,7 +1563,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                         </div>
                       ) : (
                         <pre
-                          className={`p-3.5 font-mono text-[11.5px] leading-relaxed ink-1 ${
+                          className={`p-3.5 font-mono text-xs sm:text-[11.5px] leading-relaxed ink-1 ${
                             wordWrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'
                           }`}
                         >

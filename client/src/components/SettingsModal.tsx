@@ -128,21 +128,21 @@ function DarkSwitch({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between gap-3 rounded-xl px-1.5 py-1.5 text-left cursor-pointer group hover:bg-white/[0.03] transition"
+      className="flex w-full min-h-[48px] sm:min-h-0 items-center justify-between gap-3 rounded-xl px-2 sm:px-1.5 py-2.5 sm:py-1.5 text-left text-sm sm:text-xs cursor-pointer group hover:bg-white/[0.03] transition"
     >
-      <span className="inline-flex items-center gap-2 ink-1 transition">
+      <span className="inline-flex items-center gap-2.5 sm:gap-2 ink-1 transition">
         {icon}
         {label}
       </span>
       <span
         aria-hidden="true"
-        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border motion-safe:transition-colors duration-200 ease-[var(--ease-out)] ${
+        className={`relative inline-flex h-6 w-11 sm:h-5 sm:w-9 shrink-0 items-center rounded-full border motion-safe:transition-colors duration-200 ease-[var(--ease-out)] ${
           checked ? 'bg-emerald-500/25 border-emerald-500/45' : 'surface-chip'
         }`}
       >
         <span
-          className={`inline-block h-3.5 w-3.5 rounded-full shadow-sm motion-safe:transition-transform duration-200 ease-[var(--ease-out)] ${
-            checked ? 'translate-x-4 bg-emerald-400' : 'translate-x-0.5 bg-zinc-400'
+          className={`inline-block h-4 w-4 sm:h-3.5 sm:w-3.5 rounded-full shadow-sm motion-safe:transition-transform duration-200 ease-[var(--ease-out)] ${
+            checked ? 'translate-x-5 sm:translate-x-4 bg-emerald-400' : 'translate-x-1 sm:translate-x-0.5 bg-zinc-400'
           }`}
         />
       </span>
@@ -283,10 +283,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const wasOpenRef = useRef(false);
   const needsInitialFocusRef = useRef(false);
   const modalBodyRef = useRef<HTMLDivElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const dragRef = useRef<{
+    pointerId: number;
+    startY: number;
+    samples: Array<{ y: number; t: number }>;
+  } | null>(null);
+  const dismissingRef = useRef(false);
+  const transitionTimerRef = useRef<number | null>(null);
+  const [entered, setEntered] = useState(false);
   const appearanceTabRef = useRef<HTMLButtonElement | null>(null);
   const integrationsTabRef = useRef<HTMLButtonElement | null>(null);
   const groupRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+
+  const clearTransitionTimer = () => {
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => () => clearTransitionTimer(), []);
 
   const envSecretSet = useMemo(
     () => new Set(config.envSecretKeys || []),
@@ -351,6 +371,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setActiveTab(resolvedInitialTab);
     } else {
       needsInitialFocusRef.current = false;
+      dragRef.current = null;
+      dismissingRef.current = false;
+      clearTransitionTimer();
+      setEntered(false);
     }
     wasOpenRef.current = open;
   }, [open, resolvedInitialTab]);
@@ -428,6 +452,118 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   }, [draftValues, clearedKeys, envSecretSet]);
 
   const dirtyCount = Object.keys(pendingUpdates).length;
+
+  const rubberBand = (dy: number) =>
+    dy < 0 ? ((dy * 120) / (120 + Math.abs(dy) * 0.55)) * 0.35 : dy;
+
+  const recordSample = (y: number, t: number) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    drag.samples.push({ y, t });
+    if (drag.samples.length > 4) drag.samples.shift();
+  };
+
+  const computeVelocity = (samples: Array<{ y: number; t: number }>) => {
+    const recent = samples.slice(-3);
+    if (recent.length < 2) return 0;
+    const first = recent[0];
+    const last = recent[recent.length - 1];
+    if (performance.now() - last.t > 100) return 0;
+    const dt = last.t - first.t;
+    return dt > 0 ? (last.y - first.y) / dt : 0;
+  };
+
+  const handleDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dismissingRef.current) return;
+    if (typeof window !== 'undefined' && window.innerWidth >= 640) return;
+    if ((e.target as HTMLElement).closest('button, a, input, select, label')) return;
+    clearTransitionTimer();
+    const el = sheetRef.current;
+    if (el) {
+      el.classList.remove('animate-sheet-in', 'sm:animate-modal-in');
+      el.style.transition = 'none';
+    }
+    setEntered(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startY: e.clientY,
+      samples: [{ y: e.clientY, t: performance.now() }],
+    };
+  };
+
+  const handleDragMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    recordSample(e.clientY, performance.now());
+    const el = sheetRef.current;
+    if (!el) return;
+    el.style.transform = `translate3d(0, ${rubberBand(e.clientY - drag.startY)}px, 0)`;
+  };
+
+  const handleDragEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    recordSample(e.clientY, performance.now());
+    const dy = e.clientY - drag.startY;
+    const velocity = computeVelocity(drag.samples);
+    dragRef.current = null;
+    const el = sheetRef.current;
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (dy > 100 || velocity > 0.42) {
+      if (!el || reduceMotion) {
+        onCloseRef.current();
+        return;
+      }
+      dismissingRef.current = true;
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        clearTransitionTimer();
+        el.removeEventListener('transitionend', onEnd);
+        onCloseRef.current();
+      };
+      const onEnd = (ev: TransitionEvent) => {
+        if (ev.target === el && ev.propertyName === 'transform') done();
+      };
+      el.addEventListener('transitionend', onEnd);
+      el.style.transition = 'transform 220ms var(--ease-drawer)';
+      el.style.transform = 'translate3d(0, 100%, 0)';
+      transitionTimerRef.current = window.setTimeout(done, 280);
+      return;
+    }
+
+    if (!el) return;
+    if (reduceMotion) {
+      el.style.transition = '';
+      el.style.transform = '';
+      return;
+    }
+    const onEnd = (ev: TransitionEvent) => {
+      if (ev.target !== el || ev.propertyName !== 'transform') return;
+      clearTransitionTimer();
+      el.removeEventListener('transitionend', onEnd);
+      if (!dragRef.current && !dismissingRef.current) {
+        el.style.transition = '';
+        el.style.transform = '';
+      }
+    };
+    el.addEventListener('transitionend', onEnd);
+    el.style.transition = 'transform 260ms var(--ease-drawer)';
+    el.style.transform = 'translate3d(0, 0, 0)';
+    transitionTimerRef.current = window.setTimeout(() => {
+      el.removeEventListener('transitionend', onEnd);
+      if (!dragRef.current && !dismissingRef.current) {
+        el.style.transition = '';
+        el.style.transform = '';
+      }
+    }, 320);
+  };
 
   if (!open || typeof document === 'undefined') return null;
 
@@ -545,45 +681,45 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         ref={(el) => {
           groupRefs.current[group.id] = el;
         }}
-        className={`liquid-glass-subtle rounded-2xl p-3.5 sm:p-4 space-y-3 transition ${
+        className={`liquid-glass-subtle rounded-2xl p-4 space-y-3 transition ${
           isHighlightedGroup ? 'ring-1 ring-sky-400/55 border-sky-400/40' : ''
         }`}
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="flex items-start gap-2.5 min-w-0">
+          <div className="flex items-start gap-3 sm:gap-2.5 min-w-0">
             <div
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${accent.badge}`}
+              className={`flex h-10 w-10 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl border ${accent.badge}`}
             >
               {group.id === 'tailscale' ? (
-                <Network className="w-4 h-4" />
+                <Network className="w-5 h-5 sm:w-4 sm:h-4" />
               ) : (
-                <AppIcon name={group.icon} className="w-4 h-4" />
+                <AppIcon name={group.icon} className="w-5 h-5 sm:w-4 sm:h-4" />
               )}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <h3 className="text-xs font-semibold ink-1">{group.name}</h3>
+                <h3 className="text-sm sm:text-xs font-semibold ink-1">{group.name}</h3>
                 {activeInStack && (
-                  <span className="surface-chip rounded-full px-2 py-0.5 text-[11px] font-medium ink-2">
+                  <span className="surface-chip rounded-full px-2.5 sm:px-2 py-0.5 text-xs sm:text-[11px] font-medium ink-2">
                     In stack
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-[11px] ink-3 leading-snug">{group.description}</p>
+              <p className="mt-0.5 text-[13px] sm:text-[11px] ink-3 leading-snug">{group.description}</p>
             </div>
           </div>
 
           {telemetryHint && (
             <span
               title={telemetryHint.title}
-              className={`shrink-0 rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${TELEMETRY_PILL_CLASSES[telemetryHint.tone]}`}
+              className={`shrink-0 rounded-full border px-2.5 sm:px-2 py-1 sm:py-0.5 text-xs md:text-[10.5px] font-medium ${TELEMETRY_PILL_CLASSES[telemetryHint.tone]}`}
             >
               {telemetryHint.label}
             </span>
           )}
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-3 sm:space-y-2.5">
           {group.fields.map((field) => {
             const isEnvManaged = envSecretSet.has(field.key);
             const isSaved = !isEnvManaged && configuredSecretSet.has(field.key);
@@ -597,7 +733,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             return (
               <div
                 key={field.key}
-                className={`rounded-xl border px-3 py-2.5 space-y-1.5 transition ${
+                className={`rounded-xl border px-3.5 sm:px-3 py-3 sm:py-2.5 space-y-2 sm:space-y-1.5 transition ${
                   isHighlightedField
                     ? 'border-sky-400/50 bg-sky-400/[0.06]'
                     : 'border-white/[0.06] bg-white/[0.025]'
@@ -605,32 +741,32 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2 min-w-0">
-                    <label htmlFor={inputId} className="text-[11.5px] font-medium ink-1">
+                    <label htmlFor={inputId} className="text-[13px] sm:text-[11.5px] font-medium ink-1">
                       {field.label}
                     </label>
-                    <code className="font-mono text-[10.5px] ink-3">{field.key}</code>
+                    <code className="font-mono text-xs md:text-[10.5px] ink-3 break-all">{field.key}</code>
                   </div>
 
                   {isEnvManaged ? (
-                    <span className="badge-sky inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium shrink-0">
-                      <Lock className="w-2.5 h-2.5" />
+                    <span className="badge-sky inline-flex items-center gap-1 rounded-full border px-2.5 sm:px-2 py-1 sm:py-0.5 text-xs md:text-[10.5px] font-medium shrink-0">
+                      <Lock className="w-4 h-4 sm:w-2.5 sm:h-2.5" />
                       Managed via .env
                     </span>
                   ) : isPendingClear ? (
-                    <span className="pill-warn rounded-full border px-2 py-0.5 text-[10.5px] font-medium shrink-0">
+                    <span className="pill-warn rounded-full border px-2.5 sm:px-2 py-1 sm:py-0.5 text-xs md:text-[10.5px] font-medium shrink-0">
                       Will clear
                     </span>
                   ) : hasDraft ? (
-                    <span className="badge-lavender rounded-full border px-2 py-0.5 text-[10.5px] font-medium shrink-0">
+                    <span className="badge-lavender rounded-full border px-2.5 sm:px-2 py-1 sm:py-0.5 text-xs md:text-[10.5px] font-medium shrink-0">
                       Pending save
                     </span>
                   ) : isSaved ? (
-                    <span className="pill-ok inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium shrink-0">
-                      <Check className="w-2.5 h-2.5" />
+                    <span className="pill-ok inline-flex items-center gap-1 rounded-full border px-2.5 sm:px-2 py-1 sm:py-0.5 text-xs md:text-[10.5px] font-medium shrink-0">
+                      <Check className="w-4 h-4 sm:w-2.5 sm:h-2.5" />
                       Saved
                     </span>
                   ) : (
-                    <span className="surface-chip rounded-full px-2 py-0.5 text-[10.5px] font-medium ink-3 shrink-0">
+                    <span className="surface-chip rounded-full px-2.5 sm:px-2 py-1 sm:py-0.5 text-xs md:text-[10.5px] font-medium ink-3 shrink-0">
                       Not set
                     </span>
                   )}
@@ -644,10 +780,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     readOnly
                     value="Configured via environment variable (.env)"
                     aria-label={`${field.label} (${field.key}) managed via .env`}
-                    className="surface-chip w-full rounded-xl px-3 py-1.5 text-xs font-mono ink-3 opacity-75 cursor-not-allowed"
+                    className="surface-chip min-h-[44px] sm:min-h-0 w-full rounded-xl px-3 py-2.5 sm:py-1.5 text-base sm:text-xs font-mono ink-3 opacity-75 cursor-not-allowed"
                   />
                 ) : (
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2 sm:gap-1.5">
                     <div className="relative flex-1 min-w-0">
                       <input
                         ref={(el) => {
@@ -667,8 +803,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               ? '•••••••••••• (Saved — enter new value to replace)'
                               : field.placeholder
                         }
-                        className={`surface-chip w-full rounded-xl py-1.5 pl-3 text-xs font-mono ink-1 placeholder:text-zinc-500 focus:outline-none disabled:opacity-55 disabled:cursor-not-allowed ${
-                          field.secret ? 'pr-9' : 'pr-3'
+                        className={`surface-chip min-h-[44px] sm:min-h-0 w-full rounded-xl py-2.5 sm:py-1.5 pl-3 text-base sm:text-xs font-mono ink-1 placeholder:text-zinc-500 focus:outline-none disabled:opacity-55 disabled:cursor-not-allowed ${
+                          field.secret ? 'pr-12 sm:pr-9' : 'pr-3'
                         }`}
                       />
                       {field.secret && (
@@ -677,12 +813,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           onClick={() => toggleReveal(field.key)}
                           disabled={config.readOnly || saving}
                           aria-label={isRevealed ? `Hide ${field.label}` : `Reveal ${field.label}`}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 ink-3 hover:ink-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-lg p-2 sm:p-1 ink-3 hover:ink-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           {isRevealed ? (
-                            <EyeOff className="w-3.5 h-3.5" />
+                            <EyeOff className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                           ) : (
-                            <Eye className="w-3.5 h-3.5" />
+                            <Eye className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                           )}
                         </button>
                       )}
@@ -694,7 +830,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           type="button"
                           onClick={() => handleUndoClear(field.key)}
                           disabled={saving}
-                          className="surface-chip shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-medium ink-1 cursor-pointer disabled:opacity-50"
+                          className="surface-chip min-h-[44px] sm:min-h-0 shrink-0 rounded-xl px-3.5 sm:px-2.5 py-2 sm:py-1.5 text-xs sm:text-[11px] font-medium ink-1 cursor-pointer disabled:opacity-50"
                         >
                           Undo
                         </button>
@@ -705,9 +841,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           disabled={saving}
                           aria-label={`Clear ${field.key}`}
                           title={`Clear ${field.key} from secrets.json on save`}
-                          className="surface-chip inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer disabled:opacity-50"
+                          className="surface-chip inline-flex min-h-[44px] sm:min-h-0 min-w-[44px] sm:min-w-0 shrink-0 items-center justify-center gap-1 rounded-xl px-3 sm:px-2.5 py-2 sm:py-1.5 text-xs sm:text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer disabled:opacity-50"
                         >
-                          <Trash2 className="w-3 h-3" />
+                          <Trash2 className="w-4 h-4 sm:w-3 sm:h-3" />
                           <span className="hidden sm:inline">Clear</span>
                         </button>
                       )
@@ -716,12 +852,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 )}
 
                 {isEnvManaged ? (
-                  <p className="text-[10.5px] ink-3">
+                  <p className="text-xs md:text-[10.5px] leading-relaxed ink-3">
                     Locked because <code className="font-mono">{field.key}</code> is set in the
                     process environment and overrides <code className="font-mono">secrets.json</code>.
                   </p>
                 ) : (
-                  field.hint && <p className="text-[10.5px] ink-3">{field.hint}</p>
+                  field.hint && <p className="text-xs md:text-[10.5px] leading-relaxed ink-3">{field.hint}</p>
                 )}
               </div>
             );
@@ -740,23 +876,49 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       aria-labelledby="settings-modal-title"
     >
       <div
-        className="liquid-glass animate-sheet-in sm:animate-modal-in flex w-full max-w-2xl max-h-[90dvh] sm:max-h-[88dvh] flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-black/50"
+        ref={sheetRef}
+        onAnimationEnd={(e) => {
+          if (e.target === sheetRef.current) setEntered(true);
+        }}
+        className={`liquid-glass ${entered ? '' : 'animate-sheet-in sm:animate-modal-in'} flex w-full max-w-2xl max-h-[90dvh] sm:max-h-[88dvh] flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-black/50`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div className="shrink-0 border-b border-white/[0.08] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="surface-chip flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
-              <SlidersHorizontal className="w-4 h-4 ink-1" />
+        {/* Modal Header (swipe down to close on mobile) */}
+        <div
+          onPointerDown={handleDragStart}
+          onPointerMove={handleDragMove}
+          onPointerUp={handleDragEnd}
+          onPointerCancel={handleDragEnd}
+          className="touch-none sm:touch-auto shrink-0 border-b border-white/[0.08] px-5 pt-3 sm:pt-4 pb-3.5 sm:pb-4 space-y-3 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3"
+        >
+          <div
+            className="sm:hidden mx-auto mb-1 h-1.5 w-12 rounded-full"
+            style={{ backgroundColor: 'var(--surface-border-strong)' }}
+            aria-hidden="true"
+          />
+          <div className="flex items-center justify-between gap-3 min-w-0 sm:flex-1">
+            <div className="flex items-center gap-3 sm:gap-2.5 min-w-0">
+              <div className="surface-chip flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl">
+                <SlidersHorizontal className="w-5 h-5 sm:w-4 sm:h-4 ink-1" />
+              </div>
+              <div className="min-w-0">
+                <h2 id="settings-modal-title" className="text-base sm:text-sm font-semibold tracking-tight ink-1">
+                  Settings
+                </h2>
+                <p className="truncate text-[13px] sm:text-[11px] ink-3">
+                  Surface themes, telemetry cadence & integration vault
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <h2 id="settings-modal-title" className="text-sm font-semibold tracking-tight ink-1">
-                Settings
-              </h2>
-              <p className="truncate text-[11px] ink-3">
-                Surface themes, telemetry cadence & integration vault
-              </p>
-            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close settings"
+              className="sm:hidden surface-chip flex h-11 w-11 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
           <div className="flex items-center gap-2">
@@ -774,7 +936,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   nextRef?.focus();
                 }
               }}
-              className="surface-chip flex items-center gap-1 rounded-full p-1"
+              className="surface-chip flex w-full sm:w-auto items-center gap-1 rounded-full p-1"
             >
               <button
                 ref={appearanceTabRef}
@@ -785,11 +947,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 aria-controls="settings-panel-appearance"
                 tabIndex={activeTab === 'appearance' ? 0 : -1}
                 onClick={() => setActiveTab('appearance')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition cursor-pointer ${
+                className={`inline-flex min-h-[42px] sm:min-h-0 flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-full px-3.5 sm:px-3 py-2 sm:py-1 text-xs font-medium transition cursor-pointer ${
                   activeTab === 'appearance' ? 'liquid-pill ink-1' : 'ink-2 hover:ink-1'
                 }`}
               >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <SlidersHorizontal className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 Appearance
               </button>
               <button
@@ -801,15 +963,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 aria-controls="settings-panel-integrations"
                 tabIndex={activeTab === 'integrations' ? 0 : -1}
                 onClick={() => setActiveTab('integrations')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition cursor-pointer ${
+                className={`inline-flex min-h-[42px] sm:min-h-0 flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-full px-3.5 sm:px-3 py-2 sm:py-1 text-xs font-medium transition cursor-pointer ${
                   activeTab === 'integrations' ? 'liquid-pill ink-1' : 'ink-2 hover:ink-1'
                 }`}
               >
-                <KeyRound className="w-3.5 h-3.5" />
+                <KeyRound className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 Integrations
                 {authAttentionCount > 0 && (
                   <span
-                    className="h-1.5 w-1.5 rounded-full bg-amber-400"
+                    className="h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full bg-amber-400"
                     aria-label={`${authAttentionCount} integrations need attention`}
                   />
                 )}
@@ -820,7 +982,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close settings"
-              className="surface-chip rounded-xl p-1.5 ink-2 hover:ink-1 cursor-pointer shrink-0"
+              className="hidden sm:flex surface-chip h-9 w-9 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -830,7 +992,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {/* Scrollable Tab Body */}
         <div
           ref={modalBodyRef}
-          className="scroll-pane flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 space-y-4"
+          className="scroll-pane flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4"
         >
           {activeTab === 'appearance' && (
             <div
@@ -839,8 +1001,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               aria-labelledby="settings-tab-appearance"
               className="space-y-4"
             >
-              <section className="space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider ink-3">
+              <section className="space-y-2.5 sm:space-y-2">
+                <p className="text-xs sm:text-[11px] font-semibold uppercase tracking-wider ink-3">
                   Surface Theme
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -852,19 +1014,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         type="button"
                         aria-pressed={active}
                         onClick={() => updateAppearance('theme', t.id)}
-                        className={`rounded-2xl p-2.5 text-left border transition cursor-pointer ${
+                        className={`rounded-2xl p-3.5 sm:p-2.5 text-left border transition cursor-pointer ${
                           active
                             ? 'liquid-pill ring-1 ring-current/25 ink-1'
                             : 'surface-chip opacity-85 hover:opacity-100 ink-2'
                         }`}
                       >
                         <div
-                          className={`h-4 w-full rounded-full bg-gradient-to-r ${t.swatch} mb-2 border border-black/10`}
+                          className={`h-5 sm:h-4 w-full rounded-full bg-gradient-to-r ${t.swatch} mb-2.5 sm:mb-2 border border-black/10`}
                         />
-                        <span className="block truncate text-xs font-semibold ink-1">
+                        <span className="block truncate text-sm sm:text-xs font-semibold ink-1">
                           {t.label}
                         </span>
-                        <span className="mt-0.5 block truncate text-[10.5px] ink-3">
+                        <span className="mt-0.5 block line-clamp-2 sm:truncate text-xs md:text-[10.5px] leading-snug ink-3">
                           {t.description}
                         </span>
                       </button>
@@ -873,8 +1035,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </section>
 
-              <section className="liquid-glass-subtle rounded-2xl p-4 space-y-4 text-xs">
-                <label className="block space-y-1.5">
+              <section className="liquid-glass-subtle rounded-2xl p-4 space-y-5 sm:space-y-4 text-[13px] sm:text-xs">
+                <label className="block space-y-2 sm:space-y-1.5">
                   <div className="flex justify-between ink-2">
                     <span>Background Dim</span>
                     <span className="font-mono ink-1 tabular-nums">
@@ -893,7 +1055,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   />
                 </label>
 
-                <label className="block space-y-1.5">
+                <label className="block space-y-2 sm:space-y-1.5">
                   <div className="flex justify-between ink-2">
                     <span>Flow Line Speed</span>
                     <span className="font-mono ink-1 tabular-nums">
@@ -912,7 +1074,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   />
                 </label>
 
-                <label className="block space-y-1.5">
+                <label className="block space-y-2 sm:space-y-1.5">
                   <div className="flex justify-between ink-2">
                     <span>Live Metrics Refresh</span>
                     <span className="font-mono ink-1 tabular-nums">
@@ -934,10 +1096,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </label>
               </section>
 
-              <section className="liquid-glass-subtle rounded-2xl p-3 space-y-1 text-xs">
+              <section className="liquid-glass-subtle rounded-2xl p-3 space-y-1 text-[13px] sm:text-xs">
                 <DarkSwitch
                   label="Node Mascots"
-                  icon={<Bot className="w-3.5 h-3.5 ink-2" />}
+                  icon={<Bot className="w-4 h-4 sm:w-3.5 sm:h-3.5 ink-2" />}
                   checked={settings.showMascots}
                   onChange={(next) => updateAppearance('showMascots', next)}
                 />
@@ -948,7 +1110,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 />
               </section>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -970,11 +1132,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       // ignore
                     }
                   }}
-                  className="rounded-2xl surface-chip py-2.5 text-xs font-medium ink-1 transition cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 rounded-2xl surface-chip py-3 sm:py-2.5 text-[13px] sm:text-xs font-medium ink-1 transition cursor-pointer"
                 >
                   Export Backup
                 </button>
-                <label className="rounded-2xl surface-chip py-2.5 text-center text-xs font-medium ink-1 transition cursor-pointer">
+                <label className="flex min-h-[44px] sm:min-h-0 items-center justify-center rounded-2xl surface-chip py-3 sm:py-2.5 text-center text-[13px] sm:text-xs font-medium ink-1 transition cursor-pointer">
                   Import Backup
                   <input
                     type="file"
@@ -1016,7 +1178,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={onResetAppearance}
-                className="w-full rounded-2xl surface-chip py-2.5 text-xs font-medium ink-1 transition cursor-pointer"
+                className="w-full min-h-[44px] sm:min-h-0 rounded-2xl surface-chip py-3 sm:py-2.5 text-[13px] sm:text-xs font-medium ink-1 transition cursor-pointer"
               >
                 Reset to Defaults
               </button>
@@ -1037,29 +1199,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     onClose();
                     onOpenNotifications();
                   }}
-                  className="liquid-glass-subtle flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left hover:bg-white/[0.045] transition cursor-pointer"
+                  className="liquid-glass-subtle flex w-full min-h-[56px] sm:min-h-0 items-center justify-between gap-3 rounded-2xl px-4 py-3.5 sm:py-3 text-left hover:bg-white/[0.045] transition cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="surface-chip flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ink-1">
-                      <Bell className="w-4 h-4" />
+                    <span className="surface-chip flex h-10 w-10 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl ink-1">
+                      <Bell className="w-5 h-5 sm:w-4 sm:h-4" />
                     </span>
                     <div className="min-w-0">
-                      <span className="block text-xs font-semibold ink-1">
+                      <span className="block text-sm sm:text-xs font-semibold ink-1">
                         Notification Control Center
                       </span>
-                      <span className="block text-[11px] ink-3 truncate">
+                      <span className="block text-xs sm:text-[11px] ink-3 truncate">
                         ntfy, Telegram, Discord, Gotify, webhooks, rules & quiet hours
                       </span>
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 ink-3 shrink-0" />
+                  <ArrowRight className="w-5 h-5 sm:w-4 sm:h-4 ink-3 shrink-0" />
                 </button>
               )}
 
               {/* Mode Guidance Banner */}
               {config.readOnly ? (
-                <div className="pill-warn flex items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs">
-                  <Shield className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="pill-warn flex items-start gap-2.5 rounded-2xl border px-3.5 py-3 sm:py-2.5 text-[13px] sm:text-xs">
+                  <Shield className="w-5 h-5 sm:w-4 sm:h-4 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     <p className="font-semibold">Read-Only Mode Active (READ_ONLY=true)</p>
                     <p className="opacity-90 leading-relaxed">
@@ -1071,8 +1233,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
                 </div>
               ) : staticDemo ? (
-                <div className="badge-sky flex items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs">
-                  <Info className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="badge-sky flex items-start gap-2.5 rounded-2xl border px-3.5 py-3 sm:py-2.5 text-[13px] sm:text-xs">
+                  <Info className="w-5 h-5 sm:w-4 sm:h-4 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     <p className="font-semibold">Static Demo Sandbox</p>
                     <p className="opacity-90 leading-relaxed">
@@ -1082,8 +1244,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
                 </div>
               ) : config.demoMode ? (
-                <div className="badge-sky flex items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs">
-                  <Info className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="badge-sky flex items-start gap-2.5 rounded-2xl border px-3.5 py-3 sm:py-2.5 text-[13px] sm:text-xs">
+                  <Info className="w-5 h-5 sm:w-4 sm:h-4 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     <p className="font-semibold">Demo Mode Preview</p>
                     <p className="opacity-90 leading-relaxed">
@@ -1093,8 +1255,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="liquid-glass-subtle flex items-start gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs ink-2">
-                  <KeyRound className="w-4 h-4 shrink-0 mt-0.5 ink-3" />
+                <div className="liquid-glass-subtle flex items-start gap-2.5 rounded-2xl px-3.5 py-3 sm:py-2.5 text-[13px] sm:text-xs ink-2">
+                  <KeyRound className="w-5 h-5 sm:w-4 sm:h-4 shrink-0 mt-0.5 ink-3" />
                   <p className="leading-relaxed">
                     Keys are write-only and saved to <code className="font-mono">secrets.json</code>{' '}
                     (<code className="font-mono">0600</code>). Keys provided via{' '}
@@ -1106,7 +1268,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {activeGroups.length > 0 && (
                 <section className="space-y-2.5">
                   <div className="flex items-center justify-between px-0.5">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3">
+                    <h3 className="text-xs sm:text-[11px] font-semibold uppercase tracking-wider ink-3">
                       Configured in Your Stack ({activeGroups.length})
                     </h3>
                   </div>
@@ -1119,7 +1281,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {otherGroups.length > 0 && (
                 <section className="space-y-2.5">
                   <div className="flex items-center gap-3 px-0.5">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3 shrink-0">
+                    <h3 className="text-xs sm:text-[11px] font-semibold uppercase tracking-wider ink-3 shrink-0">
                       Other Supported Integrations ({otherGroups.length})
                     </h3>
                     <div className="h-px flex-1 bg-white/[0.08]" />
@@ -1135,20 +1297,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Sticky Integrations Action Footer */}
         {activeTab === 'integrations' && (
-          <div className="shrink-0 border-t border-white/[0.08] px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] flex flex-wrap items-center justify-between gap-2.5">
+          <div className="shrink-0 border-t border-white/[0.08] px-5 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom,0px))] flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5">
             <div className="min-w-0 flex-1 text-xs">
               {saveError ? (
-                <span className="pill-err inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium">
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span className="pill-err inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs sm:text-[11px] font-medium">
+                  <AlertTriangle className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                   <span className="truncate">{saveError}</span>
                 </span>
               ) : saveFeedback ? (
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs sm:text-[11px] font-medium ${
                     saveFeedback.demoMode ? 'badge-sky' : 'pill-ok'
                   }`}
                 >
-                  <Check className="w-3.5 h-3.5 shrink-0" />
+                  <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                   <span className="truncate">{saveFeedback.message}</span>
                 </span>
               ) : (
@@ -1162,12 +1324,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               )}
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
               {dirtyCount > 0 && !saving && (
                 <button
                   type="button"
                   onClick={handleDiscard}
-                  className="surface-chip rounded-full px-3 py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
+                  className="surface-chip min-h-[44px] sm:min-h-0 flex-1 sm:flex-none rounded-full px-4 sm:px-3 py-2.5 sm:py-1.5 text-sm sm:text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
                 >
                   Discard
                 </button>
@@ -1176,9 +1338,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 type="button"
                 disabled={config.readOnly || saving || dirtyCount === 0}
                 onClick={() => void handleSave()}
-                className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ink-1 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="liquid-pill inline-flex min-h-[44px] sm:min-h-0 flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2.5 sm:py-1.5 text-sm sm:text-xs font-semibold ink-1 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${saving ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${saving ? 'animate-spin' : ''}`} />
                 {saving ? 'Saving & Syncing...' : 'Save & Sync Telemetry'}
               </button>
             </div>

@@ -247,20 +247,20 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
         onTouchEnd={handleTouchEnd}
         className={`${
           hideMinimizedDock ? 'hidden lg:block ' : ''
-        }fixed bottom-[calc(4.35rem+env(safe-area-inset-bottom,0px))] inset-x-3 mx-auto max-w-md lg:inset-x-auto lg:left-auto lg:right-4 lg:bottom-4 lg:w-[392px] z-[45] liquid-glass rounded-2xl px-2.5 py-2 shadow-2xl shadow-black/45 animate-modal-in`}
+        }fixed bottom-[calc(4.85rem+env(safe-area-inset-bottom,0px))] inset-x-3 mx-auto max-w-md lg:inset-x-auto lg:left-auto lg:right-4 lg:bottom-4 lg:w-[392px] z-[45] liquid-glass rounded-2xl px-2.5 py-2 shadow-2xl shadow-black/45 animate-modal-in`}
       >
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={onToggleMinimize}
             aria-label="Expand interactive tour"
-            className="flex flex-1 min-w-0 items-center gap-2.5 text-left rounded-xl py-0.5 pr-1 cursor-pointer active:opacity-80"
+            className="flex flex-1 min-h-[44px] sm:min-h-0 min-w-0 items-center gap-2.5 text-left rounded-xl py-0.5 pr-1 cursor-pointer active:opacity-80"
           >
-            <span className="surface-chip flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--surface-border)]">
-              <Icon className="w-4 h-4 ink-1" />
+            <span className="surface-chip flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--surface-border)]">
+              <Icon className="w-5 h-5 sm:w-4 sm:h-4 ink-1" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-wider ink-3">
+              <span className="flex items-center gap-1.5 text-xs sm:text-[10.5px] font-mono uppercase tracking-wider ink-3">
                 <span className="badge-sky rounded-md border px-1.5 py-0.5 font-semibold leading-none">
                   {safeIndex + 1}/{TOUR_STEPS.length}
                 </span>
@@ -278,17 +278,17 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
               disabled={isFirst}
               onClick={() => onSelectStep(safeIndex - 1)}
               aria-label="Previous tour step"
-              className="surface-chip inline-flex h-8 w-8 items-center justify-center rounded-xl ink-2 hover:ink-1 disabled:opacity-35 cursor-pointer disabled:cursor-default"
+              className="surface-chip inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-xl ink-2 hover:ink-1 disabled:opacity-35 cursor-pointer disabled:cursor-default"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-5 h-5 sm:w-4 sm:h-4" />
             </button>
             <button
               type="button"
               onClick={() => (isLast ? onClose() : onSelectStep(safeIndex + 1))}
               aria-label={isLast ? 'Finish interactive tour' : 'Next tour step'}
-              className="liquid-pill inline-flex h-8 w-8 items-center justify-center rounded-xl ink-1 cursor-pointer"
+              className="liquid-pill inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-xl ink-1 cursor-pointer"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-5 h-5 sm:w-4 sm:h-4" />
             </button>
             {onToggleMinimize && (
               <button
@@ -296,9 +296,9 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
                 onClick={onToggleMinimize}
                 aria-label="Expand tour guide"
                 title="Expand tour details"
-                className="surface-chip inline-flex h-8 w-8 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
+                className="surface-chip inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-xl ink-2 hover:ink-1 cursor-pointer"
               >
-                <ChevronUp className="w-4 h-4" />
+                <ChevronUp className="w-5 h-5 sm:w-4 sm:h-4" />
               </button>
             )}
             <button
@@ -306,9 +306,9 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
               onClick={onClose}
               aria-label="Close interactive tour"
               title="Close tour"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl ink-3 hover:ink-1 hover:bg-[var(--surface-chip-hover)] cursor-pointer"
+              className="inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-xl ink-3 hover:ink-1 hover:bg-[var(--surface-chip-hover)] cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5 sm:w-4 sm:h-4" />
             </button>
           </div>
         </div>
@@ -321,16 +321,16 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
       aria-label="Interactive feature tour"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="fixed bottom-[calc(4.35rem+env(safe-area-inset-bottom,0px))] inset-x-3 mx-auto max-w-[400px] lg:inset-x-auto lg:left-auto lg:bottom-4 lg:right-4 lg:w-[388px] z-[45] liquid-glass rounded-3xl p-4 shadow-2xl shadow-black/55 animate-modal-in"
+      className="fixed bottom-[calc(4.85rem+env(safe-area-inset-bottom,0px))] inset-x-3 mx-auto max-w-[400px] lg:inset-x-auto lg:left-auto lg:bottom-4 lg:right-4 lg:w-[388px] z-[45] liquid-glass rounded-3xl p-4 shadow-2xl shadow-black/55 animate-modal-in"
     >
       {/* Top row */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="surface-chip flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--surface-border)]">
-            <Icon className="w-4 h-4 ink-1" />
+          <div className="surface-chip flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--surface-border)]">
+            <Icon className="w-5 h-5 sm:w-4 sm:h-4 ink-1" />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-wider ink-3">
+            <div className="flex items-center gap-1.5 text-xs sm:text-[10.5px] font-mono uppercase tracking-wider ink-3">
               <span className="badge-sky rounded-md border px-1.5 py-0.5 font-semibold leading-none">
                 Tour {safeIndex + 1}/{TOUR_STEPS.length}
               </span>
@@ -349,9 +349,9 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
               onClick={onToggleMinimize}
               title="Minimize tour to compact dock"
               aria-label="Minimize interactive tour"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl ink-3 hover:ink-1 hover:bg-[var(--surface-chip-hover)] cursor-pointer"
+              className="inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-xl ink-3 hover:ink-1 hover:bg-[var(--surface-chip-hover)] cursor-pointer"
             >
-              <ChevronDown className="w-4 h-4" />
+              <ChevronDown className="w-5 h-5 sm:w-4 sm:h-4" />
             </button>
           )}
           <button
@@ -359,9 +359,9 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
             onClick={onClose}
             title="Close tour (reopen anytime from the top bar or More menu)"
             aria-label="Close interactive tour"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl ink-3 hover:ink-1 hover:bg-[var(--surface-chip-hover)] cursor-pointer"
+            className="inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-xl ink-3 hover:ink-1 hover:bg-[var(--surface-chip-hover)] cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5 sm:w-4 sm:h-4" />
           </button>
         </div>
       </div>
@@ -375,7 +375,7 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
             onClick={() => onSelectStep(idx)}
             title={`${idx + 1}. ${s.title}`}
             aria-label={`Jump to step ${idx + 1}: ${s.title}`}
-            className="flex-1 py-1.5 -my-1 cursor-pointer group"
+            className="flex-1 py-2 -my-1 cursor-pointer group"
           >
             <span
               className={`block h-1.5 w-full rounded-full transition ${
@@ -392,12 +392,12 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
 
       {/* Scrollable Explanation body on compact mobile screens */}
       <div className="mt-2.5 max-h-[34dvh] sm:max-h-none overflow-y-auto scroll-pane pr-0.5">
-        <p className="text-[12.5px] leading-relaxed ink-2">{step.summary}</p>
+        <p className="text-[13px] sm:text-[12.5px] leading-relaxed ink-2">{step.summary}</p>
 
-        <ul className="mt-2.5 space-y-1.5 text-[11.5px] ink-2">
+        <ul className="mt-2.5 space-y-1.5 text-[13px] sm:text-[11.5px] ink-2">
           {step.highlights.map((item) => (
             <li key={item} className="flex items-start gap-2 leading-snug">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500/80" />
+              <span className="mt-2 sm:mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500/80" />
               <span>{item}</span>
             </li>
           ))}
@@ -410,9 +410,9 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
               <button
                 type="button"
                 onClick={() => onTryAction(step.tryActionId!)}
-                className="liquid-pill inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold ink-1 cursor-pointer"
+                className="liquid-pill inline-flex min-h-[42px] sm:min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 sm:px-3 py-2 sm:py-1.5 text-[13px] sm:text-xs font-semibold ink-1 cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5 ink-2" />
+                <Sparkles className="w-4 h-4 sm:w-3.5 sm:h-3.5 ink-2" />
                 {actionLabel}
               </button>
             )}
@@ -421,11 +421,11 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
                 href={repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="surface-chip inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+                className="surface-chip inline-flex min-h-[42px] sm:min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 sm:px-3 py-2 sm:py-1.5 text-[13px] sm:text-xs font-medium ink-1 cursor-pointer"
               >
-                <Compass className="w-3.5 h-3.5 text-emerald-500" />
+                <Compass className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-500" />
                 Deploy on GitHub
-                <ExternalLink className="w-3 h-3 ink-3" />
+                <ExternalLink className="w-4 h-4 sm:w-3 sm:h-3 ink-3" />
               </a>
             )}
           </div>
@@ -437,7 +437,7 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-[34px] px-1 text-xs font-medium ink-3 hover:ink-1 cursor-pointer"
+          className="min-h-[42px] sm:min-h-[34px] px-2 sm:px-1 text-[13px] sm:text-xs font-medium ink-3 hover:ink-1 cursor-pointer"
         >
           {isLast ? 'Finish Tour' : 'Explore Freely'}
         </button>
@@ -447,17 +447,17 @@ export const DemoTourGuide: React.FC<DemoTourGuideProps> = ({
             type="button"
             disabled={isFirst}
             onClick={() => onSelectStep(safeIndex - 1)}
-            className="surface-chip inline-flex min-h-[36px] items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-medium ink-2 hover:ink-1 disabled:opacity-35 cursor-pointer disabled:cursor-default"
+            className="surface-chip inline-flex min-h-[42px] sm:min-h-[36px] items-center gap-1 rounded-xl px-3.5 sm:px-3 py-2 sm:py-1.5 text-[13px] sm:text-xs font-medium ink-2 hover:ink-1 disabled:opacity-35 cursor-pointer disabled:cursor-default"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Prev
+            <ArrowLeft className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Prev
           </button>
           <button
             type="button"
             onClick={() => (isLast ? onClose() : onSelectStep(safeIndex + 1))}
-            className="liquid-pill inline-flex min-h-[36px] items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold ink-1 cursor-pointer"
+            className="liquid-pill inline-flex min-h-[42px] sm:min-h-[36px] items-center gap-1 rounded-xl px-4 sm:px-3.5 py-2 sm:py-1.5 text-[13px] sm:text-xs font-semibold ink-1 cursor-pointer"
           >
             {isLast ? 'Done' : 'Next'}
-            {!isLast && <ArrowRight className="w-3.5 h-3.5" />}
+            {!isLast && <ArrowRight className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
           </button>
         </div>
       </div>

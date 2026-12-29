@@ -473,7 +473,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectHostFilter(null)}
-                className={`rounded-xl px-3 py-1.5 text-xs sm:text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
+                className={`min-h-[40px] sm:min-h-0 rounded-xl px-3.5 sm:px-3 py-2 sm:py-1.5 text-xs sm:text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
                   selectedHostFilter === null ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
                 }`}
               >
@@ -484,7 +484,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                   key={s.id}
                   type="button"
                   onClick={() => onSelectHostFilter(selectedHostFilter === s.id ? null : s.id)}
-                  className={`rounded-xl px-3 py-1.5 text-xs sm:text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
+                  className={`min-h-[40px] sm:min-h-0 rounded-xl px-3.5 sm:px-3 py-2 sm:py-1.5 text-xs sm:text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
                     selectedHostFilter === s.id ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
                   }`}
                 >
@@ -505,7 +505,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => setCategory(cat.id)}
-                  className={`rounded-full px-3 py-1.5 text-xs sm:text-[11px] font-medium transition cursor-pointer border shrink-0 whitespace-nowrap ${
+                  className={`min-h-[40px] sm:min-h-0 rounded-full px-3.5 sm:px-3 py-2 sm:py-1.5 text-xs sm:text-[11px] font-medium transition cursor-pointer border shrink-0 whitespace-nowrap ${
                     category === cat.id
                       ? 'liquid-pill ink-1'
                       : 'border-transparent surface-chip ink-2 hover:ink-1'
@@ -532,11 +532,11 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                       sections.map((s) => s.id),
                     )
                   }
-                  className="surface-chip inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs sm:text-[11px] font-medium ink-2 hover:ink-1 transition cursor-pointer whitespace-nowrap"
+                  className="surface-chip inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-full border px-3.5 sm:px-3 py-1.5 sm:py-1 text-xs sm:text-[11px] font-medium ink-2 hover:ink-1 transition cursor-pointer whitespace-nowrap"
                   title={allCollapsed ? 'Expand all app sections' : 'Collapse all app sections'}
                 >
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-150 ${allCollapsed ? '-rotate-90' : ''}`}
+                    className={`w-4 h-4 sm:w-3.5 sm:h-3.5 transition-transform duration-150 ${allCollapsed ? '-rotate-90' : ''}`}
                   />
                   {allCollapsed ? 'Expand all' : 'Collapse all'}
                 </button>
@@ -554,12 +554,12 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                     setSelectMode(true);
                   }
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition cursor-pointer whitespace-nowrap ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-full border px-3.5 sm:px-3 py-1.5 sm:py-1 text-xs sm:text-[11px] font-medium transition cursor-pointer whitespace-nowrap ${
                   showingSelection ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
                 }`}
                 title="Select multiple apps to stop, start, restart, or open logs together"
               >
-                <CheckSquare className="w-3 h-3" />
+                <CheckSquare className="w-4 h-4 sm:w-3 sm:h-3" />
                 {selectedTargets.length > 0 ? `Selected (${selectedTargets.length})` : 'Select'}
               </button>
             )}
@@ -567,12 +567,12 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
               <button
                 type="button"
                 onClick={() => setShowUnmapped((s) => !s)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition cursor-pointer whitespace-nowrap ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-full border px-3.5 sm:px-3 py-1.5 sm:py-1 text-xs sm:text-[11px] font-medium transition cursor-pointer whitespace-nowrap ${
                   showUnmapped ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
                 }`}
                 title="Headless / infrastructure containers not shown as Web Apps"
               >
-                <PackagePlus className="w-3 h-3" />
+                <PackagePlus className="w-4 h-4 sm:w-3 sm:h-3" />
                 Infra ({unmappedContainers.length})
               </button>
             )}
@@ -596,7 +596,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
               );
               return (
                 <span
-                  className="surface-chip inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-[11px] font-mono tabular-nums shrink-0 whitespace-nowrap"
+                  className="surface-chip inline-flex min-h-[38px] sm:min-h-0 items-center gap-2 rounded-full px-3 sm:px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px] font-mono tabular-nums shrink-0 whitespace-nowrap"
                   title={`${summaryStats.healthy} full telemetry · ${Math.max(0, summaryStats.reachable - summaryStats.healthy)} reachable awaiting API token · ${summaryStats.down} down`}
                 >
                   <svg viewBox="0 0 16 16" className="w-4 h-4 shrink-0" aria-hidden="true">
@@ -632,14 +632,14 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
           </div>
 
           <div className="relative min-w-0 w-full sm:w-56 lg:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ink-3" />
+            <Search className="pointer-events-none absolute left-3.5 sm:left-3 top-1/2 -translate-y-1/2 w-4 h-4 ink-3" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Filter apps..."
               aria-label="Filter apps"
-              className="glass-input w-full rounded-xl pl-10 pr-3 py-2 text-xs ink-1 placeholder:opacity-50"
+              className="glass-input min-h-[44px] sm:min-h-0 w-full rounded-xl pl-10 pr-3.5 sm:pr-3 py-2.5 sm:py-2 text-base sm:text-xs ink-1 placeholder:opacity-50"
             />
           </div>
         </div>
@@ -655,17 +655,17 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
             aria-modal="true"
             aria-label={pendingConfirm.label}
             onClick={(e) => e.stopPropagation()}
-            className="glass-popover w-full max-w-sm rounded-3xl border border-amber-400/35 p-5 text-xs space-y-4 shadow-2xl"
+            className="glass-popover w-full max-w-sm rounded-3xl border border-amber-400/35 p-5 text-[13px] sm:text-xs space-y-4 shadow-2xl"
           >
             <div className="space-y-1">
-              <p className="text-sm font-semibold ink-1">{pendingConfirm.label}</p>
+              <p className="text-base sm:text-sm font-semibold ink-1">{pendingConfirm.label}</p>
               <p className="ink-2">{pendingConfirm.detail}</p>
             </div>
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setPendingConfirm(null)}
-                className="surface-chip rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+                className="surface-chip min-h-[44px] sm:min-h-0 rounded-full px-5 sm:px-3.5 py-2.5 sm:py-1.5 text-sm sm:text-xs font-medium ink-1 cursor-pointer"
               >
                 Cancel
               </button>
@@ -676,7 +676,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                   setPendingConfirm(null);
                   void action();
                 }}
-                className="pill-err rounded-full border px-4 py-1.5 text-xs font-semibold cursor-pointer"
+                className="pill-err min-h-[44px] sm:min-h-0 rounded-full border px-5 sm:px-4 py-2.5 sm:py-1.5 text-sm sm:text-xs font-semibold cursor-pointer"
               >
                 Confirm
               </button>
@@ -687,7 +687,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
 
       {controlFeedback && (
         <div
-          className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-2 text-xs ${
+          className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 sm:py-2 text-[13px] sm:text-xs ${
             controlFeedback.tone === 'err' ? 'pill-err' : 'pill-ok'
           }`}
         >
@@ -696,9 +696,9 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
             type="button"
             onClick={() => setControlFeedback(null)}
             aria-label="Dismiss status message"
-            className="rounded-lg p-0.5 opacity-80 hover:opacity-100 cursor-pointer"
+            className="flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-xl sm:rounded-lg p-2 sm:p-0.5 opacity-80 hover:opacity-100 cursor-pointer shrink-0"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
           </button>
         </div>
       )}
@@ -708,20 +708,20 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
         <div className="glass-tile animate-panel-in rounded-[22px] p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-xs font-semibold ink-1">
+              <h3 className="text-sm sm:text-xs font-semibold ink-1">
                 Headless & Infra Containers ({unmappedContainers.length})
               </h3>
-              <p className="text-[11px] ink-3">
+              <p className="text-xs sm:text-[11px] ink-3">
                 Background databases, caches, and agents excluded from Apps cards. Copy a YAML snippet if you want to promote one.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowUnmapped(false)}
-              className="surface-chip rounded-lg p-1 ink-3 hover:ink-1 cursor-pointer"
+              className="surface-chip flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-xl sm:rounded-lg p-2 sm:p-1 ink-3 hover:ink-1 cursor-pointer shrink-0"
               aria-label="Close unmapped containers drawer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-5 h-5 sm:w-3.5 sm:h-3.5" />
             </button>
           </div>
 
@@ -740,27 +740,27 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
               return (
                 <div
                   key={c.id}
-                  className="surface-chip flex items-center justify-between gap-2.5 rounded-xl px-3 py-2"
+                  className="surface-chip flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 rounded-xl p-3.5 sm:px-3 sm:py-2"
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotClass}`} />
-                      <span className="truncate text-xs font-semibold ink-1">{c.name}</span>
+                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+                      <span className={`h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full shrink-0 ${dotClass}`} />
+                      <span className="truncate text-[13px] sm:text-xs font-semibold ink-1">{c.name}</span>
                       {!isRunning && (
-                        <span className="rounded-full border px-1.5 py-0 text-[11px] font-medium surface-chip ink-3 shrink-0 capitalize">
+                        <span className="rounded-full border px-2 sm:px-1.5 py-0.5 sm:py-0 text-xs sm:text-[11px] font-medium surface-chip ink-3 shrink-0 capitalize">
                           {c.state === 'unknown' ? 'stopped' : c.state}
                         </span>
                       )}
-                      <span className="surface-chip rounded px-1.5 py-0.5 font-mono text-[11px] ink-3">
+                      <span className="surface-chip rounded px-2 sm:px-1.5 py-0.5 font-mono text-xs sm:text-[11px] ink-3">
                         {privacy.redactHostName(c.serverId, c.serverId)}
                       </span>
                     </div>
-                    <div className="mt-0.5 truncate font-mono text-[11px] ink-3">
+                    <div className="mt-1 sm:mt-0.5 truncate font-mono text-xs sm:text-[11px] ink-3">
                       {meta.category}
                       {port ? ` · :${port}` : ''} · {c.image}
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-1.5 sm:gap-1 shrink-0">
                     {onControlContainers && (
                       <button
                         type="button"
@@ -771,44 +771,46 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                             isRunning ? 'stop' : 'start',
                           )
                         }
-                        className={`surface-chip rounded-lg p-1.5 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                        className={`surface-chip inline-flex min-h-[40px] sm:min-h-0 min-w-[40px] sm:min-w-0 items-center justify-center gap-1.5 rounded-xl sm:rounded-lg px-3 sm:p-1.5 text-xs font-medium transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                           isRunning
-                            ? 'ink-3 hover:bg-rose-500/15 hover:text-rose-400'
-                            : 'ink-3 hover:bg-emerald-500/15 hover:text-emerald-400'
+                            ? 'ink-2 sm:ink-3 hover:bg-rose-500/15 hover:text-rose-400'
+                            : 'ink-2 sm:ink-3 hover:bg-emerald-500/15 hover:text-emerald-400'
                         }`}
                         title={readOnly ? 'Disabled in READ_ONLY mode' : isRunning ? `Stop ${c.name}` : `Start ${c.name}`}
                         aria-label={isRunning ? `Stop ${c.name}` : `Start ${c.name}`}
                       >
                         {isBusy ? (
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                          <RefreshCw className="w-4 h-4 sm:w-3.5 sm:h-3.5 animate-spin" />
                         ) : isRunning ? (
-                          <Square className="w-3 h-3 fill-current" />
+                          <Square className="w-4 h-4 sm:w-3 sm:h-3 fill-current" />
                         ) : (
-                          <Play className="w-3.5 h-3.5 fill-current" />
+                          <Play className="w-4 h-4 sm:w-3.5 sm:h-3.5 fill-current" />
                         )}
+                        <span className="sm:hidden">{isRunning ? 'Stop' : 'Start'}</span>
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => onOpenLogs(c.serverId, c.name)}
-                      className="surface-chip rounded-lg p-1.5 ink-3 hover:ink-1 cursor-pointer"
+                      className="surface-chip inline-flex min-h-[40px] sm:min-h-0 min-w-[40px] sm:min-w-0 items-center justify-center gap-1.5 rounded-xl sm:rounded-lg px-3 sm:p-1.5 text-xs font-medium ink-2 sm:ink-3 hover:ink-1 cursor-pointer"
                       title={`Logs for ${c.name}`}
                     >
-                      <ScrollText className="w-3.5 h-3.5" />
+                      <ScrollText className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                      <span className="sm:hidden">Logs</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => void copyYaml(c)}
-                      className="liquid-pill inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium cursor-pointer"
+                      className="liquid-pill inline-flex min-h-[40px] sm:min-h-0 items-center justify-center gap-1.5 sm:gap-1 rounded-xl sm:rounded-lg px-3.5 sm:px-2 py-2 sm:py-1 text-xs font-medium cursor-pointer"
                       title="Copy service YAML snippet"
                     >
                       {isCopied ? (
                         <>
-                          <Check className="w-3 h-3 text-emerald-400" /> Copied
+                          <Check className="w-4 h-4 sm:w-3 sm:h-3 text-emerald-400" /> Copied
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3 h-3" /> YAML
+                          <Copy className="w-4 h-4 sm:w-3 sm:h-3" /> YAML
                         </>
                       )}
                     </button>
@@ -832,7 +834,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                 setCategory('all');
                 onSearchChange('');
               }}
-              className="liquid-pill rounded-full px-3 py-1 text-xs font-medium cursor-pointer"
+              className="liquid-pill min-h-[40px] sm:min-h-0 rounded-full px-4 sm:px-3 py-2 sm:py-1 text-xs font-medium cursor-pointer"
             >
               Reset filters
             </button>
@@ -863,11 +865,11 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                   aria-controls={`app-section-${section.id}`}
                   onClick={() => toggleSection(section.id)}
                   disabled={isSearching}
-                  className="group flex flex-1 min-w-0 items-center gap-2.5 py-1.5 text-left cursor-pointer disabled:cursor-default"
+                  className="group flex flex-1 min-w-0 min-h-[44px] sm:min-h-0 items-center gap-2.5 py-2 sm:py-1.5 text-left cursor-pointer disabled:cursor-default"
                 >
                   <ChevronDown
                     aria-hidden="true"
-                    className={`w-4 h-4 shrink-0 ink-3 group-hover:ink-1 transition-transform duration-150 ease-[var(--ease-out)] ${
+                    className={`w-5 h-5 sm:w-4 sm:h-4 shrink-0 ink-3 group-hover:ink-1 transition-transform duration-150 ease-[var(--ease-out)] ${
                       isCollapsed ? '-rotate-90' : ''
                     }`}
                   />
@@ -876,7 +878,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                   </h2>
                   <div className="h-px flex-1 bg-white/[0.07]" />
                   {isCollapsed && sectionIssueCount > 0 && (
-                    <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums">
+                    <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs sm:text-[11px] font-medium tabular-nums">
                       {sectionIssueCount} issue{sectionIssueCount === 1 ? '' : 's'}
                     </span>
                   )}
@@ -902,14 +904,14 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                               ? `Start all ${st.total} media-stack containers`
                               : `Stop all ${st.total} media-stack containers`
                         }
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium transition cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap ${
+                        className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-full border px-3.5 sm:px-2.5 py-1.5 sm:py-0.5 text-xs sm:text-[11px] font-medium transition cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap ${
                           st.killed ? 'pill-ok hover:brightness-110' : 'pill-err hover:brightness-110'
                         }`}
                       >
                         {busy ? (
-                          <RefreshCw className="w-3 h-3 animate-spin" />
+                          <RefreshCw className="w-4 h-4 sm:w-3 sm:h-3 animate-spin" />
                         ) : (
-                          <Power className="w-3 h-3" />
+                          <Power className="w-4 h-4 sm:w-3 sm:h-3" />
                         )}
                         {busy
                           ? st.killed
@@ -989,7 +991,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                         if (showingSelection && cKey) toggleSelectKey(cKey);
                       }}
                       className={`glass-tile card-interactive group relative overflow-hidden rounded-xl ${
-                        compact ? 'p-2.5' : 'px-3.5 py-3'
+                        compact ? 'p-3 sm:p-2.5' : 'px-4 py-3.5 sm:px-3.5 sm:py-3'
                       } flex items-center gap-3 ${showingSelection && cKey ? 'cursor-pointer' : ''} ${
                         isSelected ? 'ring-1 ring-[#6ba8f5]/80' : ''
                       }`}
@@ -1005,13 +1007,13 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                             e.stopPropagation();
                             toggleSelectKey(cKey);
                           }}
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition cursor-pointer ${
+                          className={`flex h-7 w-7 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-lg sm:rounded-md border transition cursor-pointer ${
                             isSelected
                               ? 'border-[#6ba8f5] bg-[#6ba8f5] text-white'
                               : 'border-white/20 surface-chip hover:border-white/40'
                           }`}
                         >
-                          {isSelected && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+                          {isSelected && <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5 stroke-[2.5]" />}
                         </button>
                       )}
 
@@ -1023,7 +1025,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                             e.preventDefault();
                           }
                         }}
-                        className="flex flex-1 items-center gap-3 min-w-0"
+                        className="flex flex-1 items-center gap-3.5 sm:gap-3 min-w-0"
                       >
                         <div className="relative shrink-0">
                           <BrandMark
@@ -1031,36 +1033,36 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                             appId={app.id}
                             containerName={app.containerName}
                             insightType={app.insightConfig?.type}
-                            className={compact ? 'h-10 w-10' : 'h-12 w-12'}
+                            className={compact ? 'h-11 w-11 sm:h-10 sm:w-10' : 'h-12 w-12'}
                             featured={attentionBadge?.label === 'Update'}
                           />
                           <span
                             title={`${status.label}: ${privacy.redactText(status.reason)}`}
-                            className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-canvas,#0a0b0e)] ${status.dotClass}`}
+                            className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 sm:h-2.5 sm:w-2.5 rounded-full border-2 border-[var(--bg-canvas,#0a0b0e)] ${status.dotClass}`}
                           />
                         </div>
 
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="truncate text-sm font-semibold tracking-tight ink-1 transition group-hover:opacity-80">
+                            <span className="truncate text-[15px] sm:text-sm font-semibold tracking-tight ink-1 transition group-hover:opacity-80">
                               {privacy.redactText(app.name)}
                             </span>
                             {attentionBadge && (
                               <span
                                 title={privacy.redactText(attentionBadge.title)}
-                                className={`rounded-full px-2 py-0 text-[10.5px] font-medium shrink-0 ${attentionBadge.className}`}
+                                className={`rounded-full px-2 py-0.5 sm:py-0 text-xs md:text-[10.5px] font-medium shrink-0 ${attentionBadge.className}`}
                               >
                                 {attentionBadge.label}
                               </span>
                             )}
-                            <ArrowUpRight className="w-3.5 h-3.5 ink-3 opacity-0 -translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0 transition shrink-0" />
+                            <ArrowUpRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3 opacity-0 -translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0 transition shrink-0" />
                           </div>
 
-                          <p className="truncate text-xs ink-2 leading-snug">
+                          <p className="truncate text-[13px] sm:text-xs ink-2 leading-snug">
                             {privacy.redactText(status.summary)}
                           </p>
 
-                          <div className="flex items-center gap-1.5 font-mono text-[11px] ink-3 pt-0.5">
+                          <div className="flex items-center gap-1.5 font-mono text-xs sm:text-[11px] ink-3 pt-0.5">
                             <span className="truncate">{privacy.redactHostName(app.serverId, app.serverId)}</span>
                             {health?.latencyMs !== undefined &&
                               health.reachable &&
@@ -1084,9 +1086,9 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                         }}
                         aria-label={`Inspect ${app.name}`}
                         title={`Inspect ${app.name}`}
-                        className="flex [@media(hover:hover)_and_(pointer:fine)]:hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl surface-chip ink-2 active:bg-white/[0.12] cursor-pointer"
+                        className="flex [@media(hover:hover)_and_(pointer:fine)]:hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl surface-chip ink-2 active:bg-white/[0.12] cursor-pointer"
                       >
-                        <ChevronRight className="w-4 h-4" />
+                        <ChevronRight className="w-5 h-5" />
                       </button>
 
                       {/* Side Actions (hover-reveal on desktop keeps subtitles readable) */}
@@ -1173,7 +1175,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
         <div
           role="region"
           aria-label="Selected app actions"
-          className="sticky bottom-3 z-30 mx-auto w-fit max-w-full glass-popover animate-panel-in rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2"
+          className="sticky bottom-3 z-30 mx-auto w-fit max-w-full glass-popover animate-panel-in rounded-2xl px-3 py-2.5 sm:py-2 flex flex-wrap items-center gap-2"
         >
           <span className="text-xs font-semibold ink-1 tabular-nums px-1">
             {selectedTargets.length} selected
@@ -1181,7 +1183,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
           <button
             type="button"
             onClick={() => setSelectedKeys(new Set(selectableTargets.map((t) => t.key)))}
-            className="surface-chip rounded-full px-2.5 py-1 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer"
+            className="surface-chip min-h-[40px] sm:min-h-0 rounded-full px-3.5 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer"
           >
             All ({selectableTargets.length})
           </button>
@@ -1191,7 +1193,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
               setSelectedKeys(new Set());
               setSelectMode(false);
             }}
-            className="surface-chip rounded-full px-2.5 py-1 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer"
+            className="surface-chip min-h-[40px] sm:min-h-0 rounded-full px-3.5 sm:px-2.5 py-2 sm:py-1 text-xs sm:text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer"
           >
             Clear
           </button>
@@ -1201,27 +1203,27 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                 type="button"
                 disabled={anyBatchBusy || readOnly}
                 onClick={() => requestContainerAction(selectedTargets, 'stop', true)}
-                className="pill-err inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                className="pill-err inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-full border px-3.5 sm:px-3 py-2 sm:py-1 text-xs sm:text-[11px] font-semibold cursor-pointer disabled:opacity-50"
               >
-                <Square className="w-3 h-3 fill-current" />
+                <Square className="w-4 h-4 sm:w-3 sm:h-3 fill-current" />
                 Stop
               </button>
               <button
                 type="button"
                 disabled={anyBatchBusy || readOnly}
                 onClick={() => void runContainerAction(selectedTargets, 'start', true)}
-                className="pill-ok inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                className="pill-ok inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-full border px-3.5 sm:px-3 py-2 sm:py-1 text-xs sm:text-[11px] font-semibold cursor-pointer disabled:opacity-50"
               >
-                <Play className="w-3 h-3 fill-current" />
+                <Play className="w-4 h-4 sm:w-3 sm:h-3 fill-current" />
                 Start
               </button>
               <button
                 type="button"
                 disabled={anyBatchBusy || readOnly}
                 onClick={() => requestContainerAction(selectedTargets, 'restart', true)}
-                className="surface-chip inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold ink-1 cursor-pointer disabled:opacity-50"
+                className="surface-chip inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-full px-3.5 sm:px-3 py-2 sm:py-1 text-xs sm:text-[11px] font-semibold ink-1 cursor-pointer disabled:opacity-50"
               >
-                <RotateCw className={`w-3 h-3 ${anyBatchBusy ? 'animate-spin' : ''}`} />
+                <RotateCw className={`w-4 h-4 sm:w-3 sm:h-3 ${anyBatchBusy ? 'animate-spin' : ''}`} />
                 Restart
               </button>
             </>
@@ -1232,9 +1234,9 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
               if (onOpenMultipleLogs) onOpenMultipleLogs(selectedTargets);
               else selectedTargets.forEach((t) => onOpenLogs(t.serverId, t.containerName));
             }}
-            className="liquid-pill inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold cursor-pointer"
+            className="liquid-pill inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 sm:gap-1 rounded-full px-3.5 sm:px-3 py-2 sm:py-1 text-xs sm:text-[11px] font-semibold cursor-pointer"
           >
-            <ScrollText className="w-3 h-3" />
+            <ScrollText className="w-4 h-4 sm:w-3 sm:h-3" />
             Logs
           </button>
         </div>
@@ -1266,17 +1268,17 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                 <a
                   {...privacy.linkProps(app.url)}
                   title={privacy.enabled ? privacy.redactUrl(app.url) : app.url}
-                  className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium"
+                  className="liquid-pill inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium"
                 >
-                  Open Service <ExternalLink className="w-3.5 h-3.5" />
+                  Open Service <ExternalLink className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 </a>
                 {app.altUrl && (
                   <a
                     {...privacy.linkProps(app.altUrl)}
                     title={privacy.enabled ? privacy.redactUrl(app.altUrl) : app.altUrl}
-                    className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1"
+                    className="surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium ink-1"
                   >
-                    Open LAN <ExternalLink className="w-3.5 h-3.5" />
+                    Open LAN <ExternalLink className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   </a>
                 )}
                 {onToggleFavorite && (
@@ -1284,11 +1286,11 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                     type="button"
                     onClick={() => onToggleFavorite(app.id)}
                     aria-label={favSet.has(app.id) ? `Unpin ${app.name}` : `Pin ${app.name}`}
-                    className={`surface-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                    className={`surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3 py-2 sm:py-1.5 text-xs font-medium cursor-pointer ${
                       favSet.has(app.id) ? 'text-amber-400' : 'ink-1'
                     }`}
                   >
-                    <Star className={`w-3.5 h-3.5 ${favSet.has(app.id) ? 'fill-current' : ''}`} />
+                    <Star className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${favSet.has(app.id) ? 'fill-current' : ''}`} />
                     {favSet.has(app.id) ? 'Pinned' : 'Pin'}
                   </button>
                 )}
@@ -1303,14 +1305,14 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                           linked.state === 'running' ? 'stop' : 'start',
                         )
                       }
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50 ${
+                      className={`inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full border px-4 sm:px-3 py-2 sm:py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50 ${
                         linked.state === 'running' ? 'pill-err' : 'pill-ok'
                       }`}
                     >
                       {linked.state === 'running' ? (
-                        <Square className="w-3 h-3 fill-current" />
+                        <Square className="w-4 h-4 sm:w-3 sm:h-3 fill-current" />
                       ) : (
-                        <Play className="w-3 h-3 fill-current" />
+                        <Play className="w-4 h-4 sm:w-3 sm:h-3 fill-current" />
                       )}
                       {linked.state === 'running' ? 'Stop' : 'Start'}
                     </button>
@@ -1323,9 +1325,9 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                           'restart',
                         )
                       }
-                      className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ink-1 cursor-pointer disabled:opacity-50"
+                      className="surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3 py-2 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer disabled:opacity-50"
                     >
-                      <RotateCw className="w-3 h-3" /> Restart
+                      <RotateCw className="w-4 h-4 sm:w-3 sm:h-3" /> Restart
                     </button>
                   </>
                 )}
@@ -1336,21 +1338,21 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                       setInspectApp(null);
                       onOpenLogs(app.serverId, app.containerName!);
                     }}
-                    className="ml-auto surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+                    className="sm:ml-auto surface-chip inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium ink-1 cursor-pointer"
                   >
-                    <ScrollText className="w-3.5 h-3.5" /> Logs
+                    <ScrollText className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Logs
                   </button>
                 )}
               </>
             }
           >
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3 text-[13px] sm:text-xs">
               <div className="surface-chip rounded-xl p-3.5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="ink-3">Health</span>
                   <div className="flex items-center gap-1.5">
                     {app.autoDiscovered && (
-                      <span className="surface-chip rounded-full px-2 py-0.5 text-[11px] font-mono ink-2">
+                      <span className="surface-chip rounded-full px-2 py-0.5 text-xs sm:text-[11px] font-mono ink-2">
                         Auto-discovered
                       </span>
                     )}
@@ -1391,7 +1393,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                 const avgL = Math.round(samples.reduce((a, b) => a + b, 0) / samples.length);
                 return (
                   <div className="surface-chip rounded-xl p-3.5 space-y-2">
-                    <div className="flex items-center justify-between text-[11px]">
+                    <div className="flex items-center justify-between text-xs sm:text-[11px]">
                       <span className="font-medium ink-2">Latency Trend</span>
                       <span className="font-mono ink-3 tabular-nums">
                         {minL}–{maxL}ms · avg {avgL}ms
@@ -1408,14 +1410,14 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
               })()}
 
               {showConfigureSecretCta && (
-                <div className="pill-warn rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-3">
+                <div className="pill-warn rounded-xl border px-3.5 py-3 sm:py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-medium">
+                    <p className="text-[13px] sm:text-xs font-medium">
                       {insight?.status === 'auth-needed'
                         ? 'Telemetry API key not configured'
                         : 'Telemetry credentials rejected'}
                     </p>
-                    <p className="text-[11px] opacity-80 truncate font-mono">{mappedSecretKey}</p>
+                    <p className="text-xs sm:text-[11px] opacity-80 truncate font-mono">{mappedSecretKey}</p>
                   </div>
                   <button
                     type="button"
@@ -1423,9 +1425,9 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                       setInspectApp(null);
                       onConfigureSecret!(app.insightConfig!.type);
                     }}
-                    className="liquid-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shrink-0 cursor-pointer"
+                    className="liquid-pill inline-flex min-h-[40px] sm:min-h-0 items-center justify-center gap-1.5 rounded-full px-4 sm:px-3 py-2 sm:py-1.5 text-xs font-medium shrink-0 cursor-pointer"
                   >
-                    <KeyRound className="w-3.5 h-3.5" />
+                    <KeyRound className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                     Configure API Key →
                   </button>
                 </div>
@@ -1435,7 +1437,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                 <div className="grid grid-cols-2 gap-2.5">
                   {insight.metrics.map((m) => (
                     <div key={m.label} className="surface-chip rounded-xl p-3">
-                      <span className="text-[11px] uppercase tracking-wider ink-3 block">{m.label}</span>
+                      <span className="text-xs sm:text-[11px] uppercase tracking-wider ink-3 block">{m.label}</span>
                       <span className="font-mono text-sm font-semibold ink-1 mt-0.5 block">
                         {privacy.redactText(m.value)}
                       </span>
@@ -1463,7 +1465,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                   {linked.imageUpdate?.status === 'update-available' && (
                     <div className="flex justify-between gap-2">
                       <span className="ink-3">Image Update</span>
-                      <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px]">
+                      <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-xs sm:text-[11px]">
                         {formatImageUpdateLabel(linked.imageUpdate)}
                       </span>
                     </div>
@@ -1472,15 +1474,15 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                     <button
                       type="button"
                       onClick={() => void copyYaml(linked)}
-                      className="mt-2 liquid-pill inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer"
+                      className="mt-2 liquid-pill inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-xl px-3.5 sm:px-3 py-2 sm:py-1.5 text-xs font-medium cursor-pointer"
                     >
                       {copiedYamlId === linked.id ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-400" /> Copied YAML Snippet
+                          <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400" /> Copied YAML Snippet
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5" /> Copy config.yaml Snippet
+                          <Copy className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> Copy config.yaml Snippet
                         </>
                       )}
                     </button>

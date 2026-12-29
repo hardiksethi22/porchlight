@@ -7,7 +7,7 @@ import type { AuditHistoryEntry } from '../../../../shared/types';
  */
 const W = 640;
 const H = 176;
-const PAD = { top: 16, right: 14, bottom: 30, left: 34 };
+const PAD = { top: 16, right: 14, bottom: 32, left: 38 };
 
 function shortRunId(runId: string): string {
   const match = /(\d+)$/.exec(runId);
@@ -29,7 +29,7 @@ export function AuditTrendChart({ history }: { history: AuditHistoryEntry[] }) {
 
   if (runs.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-[var(--surface-border-strong)] px-4 py-6 text-center text-[11.5px] ink-3">
+      <div className="rounded-xl border border-dashed border-[var(--surface-border-strong)] px-4 py-6 text-center text-[13px] sm:text-[11.5px] ink-3">
         No completed runs yet. Re-check a node to start the trend.
       </div>
     );
@@ -84,7 +84,7 @@ export function AuditTrendChart({ history }: { history: AuditHistoryEntry[] }) {
                 y={y + 3.5}
                 textAnchor="end"
                 className="font-mono"
-                fontSize="10"
+                fontSize="12"
                 fill="var(--audit-axis)"
               >
                 {t}
@@ -171,7 +171,7 @@ export function AuditTrendChart({ history }: { history: AuditHistoryEntry[] }) {
                 y={H - 10}
                 textAnchor="middle"
                 className="font-mono"
-                fontSize="10.5"
+                fontSize="12"
                 fontWeight={isLatest ? 700 : 500}
                 fill={isActive || isLatest ? 'var(--ink-2)' : 'var(--audit-axis)'}
               >
@@ -231,15 +231,15 @@ export function AuditTrendChart({ history }: { history: AuditHistoryEntry[] }) {
           }}
           role="status"
         >
-          <div className="font-mono text-[11px] font-semibold ink-1">{active.runId}</div>
-          <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 font-mono text-[10.5px] ink-2">
+          <div className="font-mono text-xs sm:text-[11px] font-semibold ink-1">{active.runId}</div>
+          <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 font-mono text-[11px] ink-2">
             <span>Critical {active.counts.crit}</span>
             <span>Warn {active.counts.warn}</span>
             <span>Pass {active.counts.pass}</span>
             <span>Info {active.counts.info}</span>
           </div>
           {active.diff && (active.diff.deltaCrit !== 0 || active.diff.deltaPass !== 0) && (
-            <div className="mt-1 border-t border-[var(--surface-border)] pt-1 font-mono text-[10px] ink-2">
+            <div className="mt-1 border-t border-[var(--surface-border)] pt-1 font-mono text-[11px] ink-2">
               {active.diff.deltaCrit !== 0 &&
                 `ΔCrit ${active.diff.deltaCrit > 0 ? '+' : ''}${active.diff.deltaCrit} · `}
               {(active.diff.deltaPass ?? 0) !== 0 &&

@@ -55,32 +55,32 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
 
   return (
     <div className="liquid-glass-subtle rounded-2xl overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-2.5 text-[11px] ink-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3 sm:py-2.5 text-xs sm:text-[11px] ink-3">
         <span>
           Source (row) → Destination (column) · What your ACLs and grants permit, not observed traffic. Shield icons
           mark isolation probes that actually ran. Click a cell for matching rules and evidence.
         </span>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px]">Full *:*</span>
-          <span className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px]">Scoped Ports</span>
-          <span className="pill-err shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px]">Denied by policy</span>
-          <span className="surface-chip shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px]">Unverified (no policy)</span>
-          <span className="surface-chip shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px]">? Conditional (posture / inferred role)</span>
-          <span className="surface-chip shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
+          <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-0.5 text-xs sm:text-[11px]">Full *:*</span>
+          <span className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-0.5 text-xs sm:text-[11px]">Scoped Ports</span>
+          <span className="pill-err shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-0.5 text-xs sm:text-[11px]">Denied by policy</span>
+          <span className="surface-chip shrink-0 whitespace-nowrap rounded-full px-2.5 sm:px-2 py-0.5 text-xs sm:text-[11px]">Unverified (no policy)</span>
+          <span className="surface-chip shrink-0 whitespace-nowrap rounded-full px-2.5 sm:px-2 py-0.5 text-xs sm:text-[11px]">? Conditional (posture / inferred role)</span>
+          <span className="surface-chip shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2.5 sm:px-2 py-0.5 text-xs sm:text-[11px]">
+            <ShieldCheck className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-300" aria-hidden="true" />
             Probe matched expectation
           </span>
-          <span className="surface-chip shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]">
-            <ShieldAlert className="w-3.5 h-3.5 text-rose-300" aria-hidden="true" />
+          <span className="surface-chip shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2.5 sm:px-2 py-0.5 text-xs sm:text-[11px]">
+            <ShieldAlert className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-rose-300" aria-hidden="true" />
             Probe contradicts expectation
           </span>
           {hasPacketFilter && (
-            <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px]">
+            <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-0.5 font-mono text-xs sm:text-[11px]">
               PF verified
             </span>
           )}
           {hasDrift && (
-            <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px]">
+            <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2.5 sm:px-2 py-0.5 font-mono text-xs sm:text-[11px]">
               Drift vs PF
             </span>
           )}
@@ -88,7 +88,7 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
       </div>
 
       {/* Compact mobile Source -> Dest card list */}
-      <div className="sm:hidden p-3 space-y-2.5">
+      <div className="sm:hidden p-3.5 space-y-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {([
             { id: 'all', label: 'All' },
@@ -101,7 +101,7 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
               type="button"
               aria-pressed={mobileFilter === f.id}
               onClick={() => setMobileFilter(f.id)}
-              className={`rounded-full px-3 py-1.5 min-h-[34px] text-xs font-medium cursor-pointer ${
+              className={`rounded-full px-3.5 py-2 min-h-[40px] text-xs font-medium cursor-pointer ${
                 mobileFilter === f.id ? 'liquid-pill ink-1' : 'surface-chip ink-3'
               }`}
             >
@@ -109,9 +109,9 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
             </button>
           ))}
         </div>
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           {mobileEntries.length === 0 ? (
-            <p className="py-4 text-center text-xs ink-3">No matching peer pairs.</p>
+            <p className="py-4 text-center text-[13px] ink-3">No matching peer pairs.</p>
           ) : (
             mobileEntries.map(({ key, cell, srcPeer, dstPeer }) => {
               const selected = selectedCellKey === key;
@@ -129,7 +129,7 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => onSelectCell(cell, srcPeer, dstPeer)}
-                  className={`w-full min-h-[44px] rounded-xl border px-3 py-2.5 text-left text-xs flex items-center justify-between gap-2 cursor-pointer ${style} ${
+                  className={`w-full min-h-[52px] rounded-xl border px-3.5 py-3 text-left text-[13px] flex items-center justify-between gap-2.5 cursor-pointer ${style} ${
                     selected ? 'ring-1 ring-white/60' : ''
                   }`}
                 >
@@ -137,7 +137,7 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
                     {privacy.redactHostName(srcPeer.nodeId || srcPeer.id, srcPeer.hostName)} →{' '}
                     {privacy.redactHostName(dstPeer.nodeId || dstPeer.id, dstPeer.hostName)}
                   </span>
-                  <span className="font-mono text-[10.5px] shrink-0">
+                  <span className="rounded-full bg-black/25 px-2.5 py-0.5 font-mono text-xs shrink-0 whitespace-nowrap">
                     {cell.access === 'full'
                       ? '*:*'
                       : cell.access === 'scoped'
@@ -159,7 +159,7 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
         <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-[var(--surface-border)] bg-[var(--surface-panel-header)]">
-              <th className="sticky left-0 z-20 bg-[var(--surface-chrome)] backdrop-blur-md px-3.5 py-2.5 text-[10.5px] font-semibold uppercase tracking-wider ink-3 border-r border-[var(--surface-border)]">
+              <th className="sticky left-0 z-20 bg-[var(--surface-chrome)] backdrop-blur-md px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-wider ink-3 border-r border-[var(--surface-border)]">
                 Source \ Dest
               </th>
               {peerIds.map((dstId) => {
@@ -171,7 +171,7 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
                   >
                     <div>{p ? privacy.redactHostName(p.nodeId || p.id, p.hostName) : dstId}</div>
                     {p && (
-                      <div className="font-mono text-[10px] font-normal ink-3">
+                      <div className="font-mono text-[11px] font-normal ink-3">
                         {privacy.redactIp(p.tailscaleIp)}
                       </div>
                     )}
@@ -188,7 +188,7 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
                 <tr key={`row-${srcId}`} className="hover:bg-white/[0.015]">
                   <th className="sticky left-0 z-10 bg-[var(--surface-chrome)] backdrop-blur-md px-3.5 py-2.5 font-semibold ink-1 whitespace-nowrap border-r border-[var(--surface-border)]">
                     <div>{privacy.redactHostName(srcPeer.nodeId || srcPeer.id, srcPeer.hostName)}</div>
-                    <div className="font-mono text-[10px] font-normal ink-3">
+                    <div className="font-mono text-[11px] font-normal ink-3">
                       {srcPeer.tags.length > 0 ? srcPeer.tags.join(', ') : privacy.redactIp(srcPeer.tailscaleIp)}
                     </div>
                   </th>
@@ -240,7 +240,7 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
                         >
                           <span className="sr-only">{srcLabel} to {dstLabel}: </span>
                           <div className="flex items-center justify-between gap-1.5">
-                            <span className="inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold">
+                            <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold">
                               {cell.access === 'full' ? (
                                 <>
                                   <Shield className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -274,14 +274,14 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
                               {cell.drift ? (
                                 <span
                                   title={cell.drift}
-                                  className="pill-warn rounded border px-1 font-mono text-[9px] uppercase"
+                                  className="pill-warn rounded border px-1 font-mono text-[11px] uppercase"
                                 >
                                   {' '}Drift<span className="sr-only"> vs PacketFilter</span>
                                 </span>
                               ) : cell.verifiedByPacketFilter ? (
                                 <span
                                   title="Verified against compiled tailscale debug netmap PacketFilter"
-                                  className="surface-chip rounded px-1 font-mono text-[9px] uppercase opacity-90"
+                                  className="surface-chip rounded px-1 font-mono text-[11px] uppercase"
                                 >
                                   {' '}PF<span className="sr-only"> verified</span>
                                 </span>
@@ -303,13 +303,13 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
                               {shownPorts.map((port, idx) => (
                                 <span
                                   key={port}
-                                  className="rounded bg-black/25 px-1 font-mono text-[10px]"
+                                  className="rounded bg-black/25 px-1 font-mono text-[11px]"
                                 >
                                   {' '}{shownPortLabels[idx]}
                                 </span>
                               ))}
                               {hiddenPortCount > 0 && (
-                                <span className="font-mono text-[10px] opacity-80">
+                                <span className="font-mono text-[11px]">
                                   {' '}+{hiddenPortCount}<span className="sr-only"> more</span>
                                 </span>
                               )}
