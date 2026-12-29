@@ -936,7 +936,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                       aria-pressed={isSelected}
                       className={`liquid-glass card-interactive flex w-full flex-col gap-2 rounded-2xl p-3.5 text-left cursor-pointer ${
                         isSelected ? 'ring-2 ring-[var(--focus-ring)] border-[var(--surface-border-strong)]' : ''
-                      } ${!peer.online ? 'opacity-75' : ''}`}
+                      }`}
                     >
                       <div className="flex items-center justify-between gap-2.5 min-w-0">
                         <div className="flex items-center gap-2 min-w-0">
