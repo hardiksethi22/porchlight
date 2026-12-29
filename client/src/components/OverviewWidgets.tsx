@@ -1133,7 +1133,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               <BrandMark name="shield" appId={adguard?.appId || 'adguardhome'} className="h-7 w-7 shrink-0" />
               <h3 className="text-sm font-semibold tracking-tight ink-1 truncate">{title || 'AdGuard DNS'}</h3>
               {adguard?.protectionEnabled !== undefined && (
-                <span className={`rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${adguard.protectionEnabled ? 'pill-ok' : 'pill-warn'}`}>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${adguard.protectionEnabled ? 'pill-ok' : 'pill-warn'}`}>
                   {adguard.protectionEnabled ? 'Protected' : 'Paused'}
                 </span>
               )}

@@ -277,22 +277,22 @@ export const HostDetailDrawer: React.FC<HostDetailDrawerProps> = ({
           <div className="liquid-glass-subtle rounded-2xl divide-y divide-white/[0.06] text-xs overflow-hidden">
             <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5">
               {edge.syncthingRunning !== undefined && (
-                <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${edge.syncthingRunning ? 'pill-ok' : 'pill-err'}`}>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${edge.syncthingRunning ? 'pill-ok' : 'pill-err'}`}>
                   Syncthing {edge.syncthingRunning ? 'Active' : 'Stopped'}
                 </span>
               )}
               {edge.beszelAgentRunning !== undefined && (
-                <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${edge.beszelAgentRunning ? 'pill-ok' : 'pill-err'}`}>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${edge.beszelAgentRunning ? 'pill-ok' : 'pill-err'}`}>
                   Beszel {edge.beszelAgentRunning ? 'Active' : 'Stopped'}
                 </span>
               )}
               {edge.wakeLockActive !== undefined && (
-                <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${edge.wakeLockActive ? 'pill-ok' : 'pill-warn'}`}>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${edge.wakeLockActive ? 'pill-ok' : 'pill-warn'}`}>
                   Wake-Lock {edge.wakeLockActive ? 'Held' : 'Inactive'}
                 </span>
               )}
               {edge.rootGranted !== undefined && (
-                <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${edge.rootGranted ? 'pill-ok' : 'pill-warn'}`}>
+                <span className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${edge.rootGranted ? 'pill-ok' : 'pill-warn'}`}>
                   Root {edge.rootGranted ? 'Magisk' : 'Limited'}
                 </span>
               )}

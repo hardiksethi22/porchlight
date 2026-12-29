@@ -140,6 +140,31 @@ const RetrySchema = z.object({
   channelId: z.string().trim().max(40).optional(),
 });
 
+const RuleKeySchema = z.enum([
+  'hostOffline',
+  'diskSmartFailure',
+  'diskBadSectors',
+  'diskHighUsage',
+  'highTemp',
+  'lowBattery',
+  'appDown',
+  'frigateDegraded',
+  'containerUnhealthy',
+  'containerUpdatesDigest',
+  'packetFilterDrift',
+  'tailscaleKeyExpiry',
+  'failedJobs',
+  'auditCritical',
+]);
+
+const TestAlertSchema = z.object({
+  ruleKey: RuleKeySchema.optional(),
+  severity: z.enum(['info', 'warning', 'critical', 'recovery']).optional(),
+  title: z.string().trim().min(1).max(120).optional(),
+  message: z.string().trim().min(1).max(500).optional(),
+  channelId: ChannelIdSchema.optional(),
+});
+
 async function validateChannelInput(
   kind: z.infer<typeof ChannelKindSchema>,
   fields: { endpoint?: string; topic?: string; chatId?: string; secret?: string },
@@ -501,16 +526,53 @@ export function registerNotificationRoutes(
       res.status(403).json({ error: 'Notification test sends disabled in READ_ONLY mode' });
       return;
     }
+    const parsed = TestAlertSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid test notification payload' });
+      return;
+    }
     if (isReqDemo(req)) {
       res.json({ ok: true, demoMode: true, snapshot: buildDemoNotificationsSnapshot() });
       return;
     }
+    const { ruleKey, severity, title, message, channelId } = parsed.data;
+    const eventTitle = title || (ruleKey ? `Porchlight test: ${ruleKey}` : 'Porchlight test alert');
+    const eventMessage =
+      message ||
+      `Test alert${ruleKey ? ` simulating rule "${ruleKey}"` : ''} sent at ${new Date().toISOString()}.`;
+    const eventSeverity = severity ?? 'info';
+
+    if (channelId) {
+      const { channels } = getResolvedChannels();
+      const channel = channels.find((c) => c.id === channelId);
+      if (!channel) {
+        res.status(404).json({ error: 'Channel not found' });
+        return;
+      }
+      const delivery = await dispatchToChannel(channel, {
+        key: ruleKey ? `test:${ruleKey}` : 'test',
+        ruleKey,
+        title: eventTitle,
+        message: eventMessage,
+        severity: eventSeverity,
+        tags: 'bell,white_check_mark',
+      });
+      recordChannelTestResult(channel.id, { ok: delivery.ok, error: delivery.error, latencyMs: delivery.latencyMs });
+      res.json({
+        ok: delivery.ok,
+        delivery,
+        snapshot: buildNotificationsSnapshot(),
+      });
+      return;
+    }
+
     const entry = await dispatchNotification(
       {
-        key: 'test',
-        title: 'Porchlight test alert',
-        message: `Broadcast test sent at ${new Date().toISOString()}.`,
-        severity: 'info',
+        key: ruleKey ? `test:${ruleKey}` : 'test',
+        ruleKey,
+        title: eventTitle,
+        message: eventMessage,
+        severity: eventSeverity,
         tags: 'bell,white_check_mark',
       },
       { force: true },

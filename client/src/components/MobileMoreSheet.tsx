@@ -126,6 +126,13 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
       badge: auditCriticalCount > 0 ? auditCriticalCount : undefined,
       badgeTone: 'err',
     },
+    {
+      id: 'notifications',
+      label: 'Notifications',
+      icon: Bell,
+      badge: unreadNotifications > 0 ? unreadNotifications : undefined,
+      badgeTone: 'err',
+    },
     { id: 'jobs', label: 'Jobs', icon: CalendarClock },
     { id: 'flows', label: 'Flows', icon: GitBranch },
     { id: 'files', label: 'Files', icon: FolderOpen },
@@ -283,12 +290,12 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <h2 className="text-sm font-semibold tracking-tight ink-1">Workspace & Tools</h2>
               {demoMode && (
-                <span className="pill-warn rounded-full border px-2 py-0.5 text-[11px] font-medium">
+                <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium">
                   Demo
                 </span>
               )}
               {readOnly && (
-                <span className="pill-warn inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium">
+                <span className="pill-warn shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium">
                   <Shield className="w-3 h-3" /> Read-Only
                 </span>
               )}

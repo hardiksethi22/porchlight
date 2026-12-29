@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AppWindow,
+  Bell,
   CalendarClock,
   Compass,
   FolderOpen,
@@ -27,6 +28,7 @@ export type LeftNavPage =
   | 'flows'
   | 'tailmesh'
   | 'audit'
+  | 'notifications'
   | 'servers'
   | 'jobs'
   | 'files'
@@ -61,6 +63,7 @@ export const WORKSPACE_NAV_GROUPS: Array<{
     items: [
       { id: 'tailmesh', label: 'Tailmesh', icon: Share2, group: 'network' },
       { id: 'audit', label: 'Security Audit', icon: ShieldAlert, group: 'network' },
+      { id: 'notifications', label: 'Notifications', icon: Bell, group: 'network' },
     ],
   },
   {
@@ -89,10 +92,13 @@ function navBadgeDescription(
     tabsCount: number;
     tailmeshAlertCount: number;
     jobsFailedCount: number;
+    unreadNotifications: number;
   },
 ): string | null {
   if (id === 'audit' && counts.auditCriticalCount > 0)
     return plural(counts.auditCriticalCount, 'critical finding', 'critical findings');
+  if (id === 'notifications' && counts.unreadNotifications > 0)
+    return plural(counts.unreadNotifications, 'unread notification', 'unread notifications');
   if (id === 'servers' && counts.upgradesCount > 0)
     return plural(counts.upgradesCount, 'image update available', 'image updates available');
   if (id === 'terminals' && counts.tabsCount > 0) return plural(counts.tabsCount, 'open tab', 'open tabs');
@@ -113,6 +119,7 @@ interface LeftNavRailProps {
   auditCriticalCount?: number;
   tailmeshAlertCount?: number;
   jobsFailedCount?: number;
+  unreadNotifications?: number;
   activePage: LeftNavPage;
   collapsed: boolean;
   mobileOpen: boolean;
@@ -137,6 +144,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
   auditCriticalCount = 0,
   tailmeshAlertCount = 0,
   jobsFailedCount = 0,
+  unreadNotifications = 0,
   activePage,
   collapsed,
   mobileOpen,
@@ -309,6 +317,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                       tabsCount,
                       tailmeshAlertCount,
                       jobsFailedCount,
+                      unreadNotifications,
                     });
                     return (
                       <button
@@ -334,6 +343,9 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                             {slim && item.id === 'audit' && auditCriticalCount > 0 && (
                               <span aria-hidden="true" className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-rose-400" />
                             )}
+                            {slim && item.id === 'notifications' && unreadNotifications > 0 && (
+                              <span aria-hidden="true" className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-rose-400" />
+                            )}
                             {slim && item.id === 'servers' && upgradesCount > 0 && (
                               <span aria-hidden="true" className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-amber-400" />
                             )}
@@ -354,6 +366,11 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                             {item.id === 'audit' && auditCriticalCount > 0 && (
                               <span aria-hidden="true" className="pill-err shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums">
                                 {auditCriticalCount}
+                              </span>
+                            )}
+                            {item.id === 'notifications' && unreadNotifications > 0 && (
+                              <span aria-hidden="true" className="pill-err shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums">
+                                {unreadNotifications}
                               </span>
                             )}
                             {item.id === 'servers' && upgradesCount > 0 && (

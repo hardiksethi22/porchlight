@@ -60,9 +60,34 @@ export interface NotificationPostRequest {
 export interface NotificationPostResponse {
   ok: boolean;
   status: number;
+  bodyText?: string;
 }
 
 export type NotificationPostFn = (req: NotificationPostRequest) => Promise<NotificationPostResponse>;
+
+const MAX_ERROR_BODY_BYTES = 2048;
+
+export function extractUpstreamErrorDetail(
+  bodyText: string | undefined,
+  secrets: ReadonlyArray<string | undefined>,
+): string {
+  if (!bodyText) return '';
+  const trimmed = bodyText.trim();
+  if (!trimmed) return '';
+  let candidate = '';
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed) as { description?: unknown; error?: unknown; message?: unknown };
+      if (typeof parsed.description === 'string') candidate = parsed.description;
+      else if (typeof parsed.error === 'string') candidate = parsed.error;
+      else if (typeof parsed.message === 'string') candidate = parsed.message;
+    } catch {
+      return '';
+    }
+  }
+  if (!candidate) return '';
+  return redactNotificationSecret(sanitizeNotificationHeader(candidate, 160), secrets);
+}
 
 /**
  * Posts a notification payload over node:http(s) pinned to the previously validated
@@ -110,9 +135,37 @@ export function sendPinnedPostRequest(input: NotificationPostRequest): Promise<N
           : {}),
       },
       (res) => {
-        res.resume();
         const status = res.statusCode ?? 0;
-        resolve({ ok: status >= 200 && status < 300, status });
+        if (status >= 200 && status < 300) {
+          res.resume();
+          resolve({ ok: true, status });
+          return;
+        }
+        const chunks: Buffer[] = [];
+        let total = 0;
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          resolve({
+            ok: false,
+            status,
+            bodyText: total > 0 ? Buffer.concat(chunks).toString('utf8') : undefined,
+          });
+        };
+        res.on('data', (chunk: Buffer) => {
+          if (total < MAX_ERROR_BODY_BYTES) {
+            const remaining = MAX_ERROR_BODY_BYTES - total;
+            chunks.push(chunk.length > remaining ? chunk.subarray(0, remaining) : chunk);
+            total += Math.min(chunk.length, remaining);
+          }
+          if (total >= MAX_ERROR_BODY_BYTES) {
+            res.destroy();
+            done();
+          }
+        });
+        res.on('end', done);
+        res.on('error', done);
       },
     );
 
@@ -320,9 +373,12 @@ export async function dispatchToChannel(
 
     const latencyMs = Date.now() - startedAt;
     if (!res.ok) {
+      const detail = extractUpstreamErrorDetail(res.bodyText, secretsToRedact);
       const error = res.status >= 300 && res.status < 400
         ? `Unexpected redirect (HTTP ${res.status}) blocked`
-        : `HTTP ${res.status}`;
+        : detail
+          ? `HTTP ${res.status}: ${detail}`
+          : `HTTP ${res.status}`;
       logger.warn('[notifications] Delivery failed', {
         channelId: channel.id,
         kind: channel.kind,

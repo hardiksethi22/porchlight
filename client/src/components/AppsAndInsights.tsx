@@ -1367,7 +1367,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                   {linked.imageUpdate?.status === 'update-available' && (
                     <div className="flex justify-between gap-2">
                       <span className="ink-3">Image Update</span>
-                      <span className="pill-warn rounded-full border px-2 py-0.5 font-mono text-[11px]">
+                      <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px]">
                         {formatImageUpdateLabel(linked.imageUpdate)}
                       </span>
                     </div>

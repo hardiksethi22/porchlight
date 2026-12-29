@@ -61,26 +61,26 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
           mark isolation probes that actually ran. Click a cell for matching rules and evidence.
         </span>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="pill-ok rounded-full border px-2 py-0.5 text-[10px]">Full *:*</span>
-          <span className="badge-sky rounded-full border px-2 py-0.5 text-[10px]">Scoped Ports</span>
-          <span className="pill-err rounded-full border px-2 py-0.5 text-[10px]">Denied by policy</span>
-          <span className="surface-chip rounded-full px-2 py-0.5 text-[10px]">Unverified (no policy)</span>
-          <span className="surface-chip rounded-full px-2 py-0.5 text-[10px]">? Conditional (posture / inferred role)</span>
-          <span className="surface-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px]">
+          <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px]">Full *:*</span>
+          <span className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px]">Scoped Ports</span>
+          <span className="pill-err shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px]">Denied by policy</span>
+          <span className="surface-chip shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px]">Unverified (no policy)</span>
+          <span className="surface-chip shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px]">? Conditional (posture / inferred role)</span>
+          <span className="surface-chip shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px]">
             <ShieldCheck className="w-3 h-3 text-emerald-300" aria-hidden="true" />
             Probe matched expectation
           </span>
-          <span className="surface-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px]">
+          <span className="surface-chip shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px]">
             <ShieldAlert className="w-3 h-3 text-rose-300" aria-hidden="true" />
             Probe contradicts expectation
           </span>
           {hasPacketFilter && (
-            <span className="pill-ok rounded-full border px-2 py-0.5 font-mono text-[10px]">
+            <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px]">
               PF verified
             </span>
           )}
           {hasDrift && (
-            <span className="pill-warn rounded-full border px-2 py-0.5 font-mono text-[10px]">
+            <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px]">
               Drift vs PF
             </span>
           )}

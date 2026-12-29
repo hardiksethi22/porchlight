@@ -1118,11 +1118,11 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
                 <h3 className="text-sm sm:text-base font-semibold tracking-tight ink-1">
                   Tailscale Policy & Zero-Trust Blueprint
                 </h3>
-                <span className="badge-sky rounded-full border px-2 py-0.5 font-mono text-[10.5px]">
+                <span className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10.5px]">
                   {policy.source}
                 </span>
                 <span
-                  className={`rounded-full border px-2 py-0.5 font-mono text-[10.5px] ${
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10.5px] ${
                     policy.warnings.length === 0 ? 'pill-ok' : 'pill-warn'
                   }`}
                 >
@@ -1483,32 +1483,39 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {policyTests.map((t) => (
                   <div key={t.index} className="surface-chip rounded-2xl p-3 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold ink-1">
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                      <span
+                        className="min-w-0 truncate font-mono text-xs font-semibold ink-1"
+                        title={`Test #${t.index + 1} · ${privacy.redactText(t.src)}`}
+                      >
                         Test #{t.index + 1} · {privacy.redactText(t.src)}
                       </span>
-                      <span className="pill-ok rounded-full border px-2 py-0.5 font-mono text-[10px]">
+                      <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px]">
                         HuJSON test
                       </span>
                     </div>
                     {t.accept && t.accept.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1 text-[10.5px] font-mono">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                        {t.accept.map((a) => (
-                          <span key={a} className="pill-ok rounded-md border px-1.5 py-0.5">
-                            {privacy.redactText(a)}
-                          </span>
-                        ))}
+                      <div className="flex items-start gap-1.5 text-[10.5px] font-mono">
+                        <CheckCircle2 className="mt-1 w-3 h-3 text-emerald-400 shrink-0" />
+                        <div className="flex flex-wrap gap-1 min-w-0">
+                          {t.accept.map((a) => (
+                            <span key={a} className="pill-ok whitespace-nowrap rounded-md border px-1.5 py-0.5">
+                              {privacy.redactText(a)}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     )}
                     {t.deny && t.deny.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1 text-[10.5px] font-mono">
-                        <ShieldOff className="w-3 h-3 text-rose-400 shrink-0" />
-                        {t.deny.map((d) => (
-                          <span key={d} className="pill-err rounded-md border px-1.5 py-0.5">
-                            {privacy.redactText(d)}
-                          </span>
-                        ))}
+                      <div className="flex items-start gap-1.5 text-[10.5px] font-mono">
+                        <ShieldOff className="mt-1 w-3 h-3 text-rose-400 shrink-0" />
+                        <div className="flex flex-wrap gap-1 min-w-0">
+                          {t.deny.map((d) => (
+                            <span key={d} className="pill-err whitespace-nowrap rounded-md border px-1.5 py-0.5">
+                              {privacy.redactText(d)}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -1573,7 +1580,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
         {inspection && (
           <div className="space-y-3">
             <div className="flex flex-wrap gap-1.5">
-              <span className="badge-sky rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
+              <span className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
                 {inspection.kind}
               </span>
               {inspection.ports?.map((p) => (

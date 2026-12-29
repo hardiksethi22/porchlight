@@ -1100,17 +1100,17 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
                 {selection.cell.cell.conditional ? ' (conditional)' : ''}
               </span>
               {selection.cell.cell.verifiedByPacketFilter && !selection.cell.cell.drift && (
-                <span className="pill-ok rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
+                <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
                   PF verified
                 </span>
               )}
               {selection.cell.cell.drift && (
-                <span className="pill-warn rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
+                <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
                   Drift vs PF
                 </span>
               )}
               {selection.cell.cell.ports.map((p) => (
-                <span key={p} className="badge-sky rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
+                <span key={p} className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
                   {formatTailmeshPort(p)}
                 </span>
               ))}
@@ -1203,7 +1203,7 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
                 {selection.edge.kind}
               </span>
               {selection.edge.ruleType && (
-                <span className="badge-sky rounded-full border px-2.5 py-0.5">
+                <span className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5">
                   {selection.edge.ruleType}
                 </span>
               )}

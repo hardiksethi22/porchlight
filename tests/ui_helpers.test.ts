@@ -36,14 +36,14 @@ import {
 } from '../client/src/utils/integrations.js';
 
 describe('UI Navigation & Container Inspector Helpers', () => {
-  it('groups WORKSPACE_NAV_ITEMS into 3 semantic sections covering all 9 workspace views', () => {
+  it('groups WORKSPACE_NAV_ITEMS into 3 semantic sections covering all 10 workspace views', () => {
     expect(WORKSPACE_NAV_GROUPS.map((g) => g.label)).toEqual([
       'Monitor',
       'Network & Posture',
       'Infrastructure',
     ]);
     expect(WORKSPACE_NAV_GROUPS[0].items.map((i) => i.id)).toEqual(['overview', 'apps', 'flows']);
-    expect(WORKSPACE_NAV_GROUPS[1].items.map((i) => i.id)).toEqual(['tailmesh', 'audit']);
+    expect(WORKSPACE_NAV_GROUPS[1].items.map((i) => i.id)).toEqual(['tailmesh', 'audit', 'notifications']);
     expect(WORKSPACE_NAV_GROUPS[2].items.map((i) => i.id)).toEqual([
       'servers',
       'jobs',
@@ -52,8 +52,8 @@ describe('UI Navigation & Container Inspector Helpers', () => {
     ]);
 
     const ids = WORKSPACE_NAV_ITEMS.map((i) => i.id);
-    expect(ids).toHaveLength(9);
-    expect(new Set(ids).size).toBe(9);
+    expect(ids).toHaveLength(10);
+    expect(new Set(ids).size).toBe(10);
   });
 
   it('resolveContainerNetworkMode treats HostConfig.NetworkMode accurately and guards restart policy literals', () => {

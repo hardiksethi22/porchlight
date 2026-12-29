@@ -88,6 +88,9 @@ const GoblinDiagramModal = React.lazy(() =>
 const NotificationCenter = React.lazy(() =>
   import('./components/notifications/NotificationCenter').then((m) => ({ default: m.NotificationCenter })),
 );
+const NotificationPage = React.lazy(() =>
+  import('./components/notifications/NotificationPage').then((m) => ({ default: m.NotificationPage })),
+);
 const JobsView = React.lazy(() =>
   import('./components/jobs/JobsView').then((m) => ({ default: m.JobsView })),
 );
@@ -785,7 +788,12 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           : 'grid-cols-1 @lg:grid-cols-2 @[51.25rem]:grid-cols-3';
 
   const isDrawerHostedActive =
-    page === 'audit' || page === 'flows' || page === 'jobs' || page === 'files' || page === 'terminals';
+    page === 'audit' ||
+    page === 'notifications' ||
+    page === 'flows' ||
+    page === 'jobs' ||
+    page === 'files' ||
+    page === 'terminals';
 
   const bottomPaddingClass =
     page === 'terminals'
@@ -839,6 +847,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         auditCriticalCount={auditCriticalCount}
         tailmeshAlertCount={tailmeshAlertCount}
         jobsFailedCount={jobsFailedCount}
+        unreadNotifications={unreadNotifications}
         activePage={page}
         collapsed={leftCollapsed}
         mobileOpen={mobileNavOpen}
@@ -1115,6 +1124,19 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                   />
                 )}
 
+                {/* PAGE: NOTIFICATIONS */}
+                {page === 'notifications' && (
+                  <NotificationPage
+                    demoMode={config.demoMode}
+                    staticDemo={staticDemo}
+                    readOnly={config.readOnly}
+                    liveVersion={liveNotification?.seq ?? 0}
+                    knownTargets={knownMuteTargets}
+                    onNavigateSource={handleNavigateNotificationSource}
+                    onUnreadChange={setUnreadNotifications}
+                  />
+                )}
+
                 {/* PAGE: JOBS */}
                 {page === 'jobs' && (
                   <JobsView
@@ -1377,8 +1399,8 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             staticDemo={staticDemo}
             readOnly={config.readOnly}
             liveVersion={liveNotification?.seq ?? 0}
-            knownTargets={knownMuteTargets}
             onNavigateSource={handleNavigateNotificationSource}
+            onOpenFullPage={() => navigate('notifications')}
             onUnreadChange={setUnreadNotifications}
             onClose={() => setNotificationsOpen(false)}
           />

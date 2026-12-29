@@ -1,7 +1,7 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { describe, expect, it } from 'vitest';
-import { sendPinnedPostRequest } from '../server/notifications/dispatch.js';
+import { extractUpstreamErrorDetail, sendPinnedPostRequest } from '../server/notifications/dispatch.js';
 import {
   isBlockedMetadataAddress,
   isInQuietHours,
@@ -187,5 +187,22 @@ describe('header sanitization, secret redaction, HMAC signing, and quiet hours',
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
+  });
+
+  it('extracts and redacts upstream JSON error descriptions safely', () => {
+    const token = '123456789:AAHsuperSecretBotTokenValue12345';
+    expect(
+      extractUpstreamErrorDetail(
+        JSON.stringify({ ok: false, description: "Forbidden: the bot can't send messages to the bot" }),
+        [token],
+      ),
+    ).toBe("Forbidden: the bot can't send messages to the bot");
+    expect(
+      extractUpstreamErrorDetail(
+        JSON.stringify({ error: `invalid token ${token}\r\nX-Evil: 1` }),
+        [token],
+      ),
+    ).toBe('invalid token [redacted] X-Evil: 1');
+    expect(extractUpstreamErrorDetail('<html>502 Bad Gateway</html>', [])).toBe('');
   });
 });

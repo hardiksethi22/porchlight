@@ -417,7 +417,7 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
                   </span>
                 )}
                 {auditResult?.diff && (auditResult.diff.deltaPass ?? 0) !== 0 && (
-                  <span className="pill-ok rounded-full border px-2 py-0.5 font-mono text-[10.5px]">
+                  <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10.5px]">
                     {(auditResult.diff.deltaPass ?? 0) > 0
                       ? `+${auditResult.diff.deltaPass}`
                       : auditResult.diff.deltaPass}{' '}
@@ -769,7 +769,7 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
                         </span>
 
                         {finding.drift === 'new' && !finding.acceptedRisk && finding.severity !== 'pass' && (
-                          <span className="pill-warn rounded-full border px-2 py-0.5 text-[11px] font-semibold">
+                          <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold">
                             New
                           </span>
                         )}

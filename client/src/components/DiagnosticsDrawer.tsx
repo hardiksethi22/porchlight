@@ -199,12 +199,12 @@ export const DiagnosticsDrawer: React.FC<DiagnosticsDrawerProps> = ({
 
           {report && (
             <div className="flex items-center gap-1.5 font-mono text-[11px]">
-              <span className="pill-ok rounded-full border px-2 py-0.5">{report.counts.pass} pass</span>
+              <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5">{report.counts.pass} pass</span>
               {report.counts.warn > 0 && (
-                <span className="pill-warn rounded-full border px-2 py-0.5">{report.counts.warn} warn</span>
+                <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5">{report.counts.warn} warn</span>
               )}
               {report.counts.fail > 0 && (
-                <span className="pill-err rounded-full border px-2 py-0.5">{report.counts.fail} fail</span>
+                <span className="pill-err shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5">{report.counts.fail} fail</span>
               )}
             </div>
           )}

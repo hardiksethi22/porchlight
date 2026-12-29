@@ -252,7 +252,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
             <Box className="w-3.5 h-3.5" />
             Containers ({containers.length})
             {upgradeableContainers.length > 0 && (
-              <span className="pill-warn rounded-full border px-2 py-0.5 font-mono text-[11px] leading-none">
+              <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px] leading-none">
                 {upgradeableContainers.length}
               </span>
             )}

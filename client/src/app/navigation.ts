@@ -5,6 +5,7 @@ export type NavPage =
   | 'flows'
   | 'tailmesh'
   | 'audit'
+  | 'notifications'
   | 'servers'
   | 'jobs'
   | 'files'
@@ -16,6 +17,7 @@ const VALID_PAGES = new Set<NavPage>([
   'flows',
   'tailmesh',
   'audit',
+  'notifications',
   'servers',
   'jobs',
   'files',
@@ -34,6 +36,7 @@ export const PAGE_TITLES: Record<NavPage, string> = {
   flows: 'Flows',
   tailmesh: 'Tailmesh',
   audit: 'Security Audit',
+  notifications: 'Notifications',
   servers: 'Nodes & Disks',
   jobs: 'Jobs',
   files: 'Files',
@@ -47,6 +50,7 @@ export const MOBILE_PAGE_TITLES: Record<NavPage, string> = {
   flows: 'Flows',
   tailmesh: 'Tailmesh',
   audit: 'Audit',
+  notifications: 'Alerts',
   servers: 'Nodes',
   jobs: 'Jobs',
   files: 'Files',
