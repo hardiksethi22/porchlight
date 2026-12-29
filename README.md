@@ -16,6 +16,9 @@ anywhere to redact IPs, hostnames, tailnet names, users, and paths before sharin
 your browser with simulated data: no backend, no sign-up, and nothing it shows is real
 infrastructure. Press `⌘⇧P` / `Ctrl+Shift+P` there to see Privacy Mode.
 
+**[Download the Android APK →](https://github.com/hardiksethi22/porchlight/releases/latest)**
+Signed APK wrapper with strict TLS, persistent sessions, dynamic shortcuts, and a bundled offline demo.
+
 ![Cluster overview](docs/screenshots/overview.png)
 
 - [What it does](#what-it-does)
@@ -78,6 +81,17 @@ and service shown is synthetic.
 | Servers & Disks | Jobs |
 | :---: | :---: |
 | ![Servers and disks](docs/screenshots/servers.png) | ![Jobs](docs/screenshots/jobs.png) |
+
+</details>
+
+<details>
+<summary>Mobile & Android APK screenshots</summary>
+
+Captured at 390×844 (`@2x`) from demo mode (`DEMO_MODE=true`), matching the signed Android APK shell.
+
+| Overview | Apps | Tailmesh | Alerts |
+| :---: | :---: | :---: | :---: |
+| ![Mobile Overview](docs/screenshots/mobile-overview.png) | ![Mobile Apps](docs/screenshots/mobile-apps.png) | ![Mobile Tailmesh](docs/screenshots/mobile-tailmesh.png) | ![Mobile Alerts](docs/screenshots/mobile-notifications.png) |
 
 </details>
 

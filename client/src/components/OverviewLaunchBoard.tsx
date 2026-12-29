@@ -197,9 +197,9 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
                   }}
                   title={`Unpin ${app.name}`}
                   aria-label={`Unpin ${app.name}`}
-                  className="tile-actions absolute top-1.5 left-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-lg surface-chip text-amber-400 cursor-pointer"
+                  className="tile-actions absolute top-1.5 left-1.5 z-10 flex h-8 w-8 sm:h-6 sm:w-6 items-center justify-center rounded-lg surface-chip text-amber-400 cursor-pointer"
                 >
-                  <Star className="w-3 h-3 fill-current" />
+                  <Star className="w-4 h-4 sm:w-3 sm:h-3 fill-current" />
                 </button>
               )}
               {app.containerName && (
@@ -211,9 +211,9 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
                   }}
                   title={`Logs for ${app.name}`}
                   aria-label={`Logs for ${app.name}`}
-                  className="tile-actions absolute top-1.5 right-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-lg surface-chip ink-3 hover:ink-1 cursor-pointer"
+                  className="tile-actions absolute top-1.5 right-1.5 z-10 flex h-8 w-8 sm:h-6 sm:w-6 items-center justify-center rounded-lg surface-chip ink-3 hover:ink-1 cursor-pointer"
                 >
-                  <ScrollText className="w-3 h-3" />
+                  <ScrollText className="w-4 h-4 sm:w-3 sm:h-3" />
                 </button>
               )}
 
@@ -238,11 +238,11 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
                 </div>
 
                 <div className="w-full min-w-0">
-                  <div className="truncate text-[12.5px] font-semibold tracking-tight ink-1">
+                  <div className="truncate text-[13px] sm:text-[12.5px] font-semibold tracking-tight ink-1">
                     {privacy.redactText(app.name)}
                   </div>
                   {datum && (
-                    <div className="text-[11px] font-mono ink-3 truncate tabular-nums">
+                    <div className="text-xs sm:text-[11px] font-mono ink-3 truncate tabular-nums">
                       {datum}
                     </div>
                   )}

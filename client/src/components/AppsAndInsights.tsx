@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   Check,
   CheckSquare,
+  ChevronDown,
   ChevronRight,
   Copy,
   ExternalLink,
@@ -176,6 +177,40 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
   const favSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const [category, setCategory] = useState<'all' | AppCategory>('all');
   const [showUnmapped, setShowUnmapped] = useState(false);
+  const [collapsedSections, setCollapsedSections] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem('porchlight_collapsed_app_sections_v1');
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw) as unknown;
+      return Array.isArray(parsed)
+        ? new Set(parsed.filter((item): item is string => typeof item === 'string'))
+        : new Set();
+    } catch {
+      return new Set();
+    }
+  });
+  const toggleSection = (sectionId: string) => {
+    setCollapsedSections((cur) => {
+      const next = new Set(cur);
+      if (next.has(sectionId)) next.delete(sectionId);
+      else next.add(sectionId);
+      try {
+        localStorage.setItem('porchlight_collapsed_app_sections_v1', JSON.stringify([...next]));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+  const setAllSectionsCollapsed = (collapse: boolean, sectionIds: string[]) => {
+    const next = collapse ? new Set(sectionIds) : new Set<string>();
+    setCollapsedSections(next);
+    try {
+      localStorage.setItem('porchlight_collapsed_app_sections_v1', JSON.stringify([...next]));
+    } catch {
+      // ignore storage errors
+    }
+  };
   const [copiedYamlId, setCopiedYamlId] = useState<string | null>(null);
   const [inspectApp, setInspectApp] = useState<AppConfig | null>(null);
   const [togglingMediaStack, setTogglingMediaStack] = useState<string | null>(null);
@@ -434,11 +469,11 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
         {/* Host Pills + Category Pills */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 min-w-0 lg:flex-1">
           {hostOptions.length > 1 && (
-            <div className="flex flex-nowrap sm:flex-wrap items-center gap-1 overflow-x-auto scrollbar-none pb-0.5 sm:pb-0">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onSelectHostFilter(null)}
-                className={`rounded-xl px-3 py-1.5 text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
+                className={`rounded-xl px-3 py-1.5 text-xs sm:text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
                   selectedHostFilter === null ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
                 }`}
               >
@@ -449,7 +484,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                   key={s.id}
                   type="button"
                   onClick={() => onSelectHostFilter(selectedHostFilter === s.id ? null : s.id)}
-                  className={`rounded-xl px-3 py-1.5 text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
+                  className={`rounded-xl px-3 py-1.5 text-xs sm:text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
                     selectedHostFilter === s.id ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
                   }`}
                 >
@@ -464,13 +499,13 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
           )}
 
           {availableCategories.length > 2 && (
-            <div className="flex flex-nowrap sm:flex-wrap items-center gap-1 overflow-x-auto scrollbar-none pb-0.5 sm:pb-0">
+            <div className="flex flex-wrap items-center gap-1.5">
               {availableCategories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
                   onClick={() => setCategory(cat.id)}
-                  className={`rounded-full px-3 py-1.5 text-[11px] font-medium transition cursor-pointer border shrink-0 whitespace-nowrap ${
+                  className={`rounded-full px-3 py-1.5 text-xs sm:text-[11px] font-medium transition cursor-pointer border shrink-0 whitespace-nowrap ${
                     category === cat.id
                       ? 'liquid-pill ink-1'
                       : 'border-transparent surface-chip ink-2 hover:ink-1'
@@ -483,9 +518,30 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
           )}
         </div>
 
-        {/* Right: Select Toggle + Infra Toggle + Reachability Pill + Search */}
+        {/* Right: Collapse + Select + Infra + Reachability Pill + Search */}
         <div className="lg:ml-auto flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between lg:justify-end min-w-0">
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+            {sections.length > 1 && !searchQuery.trim() && (() => {
+              const allCollapsed = sections.every((s) => collapsedSections.has(s.id));
+              return (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAllSectionsCollapsed(
+                      !allCollapsed,
+                      sections.map((s) => s.id),
+                    )
+                  }
+                  className="surface-chip inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs sm:text-[11px] font-medium ink-2 hover:ink-1 transition cursor-pointer whitespace-nowrap"
+                  title={allCollapsed ? 'Expand all app sections' : 'Collapse all app sections'}
+                >
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-150 ${allCollapsed ? '-rotate-90' : ''}`}
+                  />
+                  {allCollapsed ? 'Expand all' : 'Collapse all'}
+                </button>
+              );
+            })()}
             {selectableTargets.length > 0 && (onControlContainers || onOpenMultipleLogs) && (
               <button
                 type="button"
@@ -691,7 +747,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                       <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotClass}`} />
                       <span className="truncate text-xs font-semibold ink-1">{c.name}</span>
                       {!isRunning && (
-                        <span className="rounded-full border px-1.5 py-0 text-[10px] font-medium surface-chip ink-3 shrink-0 capitalize">
+                        <span className="rounded-full border px-1.5 py-0 text-[11px] font-medium surface-chip ink-3 shrink-0 capitalize">
                           {c.state === 'unknown' ? 'stopped' : c.state}
                         </span>
                       )}
@@ -784,13 +840,50 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
         </div>
       ) : (
         <div className="space-y-5">
-          {sections.map((section) => (
+          {sections.map((section) => {
+            const isSearching = Boolean(searchQuery.trim());
+            const isCollapsed = !isSearching && collapsedSections.has(section.id);
+            const sectionIssueCount = section.items.filter((app) => {
+              const linked = app.containerName
+                ? containerByKey.get(containerKey(app.serverId, app.containerName))
+                : undefined;
+              if (isKilledMediaStackContainer(linked, killedMediaServers)) return false;
+              const h = appHealth[app.id];
+              return Boolean(
+                h && (h.state === 'unreachable' || h.state === 'offline' || h.state === 'degraded' || h.reachable === false),
+              );
+            }).length;
+
+            return (
             <section key={section.id} className="space-y-2.5">
-              <div className="flex items-center gap-3 px-1">
-                <h2 className="text-xs font-semibold uppercase tracking-wider ink-3 shrink-0">
-                  {section.title}
-                </h2>
-                <div className="h-px flex-1 bg-white/[0.07]" />
+              <div className="flex items-center gap-2.5 px-1">
+                <button
+                  type="button"
+                  aria-expanded={!isCollapsed}
+                  aria-controls={`app-section-${section.id}`}
+                  onClick={() => toggleSection(section.id)}
+                  disabled={isSearching}
+                  className="group flex flex-1 min-w-0 items-center gap-2.5 py-1.5 text-left cursor-pointer disabled:cursor-default"
+                >
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`w-4 h-4 shrink-0 ink-3 group-hover:ink-1 transition-transform duration-150 ease-[var(--ease-out)] ${
+                      isCollapsed ? '-rotate-90' : ''
+                    }`}
+                  />
+                  <h2 className="text-xs font-semibold uppercase tracking-wider ink-3 group-hover:ink-1 shrink-0 transition-colors">
+                    {section.title}
+                  </h2>
+                  <div className="h-px flex-1 bg-white/[0.07]" />
+                  {isCollapsed && sectionIssueCount > 0 && (
+                    <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums">
+                      {sectionIssueCount} issue{sectionIssueCount === 1 ? '' : 's'}
+                    </span>
+                  )}
+                  <span className="font-mono text-xs ink-3 shrink-0 tabular-nums">
+                    {section.items.length}
+                  </span>
+                </button>
                 {section.id === 'media' &&
                   onControlStack &&
                   mediaStackStates.map((st) => {
@@ -809,7 +902,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                               ? `Start all ${st.total} media-stack containers`
                               : `Stop all ${st.total} media-stack containers`
                         }
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition cursor-pointer disabled:opacity-50 shrink-0 ${
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium transition cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap ${
                           st.killed ? 'pill-ok hover:brightness-110' : 'pill-err hover:brightness-110'
                         }`}
                       >
@@ -828,12 +921,13 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                       </button>
                     );
                   })}
-                <span className="font-mono text-xs ink-3 shrink-0">
-                  {section.items.length}
-                </span>
               </div>
 
-              <div className="grid grid-cols-1 @md:grid-cols-2 @[52rem]:grid-cols-3 @[78rem]:grid-cols-4 gap-3">
+              {!isCollapsed && (
+              <div
+                id={`app-section-${section.id}`}
+                className="grid grid-cols-1 @md:grid-cols-2 @[52rem]:grid-cols-3 @[78rem]:grid-cols-4 gap-3"
+              >
                 {section.items.map((app) => {
                   const health = appHealth[app.id];
                   const insight = appInsights[app.id];
@@ -1067,8 +1161,10 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                   );
                 })}
               </div>
+              )}
             </section>
-          ))}
+            );
+          })}
         </div>
       )}
 

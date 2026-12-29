@@ -16,6 +16,7 @@ import {
   type NodeProps,
 } from '@xyflow/react';
 import {
+  ArrowLeft,
   CheckCircle2,
   Expand,
   FileCode2,
@@ -32,7 +33,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   ShieldOff,
-  Shrink,
   Sparkles,
   Tag,
   Users,
@@ -234,7 +234,7 @@ const PolicyBlueprintNode: React.FC<NodeProps<Node<PolicyDiagramNodeData>>> = ({
           {data.badges.slice(0, POLICY_MAX_BADGES).map((b, i) => (
             <span
               key={i}
-              className="surface-chip h-5 max-w-full truncate rounded-md px-1.5 font-mono text-[9.5px] leading-[18px] ink-2"
+              className="surface-chip h-5 max-w-full truncate rounded-md px-1.5 font-mono text-[11px] leading-[18px] ink-2"
             >
               {privacy.redactText(b)}
             </span>
@@ -247,7 +247,7 @@ const PolicyBlueprintNode: React.FC<NodeProps<Node<PolicyDiagramNodeData>>> = ({
           {data.attrs.map((attr) => (
             <span
               key={attr}
-              className="badge-peach h-5 shrink-0 rounded-md border px-1.5 font-mono text-[9.5px] leading-[18px]"
+              className="badge-peach h-5 shrink-0 rounded-md border px-1.5 font-mono text-[11px] leading-[18px]"
             >
               attr:{attr}
             </span>
@@ -256,7 +256,7 @@ const PolicyBlueprintNode: React.FC<NodeProps<Node<PolicyDiagramNodeData>>> = ({
       )}
 
       {data.matchedPeers.length > 0 && (
-        <div className="mt-2 h-6 border-t border-[var(--surface-border)] pt-1.5 text-[10px] leading-4 ink-3 truncate">
+        <div className="mt-2 h-6 border-t border-[var(--surface-border)] pt-1.5 text-[11px] leading-4 ink-3 truncate">
           {data.matchedPeers.length} node{data.matchedPeers.length === 1 ? '' : 's'}:{' '}
           <span className="font-mono ink-2">{data.matchedPeers.join(', ')}</span>
         </div>
@@ -411,13 +411,38 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
     return () => mq.removeEventListener('change', sync);
   }, []);
 
+  const fsHistoryRef = React.useRef(false);
+
   useEffect(() => {
-    if (!isFullscreen) return;
+    if (!isFullscreen) {
+      if (fsHistoryRef.current) {
+        fsHistoryRef.current = false;
+        if (typeof window !== 'undefined' && window.history.state?.porchlightFullscreen === 'tailmesh-policy') {
+          window.history.back();
+        }
+      }
+      return;
+    }
+    if (typeof window !== 'undefined' && !fsHistoryRef.current) {
+      fsHistoryRef.current = true;
+      window.history.pushState(
+        { ...(window.history.state || {}), porchlightFullscreen: 'tailmesh-policy' },
+        '',
+      );
+    }
+    const onPop = () => {
+      fsHistoryRef.current = false;
+      setIsFullscreen(false);
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsFullscreen(false);
     };
+    window.addEventListener('popstate', onPop);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [isFullscreen]);
 
   const policy = snapshot.policySummary;
@@ -990,6 +1015,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
 
   const fitKey = `${layerFilter}-${rfNodes.length}-${rfEdges.length}-${isFullscreen ? 'fs' : 'in'}`;
 
+  const staticDiagram = isMobileViewport && !isFullscreen;
   const canvasSection = (
     <div
       className={
@@ -1000,11 +1026,22 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
     >
       {/* Top Frosted Diagram Legend & Fullscreen Bar */}
       <div
-        className={`flex flex-wrap items-center justify-between gap-2 border-b border-[var(--surface-border)] bg-[var(--surface-panel-header)] backdrop-blur-md px-3 py-2 shrink-0 ${
-          isFullscreen ? 'pt-[max(0.5rem,env(safe-area-inset-top,0px))]' : ''
+        className={`flex flex-wrap items-center justify-between gap-2 border-b border-[var(--surface-border)] bg-[var(--surface-chrome)] backdrop-blur-md px-3 py-2.5 shrink-0 ${
+          isFullscreen ? 'pt-[max(0.625rem,env(safe-area-inset-top,0px))]' : ''
         }`}
       >
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium ink-2">
+        <div className="flex items-center gap-2 min-w-0">
+          {isFullscreen && (
+            <button
+              type="button"
+              onClick={() => setIsFullscreen(false)}
+              className="liquid-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ink-1 cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Exit Diagram</span>
+            </button>
+          )}
+          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-[11px] font-medium ink-2 ${isFullscreen ? 'hidden sm:flex' : ''}`}>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-[2.5px] w-3.5 rounded bg-sky-400" />
             ACL
@@ -1025,33 +1062,31 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
             <span className="h-[2.5px] w-3.5 border-t-2 border-dotted border-violet-400" />
             Tag Owner
           </span>
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsFullscreen((v) => !v)}
-          className="surface-chip inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ink-1 cursor-pointer shrink-0"
-        >
-          {isFullscreen ? (
-            <>
-              <Shrink className="w-3.5 h-3.5" />
-              <span>Exit</span>
-            </>
-          ) : (
-            <>
-              <Expand className="w-3.5 h-3.5" />
-              <span>Fullscreen</span>
-            </>
-          )}
-        </button>
+        {!isFullscreen && (
+          <button
+            type="button"
+            onClick={() => setIsFullscreen(true)}
+            className="liquid-pill inline-flex min-h-[38px] sm:min-h-[30px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ink-1 cursor-pointer shrink-0"
+          >
+            <Expand className="w-3.5 h-3.5" />
+            <span>{staticDiagram ? 'Open Interactive' : 'Fullscreen'}</span>
+          </button>
+        )}
       </div>
 
       {/* Sized to the diagram's shape so it opens readable, within the viewport */}
       <div
         className={
-          isFullscreen ? 'relative flex-1 min-h-0' : 'relative w-full min-h-[420px] max-h-[calc(100dvh-180px)]'
+          isFullscreen
+            ? 'relative flex-1 min-h-0'
+            : staticDiagram
+              ? 'relative w-full h-[300px]'
+              : 'relative w-full min-h-[420px] max-h-[calc(100dvh-180px)]'
         }
-        style={isFullscreen ? undefined : { aspectRatio: canvasAspectRatio(extent, 640) }}
+        style={isFullscreen || staticDiagram ? undefined : { aspectRatio: canvasAspectRatio(extent, 640) }}
       >
         <svg className="absolute h-0 w-0 pointer-events-none" aria-hidden="true">
           <defs>
@@ -1084,6 +1119,12 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
           nodeTypes={policyNodeTypes}
           edgeTypes={policyEdgeTypes}
           nodesConnectable={false}
+          nodesDraggable={!staticDiagram}
+          panOnDrag={!staticDiagram}
+          zoomOnScroll={!staticDiagram}
+          zoomOnPinch={!staticDiagram}
+          zoomOnDoubleClick={!staticDiagram}
+          className={staticDiagram ? 'flow-touch-passthrough' : undefined}
           preventScrolling={isFullscreen}
           fitView
           fitViewOptions={POLICY_FIT}
@@ -1093,7 +1134,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
         >
           <AutoFitPolicyGraph fitKey={fitKey} />
           <Background color="rgba(255,255,255,0.05)" gap={24} size={1} />
-          <Controls showInteractive={false} />
+          {!staticDiagram && <Controls showInteractive={false} />}
         </ReactFlow>
       </div>
     </div>
@@ -1140,7 +1181,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
             <div
               role="group"
               aria-label="Filter policy layers"
-              className="surface-chip flex flex-nowrap items-center gap-0.5 rounded-2xl p-1 max-w-full overflow-x-auto scrollbar-none"
+              className="surface-chip flex flex-wrap items-center gap-0.5 rounded-2xl p-1 max-w-full"
             >
               {(
                 [
@@ -1201,7 +1242,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
             { label: 'Isolation', value: `${isoPass}/${snapshot.isolationChecks.length}`, sub: 'Probes' },
           ].map((stat) => (
             <div key={stat.label} className="surface-chip rounded-2xl px-2.5 py-2">
-              <div className="text-[10px] font-medium ink-3 truncate">{stat.label}</div>
+              <div className="text-[11px] font-medium ink-3 truncate">{stat.label}</div>
               <div className="mt-0.5 text-sm sm:text-base font-semibold font-mono ink-1 tabular-nums">{stat.value}</div>
               <div className="text-[9.5px] ink-3 truncate">{stat.sub}</div>
             </div>
@@ -1232,7 +1273,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
-                    className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                    className={`rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold ${
                       item.kind === 'isolation-blocked'
                         ? 'pill-err'
                         : item.kind === 'grant'
@@ -1425,7 +1466,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
             </div>
           </div>
 
-          <div className="space-y-2 max-h-[420px] overflow-y-auto scroll-pane pr-0.5">
+          <div className="space-y-2 lg:max-h-[420px] lg:overflow-y-auto lg:scroll-pane pr-0.5">
             {filteredPipelineItems.map((item) => (
               <div
                 key={item.id}
@@ -1437,7 +1478,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
-                    className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                    className={`rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold ${
                       item.kind === 'isolation-blocked'
                         ? 'pill-err'
                         : item.kind === 'grant'

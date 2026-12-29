@@ -70,9 +70,9 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
   const privacy = usePrivacy();
 
   return (
-    <header className="glass-chrome shrink-0 pt-[env(safe-area-inset-top,0px)] px-3.5 sm:px-6 border-b border-[var(--surface-border)] z-40">
-      <div className="h-[52px] flex items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
+    <header className="glass-chrome shrink-0 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-6 border-b border-[var(--surface-border)] z-40">
+      <div className="h-[58px] sm:h-[52px] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <button
             type="button"
             onClick={onOpenMobileNav}
@@ -88,21 +88,21 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
                 : 'Open navigation drawer'
             }
           >
-            <Menu className="w-4 h-4" />
+            <Menu className="w-5 h-5" />
             {isDrawerHostedActive && (
-              <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-emerald-400" />
             )}
           </button>
 
           {/* Mobile Navigation Title + Live Context */}
           <div className="lg:hidden min-w-0 flex-1">
             <div className="flex items-center gap-1.5 min-w-0">
-              <h1 className="truncate text-[15px] font-semibold tracking-tight ink-1 leading-tight">
+              <h1 className="truncate text-base font-semibold tracking-tight ink-1 leading-tight">
                 {MOBILE_PAGE_TITLES[page]}
               </h1>
               {readOnly && (
                 <span
-                  className="pill-warn inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium shrink-0"
+                  className="pill-warn inline-flex items-center rounded-full border px-1.5 py-0.5 text-[11px] font-medium leading-none shrink-0"
                   title="Read-only mode"
                 >
                   RO
@@ -112,7 +112,7 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
             <button
               type="button"
               onClick={onBrandClick}
-              className="flex items-center gap-1.5 text-[11px] ink-3 truncate max-w-full cursor-pointer"
+              className="flex items-center gap-1.5 text-xs ink-3 truncate max-w-full cursor-pointer"
               title={`${brandDisplayName} · Go to Overview`}
             >
               <span
@@ -150,13 +150,13 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
                   : 'Tour: interactive feature walkthrough'
               }
               aria-pressed={tourOpen}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-full h-8 px-2.5 text-xs font-medium cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full h-10 px-2.5 sm:h-8 text-xs font-medium cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] ${
                 tourOpen
                   ? 'liquid-pill ink-1'
                   : 'text-[#8dc7ff] hover:bg-white/[0.06]'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <Sparkles className="w-[18px] h-[18px] sm:w-3.5 sm:h-3.5 shrink-0" />
               <span className="text-[11px] sm:text-xs">
                 {/* Trailing space keeps "Tour 1/9" one phrase for the accessible-name check (WCAG 2.5.3). */}
                 <span className="hidden sm:inline">Tour{tourOpen ? ' ' : ''}</span>
@@ -172,11 +172,11 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
           <button
             type="button"
             onClick={onOpenPalette}
-            className="surface-chip inline-flex items-center justify-center gap-1.5 rounded-lg h-8 w-8 sm:w-auto sm:px-2.5 text-xs cursor-pointer"
+            className="surface-chip inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-lg h-10 w-10 sm:h-8 sm:w-auto sm:px-2.5 text-xs cursor-pointer"
             title="Quick Jump (Cmd+K or /)"
             aria-keyshortcuts="Meta+K Control+K /"
           >
-            <Command className="w-3.5 h-3.5 ink-3" aria-hidden="true" />
+            <Command className="w-[18px] h-[18px] sm:w-3.5 sm:h-3.5 ink-2 sm:ink-3" aria-hidden="true" />
             {/* Name comes from this text so it always matches what sighted users see. */}
             <span className="sr-only sm:not-sr-only font-medium ink-2">Search</span>
             <kbd
@@ -201,13 +201,13 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
                   ? `Notifications, ${unreadNotifications} unread`
                   : 'Notifications'
               }
-              className="relative inline-flex items-center justify-center rounded-full h-8 w-8 sm:h-7 sm:w-7 ink-2 hover:bg-white/[0.07] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96]"
+              className="relative inline-flex items-center justify-center rounded-full h-10 w-10 sm:h-7 sm:w-7 ink-2 hover:bg-white/[0.07] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96]"
             >
-              <Bell className="w-3.5 h-3.5" />
+              <Bell className="w-[18px] h-[18px] sm:w-3.5 sm:h-3.5" />
               {unreadNotifications > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-1.5 right-1.5 sm:top-1 sm:right-1 h-1.5 w-1.5 rounded-full bg-rose-400"
+                  className="absolute top-2 right-2 sm:top-1 sm:right-1 h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full bg-rose-400"
                 />
               )}
             </button>
@@ -252,11 +252,11 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="inline-flex items-center justify-center rounded-full h-8 w-8 sm:h-7 sm:w-7 ink-2 hover:bg-white/[0.07] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96]"
+              className="inline-flex items-center justify-center rounded-full h-10 w-10 sm:h-7 sm:w-7 ink-2 hover:bg-white/[0.07] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96]"
               title="Settings — Appearance, Themes & Integrations"
               aria-label="Settings"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <SlidersHorizontal className="w-[18px] h-[18px] sm:w-3.5 sm:h-3.5" />
             </button>
 
             <button

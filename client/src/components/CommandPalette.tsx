@@ -629,7 +629,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     <div className="truncate text-[11px] ink-3 font-mono">{item.subtitle}</div>
                   </div>
                 </div>
-                <span className="surface-chip rounded-lg px-2 py-0.5 text-[10px] uppercase ink-2 shrink-0">
+                <span className="surface-chip rounded-lg px-2 py-0.5 text-[11px] uppercase ink-2 shrink-0">
                   {item.kind}
                 </span>
               </button>

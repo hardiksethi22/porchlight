@@ -51,14 +51,14 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           type="button"
           onClick={() => onNavigate(slot.id)}
           aria-current={active ? 'page' : undefined}
-          className={`relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1 px-1 text-[11px] leading-tight font-medium motion-safe:transition-transform duration-100 ease-[var(--ease-out)] motion-safe:active:scale-95 cursor-pointer ${
+          className={`relative flex min-h-[50px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 px-1 text-[11.5px] leading-tight font-medium motion-safe:transition-transform duration-100 ease-[var(--ease-out)] motion-safe:active:scale-95 cursor-pointer ${
             active
               ? 'bg-white/[0.09] ink-1 shadow-xs'
               : 'ink-3 [@media(hover:hover)_and_(pointer:fine)]:hover:ink-1'
           }`}
         >
           <span className="relative">
-            <Icon className="w-4 h-4 shrink-0" />
+            <Icon className="w-5 h-5 shrink-0" />
             {slot.id === 'servers' && upgradesCount > 0 && (
               <span
                 aria-hidden="true"
@@ -76,14 +76,14 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       onClick={onOpenMore}
       aria-expanded={moreSheetOpen}
       aria-haspopup="dialog"
-      className={`relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1 px-1 text-[11px] leading-tight font-medium motion-safe:transition-transform duration-100 ease-[var(--ease-out)] motion-safe:active:scale-95 cursor-pointer ${
+      className={`relative flex min-h-[50px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 px-1 text-[11.5px] leading-tight font-medium motion-safe:transition-transform duration-100 ease-[var(--ease-out)] motion-safe:active:scale-95 cursor-pointer ${
         moreSheetOpen || isDrawerHostedActive
           ? 'bg-white/[0.09] ink-1 shadow-xs'
           : 'ink-3 [@media(hover:hover)_and_(pointer:fine)]:hover:ink-1'
       }`}
     >
       <span className="relative">
-        <MoreHorizontal className="w-4 h-4 shrink-0" />
+        <MoreHorizontal className="w-5 h-5 shrink-0" />
         {(auditCriticalCount > 0 || tabsCount > 0 || doctorAlertTone !== 'none') && (
           <span
             aria-hidden="true"

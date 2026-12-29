@@ -235,11 +235,11 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                                 <span
                                   key={`${entry.id}-${d.channelId}`}
                                   title={d.error ? privacy.redactText(d.error) : d.latencyMs !== undefined ? `${d.latencyMs}ms` : 'Sent'}
-                                  className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+                                  className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                                     d.ok ? 'pill-ok shrink-0 whitespace-nowrap' : 'pill-err'
                                   }`}
                                 >
-                                  <ProviderIcon kind={d.kind} className="w-2.5 h-2.5 shrink-0" />
+                                  <ProviderIcon kind={d.kind} className="w-3 h-3 shrink-0" />
                                   <span className="shrink-0">{d.channelName}</span>
                                   {!d.ok && d.error && (
                                     <span className="truncate opacity-90">· {privacy.redactText(d.error)}</span>
@@ -251,9 +251,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                                   type="button"
                                   disabled={busyKey === `retry-${entry.id}`}
                                   onClick={() => void state.handleRetryDelivery(entry.id)}
-                                  className="surface-chip shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ink-1 cursor-pointer disabled:opacity-50"
+                                  className="surface-chip shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium ink-1 cursor-pointer disabled:opacity-50"
                                 >
-                                  <RotateCcw className={`w-2.5 h-2.5 ${busyKey === `retry-${entry.id}` ? 'animate-spin' : ''}`} />
+                                  <RotateCcw className={`w-3 h-3 ${busyKey === `retry-${entry.id}` ? 'animate-spin' : ''}`} />
                                   Retry
                                 </button>
                               )}

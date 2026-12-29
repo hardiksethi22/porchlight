@@ -298,7 +298,7 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
                 <Icon className="hidden sm:block w-3.5 h-3.5 shrink-0" />
                 <span>{item.label}</span>
                 {item.badge > 0 && (
-                  <span className="rounded-full bg-rose-500/20 text-rose-300 px-1.5 py-0.5 font-mono text-[10px] leading-none tabular-nums">
+                  <span className="rounded-full bg-rose-500/20 text-rose-300 px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums">
                     {item.badge}
                   </span>
                 )}
@@ -623,17 +623,17 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
                           <div className="min-w-0 space-y-0.5">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className="text-[13.5px] font-semibold ink-1 truncate">{ch.name}</span>
-                              <span className="surface-chip shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-mono ink-3 uppercase">
+                              <span className="surface-chip shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-mono ink-3 uppercase">
                                 {ch.kind}
                               </span>
                               {ch.envManaged && (
-                                <span className="badge-sky shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px]">
-                                  <Lock className="w-2.5 h-2.5" /> .env
+                                <span className="badge-sky shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[11px]">
+                                  <Lock className="w-3 h-3" /> .env
                                 </span>
                               )}
                               {rate !== null && (
                                 <span
-                                  className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px] tabular-nums ${
+                                  className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px] tabular-nums ${
                                     rate >= 90 ? 'pill-ok' : rate >= 50 ? 'pill-warn' : 'pill-err'
                                   }`}
                                 >
@@ -1390,7 +1390,7 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
                             {privacy.redactText(item.title)}
                           </span>
                           <span
-                            className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase ${
+                            className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px] uppercase ${
                               item.suppressedReason ? 'surface-chip ink-3' : 'pill-warn'
                             }`}
                           >

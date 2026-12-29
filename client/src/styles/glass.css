@@ -1008,6 +1008,16 @@ button,
   cursor: grabbing !important;
 }
 
+/* Inline mobile topology previews must never hijack vertical page scrolling. */
+.flow-touch-passthrough,
+.flow-touch-passthrough .react-flow__renderer,
+.flow-touch-passthrough .react-flow__pane,
+.flow-touch-passthrough .react-flow__viewport,
+.flow-touch-passthrough .react-flow__nodes,
+.flow-touch-passthrough .react-flow__node {
+  touch-action: pan-y !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-panel-in,
   .animate-popover-in,

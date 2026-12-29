@@ -564,7 +564,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="flex flex-wrap items-center gap-1.5">
                 <h3 className="text-xs font-semibold ink-1">{group.name}</h3>
                 {activeInStack && (
-                  <span className="surface-chip rounded-full px-2 py-0.5 text-[10px] font-medium ink-2">
+                  <span className="surface-chip rounded-full px-2 py-0.5 text-[11px] font-medium ink-2">
                     In stack
                   </span>
                 )}

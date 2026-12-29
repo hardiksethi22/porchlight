@@ -1112,7 +1112,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
               className="glass-input w-full rounded-xl pl-8 pr-3 py-2 text-xs ink-1"
             />
           </div>
-          <div className="rounded-2xl border border-white/[0.08] bg-black/40 p-3.5 text-[11px] leading-relaxed font-mono overflow-x-auto max-h-[60vh] space-y-0.5">
+          <div className="rounded-2xl border border-white/[0.08] bg-black/40 p-3.5 text-xs sm:text-[11px] leading-relaxed font-mono overflow-x-auto lg:max-h-[60vh] lg:overflow-y-auto space-y-0.5">
             {logLoading ? (
               <p className="ink-3">Loading logs…</p>
             ) : filteredLogLines.length > 0 ? (

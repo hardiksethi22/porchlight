@@ -952,7 +952,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                               {privacy.redactHostName(s.id, s.name)}
                             </span>
                             {au.scheduler && (
-                              <span className="surface-chip rounded-md px-1.5 py-0.5 font-mono text-[10px] ink-3 shrink-0">
+                              <span className="surface-chip rounded-md px-1.5 py-0.5 font-mono text-[11px] ink-3 shrink-0">
                                 {au.scheduler}
                               </span>
                             )}

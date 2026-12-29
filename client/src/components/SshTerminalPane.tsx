@@ -428,7 +428,7 @@ export const SshTerminalPane: React.FC<{
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[11px] border-b border-[var(--surface-border)] bg-[var(--surface-terminal-chrome)]">
         <div className="flex items-center gap-2 min-w-0">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium shrink-0 ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[11px] font-medium shrink-0 ${
               status === 'connected'
                 ? 'pill-ok'
                 : status === 'connecting'

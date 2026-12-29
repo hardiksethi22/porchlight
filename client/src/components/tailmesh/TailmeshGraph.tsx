@@ -20,6 +20,8 @@ import {
   type NodeProps,
 } from '@xyflow/react';
 import {
+  ArrowLeft,
+  ChevronRight,
   Compass,
   Expand,
   Globe,
@@ -29,7 +31,6 @@ import {
   Shield,
   ShieldOff,
   ShieldQuestion,
-  Shrink,
   Waves,
   Waypoints,
 } from 'lucide-react';
@@ -395,6 +396,9 @@ interface TailmeshGraphProps {
   onSelectPeer: (peer: TailmeshPeer) => void;
   onSelectEdge: (edge: TailmeshEdge) => void;
   onClearSelection?: () => void;
+  onToggleSubnetZones?: () => void;
+  onToggleAclPorts?: () => void;
+  onToggleBlockedBoundaries?: () => void;
 }
 
 const ZONE_META: Record<
@@ -515,13 +519,18 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
   onSelectPeer,
   onSelectEdge,
   onClearSelection,
+  onToggleSubnetZones,
+  onToggleAclPorts,
+  onToggleBlockedBoundaries,
 }) => {
+  const privacy = usePrivacy();
   const [isNarrow, setIsNarrow] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false,
   );
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [springEnabled, setSpringEnabled] = useState(true);
   const flowContainerRef = useRef<HTMLDivElement | null>(null);
+  const fsHistoryRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -533,12 +542,35 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!isFullscreen) return;
+    if (!isFullscreen) {
+      if (fsHistoryRef.current) {
+        fsHistoryRef.current = false;
+        if (typeof window !== 'undefined' && window.history.state?.porchlightFullscreen === 'tailmesh-graph') {
+          window.history.back();
+        }
+      }
+      return;
+    }
+    if (typeof window !== 'undefined' && !fsHistoryRef.current) {
+      fsHistoryRef.current = true;
+      window.history.pushState(
+        { ...(window.history.state || {}), porchlightFullscreen: 'tailmesh-graph' },
+        '',
+      );
+    }
+    const onPopState = () => {
+      fsHistoryRef.current = false;
+      setIsFullscreen(false);
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsFullscreen(false);
     };
+    window.addEventListener('popstate', onPopState);
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [isFullscreen]);
 
   const verticalLayout = isNarrow;
@@ -767,9 +799,254 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
     () => (verticalLayout ? 0.04 : { x: '56px', y: 0.06 }),
     [verticalLayout],
   );
-  // On phones the inline graph is a tall, static diagram so the page scrolls
-  // normally; fullscreen keeps pan and zoom.
+  // On phones inline Tailmesh renders a native touch-scrollable zone list so users
+  // never get trapped inside a React Flow pane; fullscreen opens the full interactive map.
   const staticCanvas = verticalLayout && !isFullscreen;
+  const edgeCountsByPeer = useMemo(() => {
+    const map = new Map<string, { direct: number; derp: number; blocked: number }>();
+    const bump = (id: string, key: 'direct' | 'derp' | 'blocked') => {
+      let row = map.get(id);
+      if (!row) {
+        row = { direct: 0, derp: 0, blocked: 0 };
+        map.set(id, row);
+      }
+      row[key] += 1;
+    };
+    for (const e of snapshot.edges) {
+      if (e.kind === 'subnet' || e.sourcePeerId === e.targetPeerId) continue;
+      if (e.kind === 'isolation-blocked') {
+        bump(e.sourcePeerId, 'blocked');
+        bump(e.targetPeerId, 'blocked');
+      } else if (e.connectionType === 'derp') {
+        bump(e.sourcePeerId, 'derp');
+      } else {
+        bump(e.sourcePeerId, 'direct');
+      }
+    }
+    return map;
+  }, [snapshot.edges]);
+
+  const mobileZones = useMemo(() => {
+    const order: TailmeshPeer['zone'][] = ['admin', 'cloud-edge', 'homeserver'];
+    const peerIds = new Set(peers.map((p) => p.id));
+    return order
+      .map((zone) => {
+        const zonePeers = peers
+          .filter((p) => p.zone === zone)
+          .sort((a, b) => {
+            if ((a.id === originId) !== (b.id === originId)) return a.id === originId ? -1 : 1;
+            if (a.online !== b.online) return a.online ? -1 : 1;
+            return a.hostName.localeCompare(b.hostName);
+          });
+        const subnets = showSubnetZones
+          ? snapshot.subnetZones.filter(
+              (z) => peerIds.has(z.routerPeerId) && zonePeers.some((p) => p.id === z.routerPeerId),
+            )
+          : [];
+        return {
+          zone,
+          meta: ZONE_META[zone],
+          peers: zonePeers,
+          online: zonePeers.filter((p) => p.online).length,
+          subnets,
+        };
+      })
+      .filter((g) => g.peers.length > 0);
+  }, [originId, peers, showSubnetZones, snapshot.subnetZones]);
+
+  if (staticCanvas) {
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <button
+            type="button"
+            onClick={() => setIsFullscreen(true)}
+            className="liquid-pill inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold ink-1 cursor-pointer"
+          >
+            <Expand className="w-4 h-4 shrink-0" />
+            <span>Open Interactive Map</span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 px-0.5 text-xs font-medium ink-2">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-[2.5px] w-3.5 rounded bg-emerald-400" />
+            Direct
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-[2.5px] w-3.5 border-t-2 border-dashed border-amber-400" />
+            DERP
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-[2.5px] w-3.5 border-t-2 border-dashed border-rose-400" />
+            Blocked
+          </span>
+          {showSubnetZones && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-[2.5px] w-3.5 border-t-2 border-dotted border-amber-500" />
+              Subnet
+            </span>
+          )}
+        </div>
+
+        {mobileZones.map((group) => (
+          <section key={group.zone} className="space-y-2">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--surface-border)] px-0.5 pb-1.5">
+              <span className={`text-xs font-semibold uppercase tracking-wide ${group.meta.toneClass}`}>
+                {group.meta.title}
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs ink-3 tabular-nums">
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 rounded-full ${group.online > 0 ? 'bg-emerald-400' : 'bg-zinc-600'}`}
+                />
+                {group.online}/{group.peers.length} online
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {group.peers.map((peer) => {
+                const dispName = privacy.redactHostName(peer.nodeId || peer.id, peer.hostName);
+                const dispIp = privacy.redactIp(peer.tailscaleIp);
+                const isSelected = selectedPeerId === peer.id;
+                const isOrigin = peer.id === originId;
+                const expiringSoon = !peer.expiryDisabled && isKeyExpiringSoon(peer.keyExpiry);
+                const counts = edgeCountsByPeer.get(peer.id);
+                const routerSubnets = group.subnets.filter((z) => z.routerPeerId === peer.id);
+                const transportLabel = !peer.online
+                  ? 'Offline'
+                  : peer.connectionType === 'self'
+                    ? 'Self'
+                    : peer.connectionType === 'derp'
+                      ? `DERP${peer.relay ? ` · ${privacy.redactRelay(peer.relay)}` : ''}`
+                      : 'Direct';
+                const transportClass = !peer.online
+                  ? 'surface-chip ink-3'
+                  : peer.connectionType === 'derp'
+                    ? 'pill-warn'
+                    : peer.connectionType === 'direct'
+                      ? 'pill-ok'
+                      : 'badge-sky';
+
+                return (
+                  <div key={peer.id} className="space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onSelectPeer(peer)}
+                      aria-pressed={isSelected}
+                      className={`liquid-glass card-interactive flex w-full flex-col gap-2 rounded-2xl p-3.5 text-left cursor-pointer ${
+                        isSelected ? 'ring-2 ring-[var(--focus-ring)] border-[var(--surface-border-strong)]' : ''
+                      } ${!peer.online ? 'opacity-75' : ''}`}
+                    >
+                      <div className="flex items-center justify-between gap-2.5 min-w-0">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            aria-hidden="true"
+                            className={`h-2.5 w-2.5 shrink-0 rounded-full ${peer.online ? 'bg-emerald-400' : 'bg-zinc-600'}`}
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-semibold ink-1">{dispName}</div>
+                            <div className="mt-0.5 flex items-center gap-1.5 font-mono text-xs ink-3">
+                              <span className="truncate">{dispIp}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="shrink-0 uppercase">{peer.os}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          {peer.online && peer.connectionType !== 'self' && peer.latencyMs !== undefined && (
+                            <span className="font-mono text-xs font-medium tabular-nums ink-2">
+                              {Math.round(peer.latencyMs)} ms
+                            </span>
+                          )}
+                          <ChevronRight className="w-4 h-4 ink-3" aria-hidden="true" />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${transportClass}`}>
+                          {transportLabel}
+                        </span>
+                        {peer.tags.map((t) => (
+                          <span key={t} className="badge-lavender shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 font-mono text-[11px]">
+                            {t}
+                          </span>
+                        ))}
+                        {isOrigin && (
+                          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-emerald-300">
+                            <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+                            Origin
+                          </span>
+                        )}
+                        {peer.approvedRoutes.length > 0 && (
+                          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-amber-300">
+                            <Waypoints className="w-3.5 h-3.5" aria-hidden="true" />
+                            Subnet router
+                          </span>
+                        )}
+                        {peer.exitNodeOption && (
+                          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-sky-300">
+                            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                            Exit node
+                          </span>
+                        )}
+                        {expiringSoon && (
+                          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-amber-300">
+                            <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                            Key expiring
+                          </span>
+                        )}
+                      </div>
+
+                      {counts && (counts.direct > 0 || counts.derp > 0 || (showBlockedBoundaries && counts.blocked > 0)) && (
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--surface-border)] pt-2 font-mono text-[11px] ink-3 tabular-nums">
+                          {counts.direct > 0 && (
+                            <span className="text-emerald-300">{counts.direct} direct link{counts.direct === 1 ? '' : 's'}</span>
+                          )}
+                          {counts.derp > 0 && (
+                            <span className="text-amber-300">{counts.derp} DERP</span>
+                          )}
+                          {showBlockedBoundaries && counts.blocked > 0 && (
+                            <span className="text-rose-300">{counts.blocked} blocked</span>
+                          )}
+                        </div>
+                      )}
+                    </button>
+
+                    {routerSubnets.map((zone) => (
+                      <div
+                        key={zone.id}
+                        className="liquid-glass-subtle ml-4 flex items-center justify-between gap-2 rounded-xl border border-dashed border-amber-400/35 px-3 py-2.5"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Network className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
+                          <div className="min-w-0">
+                            <div className="truncate font-mono text-xs font-semibold ink-1">
+                              {privacy.redactText(zone.cidr)}
+                            </div>
+                            <div className="text-[11px] ink-3">LAN subnet</div>
+                          </div>
+                        </div>
+                        <span
+                          className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                            zone.approved ? 'pill-ok' : 'pill-warn'
+                          }`}
+                        >
+                          {zone.approved ? 'Approved' : 'Pending'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    );
+  }
+
   const focusKey =
     selectedPeerId || selectedEdgeId
       ? layout.cards
@@ -787,92 +1064,143 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
           : 'flow-canvas relative overflow-hidden rounded-2xl'
       }
     >
-      {/* Frosted Canvas Chrome Bar: Legend + Fullscreen kept clear of mesh nodes */}
+      {/* Frosted Canvas Chrome Bar: Prominent Exit + Legend + Overlays */}
       <div
-        className={`flex flex-wrap items-center justify-between gap-2 border-b border-[var(--surface-border)] bg-[var(--surface-panel-header)] backdrop-blur-md px-3 py-2 ${
-          isFullscreen ? 'pt-[max(0.5rem,env(safe-area-inset-top,0px))]' : ''
+        className={`flex flex-col gap-2 border-b border-[var(--surface-border)] bg-[var(--surface-chrome)] backdrop-blur-md px-3 py-2.5 ${
+          isFullscreen ? 'pt-[max(0.625rem,env(safe-area-inset-top,0px))]' : ''
         }`}
       >
-        <div
-          aria-label="Mesh connection legend"
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium ink-2"
-        >
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-[2.5px] w-3.5 rounded bg-emerald-400" />
-            Direct
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-[2.5px] w-3.5 border-t-2 border-dashed border-amber-400" />
-            DERP
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-[2.5px] w-3.5 border-t-2 border-dashed border-rose-400" />
-            Blocked
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-[2.5px] w-3.5 border-t-2 border-dotted border-amber-500" />
-            Subnet
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldQuestion aria-hidden="true" className="h-3 w-3 text-amber-300" />
-            Conditional
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-        <span className="hidden text-[11px] ink-3 xl:inline mr-1">
-          {selectedPeerId || selectedEdgeId
-            ? 'Showing the selected links · click empty space or Esc for all'
-            : 'Drag nodes freely or click to trace links'}
-        </span>
-        {!staticCanvas && (
-          <>
-            <button
-              type="button"
-              aria-pressed={springEnabled}
-              onClick={() => setSpringEnabled((v) => !v)}
-              title="Toggle springy connected node physics while dragging"
-              className={`inline-flex min-h-[30px] items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer shrink-0 transition ${
-                springEnabled ? 'liquid-pill ink-1' : 'surface-chip ink-3 hover:ink-1'
-              }`}
-            >
-              <Waves className="w-3 h-3" />
-              <span>Spring</span>
-            </button>
-            {hasMoved && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            {isFullscreen && (
               <button
                 type="button"
-                onClick={resetLayout}
-                title="Spring nodes back to default layout"
-                className="surface-chip inline-flex min-h-[30px] items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer shrink-0 transition"
+                onClick={() => setIsFullscreen(false)}
+                aria-label="Exit Fullscreen Graph"
+                className="liquid-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ink-1 cursor-pointer shrink-0"
               >
-                <RotateCcw className="w-3 h-3" />
-                <span>Reset</span>
+                <ArrowLeft className="w-4 h-4 shrink-0" />
+                <span>Exit Map</span>
               </button>
             )}
-          </>
-        )}
-        <button
-          type="button"
-          onClick={() => setIsFullscreen((v) => !v)}
-          aria-pressed={isFullscreen}
-          aria-label={isFullscreen ? 'Exit Fullscreen Graph' : 'Open Fullscreen Graph'}
-          title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Open Fullscreen Graph'}
-          className="surface-chip inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ink-1 cursor-pointer shrink-0"
-        >
-          {isFullscreen ? (
-            <>
-              <Shrink className="w-3.5 h-3.5" />
-              <span>Exit</span>
-            </>
-          ) : (
-            <>
-              <Expand className="w-3.5 h-3.5" />
-              <span>Fullscreen</span>
-            </>
-          )}
-        </button>
+            <div
+              aria-label="Mesh connection legend"
+              className={`flex items-center gap-x-3 gap-y-1 text-xs font-medium ink-2 overflow-x-auto scrollbar-none whitespace-nowrap ${
+                isFullscreen ? 'hidden sm:flex' : 'flex-wrap'
+              }`}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-[2.5px] w-3.5 rounded bg-emerald-400" />
+                Direct
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-[2.5px] w-3.5 border-t-2 border-dashed border-amber-400" />
+                DERP
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-[2.5px] w-3.5 border-t-2 border-dashed border-rose-400" />
+                Blocked
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-[2.5px] w-3.5 border-t-2 border-dotted border-amber-500" />
+                Subnet
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldQuestion aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />
+                Conditional
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="hidden text-xs ink-3 xl:inline mr-1">
+              {selectedPeerId || selectedEdgeId
+                ? 'Showing the selected links · click empty space or Esc for all'
+                : 'Drag nodes freely or click to trace links'}
+            </span>
+            {!staticCanvas && (
+              <>
+                <button
+                  type="button"
+                  aria-pressed={springEnabled}
+                  onClick={() => setSpringEnabled((v) => !v)}
+                  title="Toggle springy connected node physics while dragging"
+                  className={`inline-flex min-h-[36px] sm:min-h-[30px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium cursor-pointer shrink-0 transition ${
+                    springEnabled ? 'liquid-pill ink-1' : 'surface-chip ink-3 hover:ink-1'
+                  }`}
+                >
+                  <Waves className="w-3.5 h-3.5" />
+                  <span>Spring</span>
+                </button>
+                {hasMoved && (
+                  <button
+                    type="button"
+                    onClick={resetLayout}
+                    title="Spring nodes back to default layout"
+                    className="surface-chip inline-flex min-h-[36px] sm:min-h-[30px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ink-2 hover:ink-1 cursor-pointer shrink-0 transition"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Reset</span>
+                  </button>
+                )}
+              </>
+            )}
+            {!isFullscreen && (
+              <button
+                type="button"
+                onClick={() => setIsFullscreen(true)}
+                aria-pressed={isFullscreen}
+                aria-label="Open Fullscreen Graph"
+                title="Open Fullscreen Graph"
+                className="surface-chip inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ink-1 cursor-pointer shrink-0"
+              >
+                <Expand className="w-3.5 h-3.5" />
+                <span>Fullscreen</span>
+              </button>
+            )}
+          </div>
         </div>
+
+        {isFullscreen && (onToggleSubnetZones || onToggleAclPorts || onToggleBlockedBoundaries) && (
+          <div className="flex flex-wrap items-center gap-1.5 sm:hidden">
+            {onToggleSubnetZones && (
+              <button
+                type="button"
+                aria-pressed={showSubnetZones}
+                onClick={onToggleSubnetZones}
+                className={`rounded-full border px-3 py-1 min-h-[32px] text-xs font-medium cursor-pointer transition ${
+                  showSubnetZones ? 'badge-peach' : 'surface-chip ink-3'
+                }`}
+              >
+                Zones
+              </button>
+            )}
+            {onToggleAclPorts && (
+              <button
+                type="button"
+                aria-pressed={showAclPorts}
+                onClick={onToggleAclPorts}
+                className={`rounded-full border px-3 py-1 min-h-[32px] text-xs font-medium cursor-pointer transition ${
+                  showAclPorts ? 'badge-sky' : 'surface-chip ink-3'
+                }`}
+              >
+                ACL Ports
+              </button>
+            )}
+            {onToggleBlockedBoundaries && (
+              <button
+                type="button"
+                aria-pressed={showBlockedBoundaries}
+                onClick={onToggleBlockedBoundaries}
+                className={`rounded-full border px-3 py-1 min-h-[32px] text-xs font-medium cursor-pointer transition ${
+                  showBlockedBoundaries ? 'pill-err' : 'surface-chip ink-3'
+                }`}
+              >
+                Blocked
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Interactive Canvas: sized to the drawing's aspect ratio so it opens readable, without dead space */}

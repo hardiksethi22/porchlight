@@ -601,7 +601,7 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
       <section className="liquid-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           {/* Severity Tabs (clean sentence case, hide 0-count Crit unless active) */}
-          <div className="surface-chip flex flex-nowrap sm:inline-flex sm:flex-wrap items-center gap-1 rounded-2xl p-1 max-w-full overflow-x-auto scrollbar-none">
+          <div className="surface-chip flex flex-wrap sm:inline-flex items-center gap-1 rounded-2xl p-1 max-w-full">
             {(
               [
                 { id: 'all', label: `All (${counts.total})`, show: true },
@@ -627,7 +627,7 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
               ))}
             {(counts.accepted > 0 || severityTab === 'accepted') && (
               <>
-                <span className="mx-0.5 h-4 w-px bg-[var(--surface-border-strong)] shrink-0" aria-hidden="true" />
+                <span className="hidden sm:block mx-0.5 h-4 w-px bg-[var(--surface-border-strong)] shrink-0" aria-hidden="true" />
                 <button
                   type="button"
                   onClick={() => setSeverityTab('accepted')}
@@ -974,7 +974,7 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
                     )}
                   </button>
                 </div>
-                <pre className="surface-chip max-h-60 overflow-auto rounded-2xl p-3 font-mono text-[11px] ink-1 whitespace-pre-wrap break-words">
+                <pre className="surface-chip overflow-x-auto lg:max-h-60 lg:overflow-auto rounded-2xl p-3 font-mono text-xs sm:text-[11px] ink-1 whitespace-pre-wrap break-words">
                   {privacy.redactText(activeFinding.evidence)}
                 </pre>
               </section>

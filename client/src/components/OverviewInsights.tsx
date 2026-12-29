@@ -402,7 +402,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
             >
               {formatPercent(stats.avgCpu)}
             </span>
-            <span className="text-[11px] sm:text-xs ink-3 tabular-nums truncate">
+            <span className="text-xs ink-3 tabular-nums truncate">
               {stats.onlineNodes}/{servers.length} up
             </span>
           </div>
@@ -430,10 +430,10 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
             <span className="text-xl sm:text-2xl font-semibold tracking-tight ink-1 tabular-nums whitespace-nowrap">
               {stats.memUsed}
               {stats.reportingNodes > 0 && (
-                <span className="ml-0.5 text-[11px] sm:text-xs font-normal ink-3">/{stats.memTotal}G</span>
+                <span className="ml-0.5 text-xs font-normal ink-3">/{stats.memTotal}G</span>
               )}
             </span>
-            <span className="text-[11px] sm:text-xs ink-3 tabular-nums shrink-0">
+            <span className="text-xs ink-3 tabular-nums shrink-0">
               {stats.runningContainers}/{stats.totalContainers} ct
             </span>
           </div>
@@ -461,14 +461,14 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
           <div className="flex items-baseline justify-between gap-1.5 w-full min-w-0">
             <span className="text-xl sm:text-2xl font-semibold tracking-tight ink-1 tabular-nums whitespace-nowrap">
               {stats.diskUsed}
-              <span className="ml-0.5 text-[11px] sm:text-xs font-normal ink-3">
+              <span className="ml-0.5 text-xs font-normal ink-3">
                 /{stats.diskTotal}
                 <span className="hidden sm:inline"> GB</span>
                 <span className="sm:hidden">G</span>
               </span>
             </span>
-            <span className="text-[11px] sm:text-xs ink-3 inline-flex items-center gap-0.5 shrink-0">
-              Disks <ArrowRight className="w-3 h-3" />
+            <span className="text-xs ink-3 inline-flex items-center gap-0.5 shrink-0">
+              Disks <ArrowRight className="w-3.5 h-3.5" />
             </span>
           </div>
           <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06]">
@@ -498,10 +498,10 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
           <div className="flex items-baseline justify-between gap-1.5 w-full min-w-0">
             <span className="text-xl sm:text-2xl font-semibold tracking-tight ink-1 tabular-nums whitespace-nowrap">
               {stats.checkedCount > 0 ? stats.reachableCount : '—'}
-              <span className="text-[11px] sm:text-xs font-normal ink-3">/{stats.totalApps}</span>
+              <span className="text-xs font-normal ink-3">/{stats.totalApps}</span>
             </span>
             <span
-              className={`text-[11px] sm:text-xs inline-flex items-center gap-0.5 truncate ${
+              className={`text-xs inline-flex items-center gap-0.5 truncate ${
                 stats.downCount > 0
                   ? 'text-rose-300'
                   : stats.degradedCount > 0
@@ -516,7 +516,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
                     ? `${stats.degradedCount} degraded`
                     : 'All healthy'}
               </span>
-              <ArrowRight className="w-3 h-3 shrink-0" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </span>
           </div>
           <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06]">
@@ -546,13 +546,13 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleAttentionClick(item)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-[background-color,border-color,opacity,transform] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:brightness-110 motion-safe:active:scale-[0.98] cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs sm:text-[11px] font-medium transition-[background-color,border-color,opacity,transform] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:brightness-110 motion-safe:active:scale-[0.98] cursor-pointer ${
                       item.tone === 'critical' ? 'pill-err' : 'pill-warn'
                     }`}
                   >
                     {renderAttentionIcon(item.kind)}
                     <span>{privacy.redactText(item.label)}</span>
-                    <ArrowRight className="w-3 h-3 opacity-75" />
+                    <ArrowRight className="w-3.5 h-3.5 opacity-75" />
                   </button>
                 ))}
               </>
@@ -641,7 +641,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
                         {(h?.probeSource === 'docker-fallback' || h?.probeSource === 'docker') && (
                           <span
                             title={privacy.redactText(h.reason || 'via Docker · HTTP blocked by ACL')}
-                            className="surface-chip rounded-full px-1.5 py-0.5 text-[10px] ink-2"
+                            className="surface-chip rounded-full px-1.5 py-0.5 text-[11px] ink-2"
                           >
                             via Docker
                           </span>

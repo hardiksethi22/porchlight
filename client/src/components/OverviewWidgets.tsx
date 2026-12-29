@@ -793,7 +793,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
       return wrapWidget(
         w,
         idx,
-        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-3 overflow-x-auto">
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-3 overflow-x-auto overscroll-x-contain">
           <div className="flex items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
               <Server className="w-4 h-4 ink-3" />
@@ -911,15 +911,15 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
             <>
               <div className="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums">
                 <div className="surface-chip rounded-xl p-2">
-                  <span className="block text-[10px] font-sans ink-3">Critical</span>
+                  <span className="block text-[11px] font-sans ink-3">Critical</span>
                   <span className={`text-base font-semibold ${counts.crit > 0 ? 'text-rose-400' : 'ink-1'}`}>{counts.crit}</span>
                 </div>
                 <div className="surface-chip rounded-xl p-2">
-                  <span className="block text-[10px] font-sans ink-3">Warn</span>
+                  <span className="block text-[11px] font-sans ink-3">Warn</span>
                   <span className={`text-base font-semibold ${counts.warn > 0 ? 'text-amber-400' : 'ink-1'}`}>{counts.warn}</span>
                 </div>
                 <div className="surface-chip rounded-xl p-2">
-                  <span className="block text-[10px] font-sans ink-3">Pass</span>
+                  <span className="block text-[11px] font-sans ink-3">Pass</span>
                   <span className="text-base font-semibold text-emerald-400">{counts.pass}</span>
                 </div>
               </div>
@@ -928,7 +928,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                   {topFindings.map((f) => (
                     <div key={f.id} className="flex items-center justify-between gap-2 text-[11px]">
                       <span className="truncate ink-2">{privacy.redactText(f.title)}</span>
-                      <span className="font-mono text-[10px] ink-3 shrink-0">{privacy.redactHostName(f.nodeId || f.nodeLabel, f.nodeLabel)}</span>
+                      <span className="font-mono text-[11px] ink-3 shrink-0">{privacy.redactHostName(f.nodeId || f.nodeLabel, f.nodeLabel)}</span>
                     </div>
                   ))}
                 </div>

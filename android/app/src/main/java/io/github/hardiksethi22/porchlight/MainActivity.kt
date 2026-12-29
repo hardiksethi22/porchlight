@@ -47,6 +47,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : AppCompatActivity() {
@@ -132,6 +133,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         if (webViewInitialized) {
             webView.onResume()
+            syncSystemBarAppearanceFromWeb()
         }
     }
 
@@ -165,10 +167,39 @@ class MainActivity : AppCompatActivity() {
     private fun applyWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, windowInsets ->
             val insets = windowInsets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime(),
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime(),
             )
             view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
-            windowInsets
+            // Consume insets so WebView does not apply env(safe-area-inset-*) a second time.
+            WindowInsetsCompat.CONSUMED
+        }
+    }
+
+    private fun syncSystemBarAppearanceFromWeb() {
+        if (!webViewInitialized || webContainer.visibility != View.VISIBLE) return
+        val script = "(function(){try{var cs=getComputedStyle(document.documentElement);return JSON.stringify({bg:(cs.getPropertyValue('--bg-canvas')||'').trim(),light:document.documentElement.getAttribute('data-theme')==='white'});}catch(e){return '';}})()"
+        webView.evaluateJavascript(script) { raw ->
+            if (raw.isNullOrBlank() || raw == "null") return@evaluateJavascript
+            try {
+                // evaluateJavascript returns a JSON-encoded string literal.
+                val unquoted = org.json.JSONTokener(raw).nextValue() as? String ?: return@evaluateJavascript
+                if (unquoted.isBlank()) return@evaluateJavascript
+                val obj = org.json.JSONObject(unquoted)
+                val bg = obj.optString("bg", "")
+                val isLight = obj.optBoolean("light", false)
+                if (Regex("^#[0-9a-fA-F]{6}$").matches(bg)) {
+                    val color = Color.parseColor(bg)
+                    rootContainer.setBackgroundColor(color)
+                    webView.setBackgroundColor(color)
+                }
+                val controller = WindowInsetsControllerCompat(window, window.decorView)
+                controller.isAppearanceLightStatusBars = isLight
+                controller.isAppearanceLightNavigationBars = isLight
+            } catch (_: Exception) {
+                // Ignore malformed results from error pages or transient states.
+            }
         }
     }
 
@@ -360,11 +391,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun resetNativeChromeColors() {
+        val bg = ContextCompat.getColor(this, R.color.bg_canvas)
+        rootContainer.setBackgroundColor(bg)
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.isAppearanceLightStatusBars = false
+        controller.isAppearanceLightNavigationBars = false
+    }
+
     private fun showSetupScreen() {
         val saved = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_SERVER_URL, null)
         if (!saved.isNullOrBlank() && serverUrlInput.text.isNullOrBlank()) {
             serverUrlInput.setText(saved)
         }
+        resetNativeChromeColors()
         setupErrorText.visibility = View.GONE
         errorContainer.visibility = View.GONE
         webContainer.visibility = View.GONE
@@ -399,6 +439,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showConnectionError(url: String, message: String) {
+        resetNativeChromeColors()
         lastFailedUrl = url
         errorUrlText.text = url
         errorMessageText.text = message
@@ -427,12 +468,14 @@ class MainActivity : AppCompatActivity() {
             setSupportMultipleWindows(true)
             javaScriptCanOpenWindowsAutomatically = true
             useWideViewPort = true
-            loadWithOverviewMode = true
+            loadWithOverviewMode = false
             builtInZoomControls = false
             displayZoomControls = false
             mediaPlaybackRequiresUserGesture = true
         }
 
+        webView.overScrollMode = View.OVER_SCROLL_NEVER
+        webView.isHorizontalScrollBarEnabled = false
         webView.setBackgroundColor(ContextCompat.getColor(this, R.color.bg_canvas))
 
         webView.webViewClient = object : WebViewClient() {
@@ -465,6 +508,7 @@ class MainActivity : AppCompatActivity() {
                 super.onPageFinished(view, url)
                 progressBar.visibility = View.GONE
                 CookieManager.getInstance().flush()
+                syncSystemBarAppearanceFromWeb()
             }
 
             override fun onReceivedError(

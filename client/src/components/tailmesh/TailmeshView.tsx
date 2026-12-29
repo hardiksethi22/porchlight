@@ -550,21 +550,64 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
       {/* Streamlined Hairline Command Header */}
       <section className="pb-3 border-b border-[var(--surface-border)] space-y-2.5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <h2
-              title="Interactive WireGuard mesh peers, Direct vs. DERP transport, subnet router zones, and zero-trust isolation assertions."
-              className="text-sm sm:text-base font-semibold tracking-tight ink-1"
-            >
-              Tailmesh
-            </h2>
-            {snapshot?.tailnetName && (
-              <span
-                title={snapshot ? `Source: ${snapshot.source}` : undefined}
-                className="surface-chip rounded-full px-2.5 py-0.5 font-mono text-[11px] ink-2"
+          <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <h2
+                title="Interactive WireGuard mesh peers, Direct vs. DERP transport, subnet router zones, and zero-trust isolation assertions."
+                className="hidden lg:block text-base font-semibold tracking-tight ink-1"
               >
-                {privacy.redactText(snapshot.tailnetName)}
-              </span>
-            )}
+                Tailmesh
+              </h2>
+              {snapshot?.tailnetName && (
+                <span
+                  title={snapshot ? `Source: ${snapshot.source}` : undefined}
+                  className="surface-chip rounded-full px-2.5 py-0.5 font-mono text-xs sm:text-[11px] ink-2"
+                >
+                  {privacy.redactText(snapshot.tailnetName)}
+                </span>
+              )}
+            </div>
+
+            <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => void pingAllPeers()}
+                disabled={pingingAll || !snapshot}
+                title="Ping all online peers"
+                className="liquid-pill inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-medium cursor-pointer disabled:opacity-50"
+              >
+                {pingingAll ? (
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Activity className="w-3.5 h-3.5 text-emerald-400" />
+                )}
+                {pingingAll ? 'Pinging…' : 'Ping'}
+              </button>
+              <button
+                type="button"
+                aria-pressed={autoRefresh}
+                onClick={() => setAutoRefresh((v) => !v)}
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-2.5 text-xs font-mono cursor-pointer transition ${
+                  autoRefresh ? 'pill-ok' : 'surface-chip ink-3 hover:ink-1'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    autoRefresh ? 'bg-emerald-400 animate-pulse' : 'bg-current opacity-40'
+                  }`}
+                />
+                {autoRefresh ? `${Math.round(effectiveIntervalMs / 1000)}s` : 'Off'}
+              </button>
+              <button
+                type="button"
+                onClick={() => void fetchSnapshot(true, false)}
+                disabled={loading}
+                aria-label="Refresh Tailmesh snapshot"
+                className="surface-chip inline-flex h-9 w-9 items-center justify-center rounded-full ink-2 hover:ink-1 cursor-pointer"
+              >
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto">
@@ -572,7 +615,7 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
             <div
               role="group"
               aria-label="Tailmesh view mode"
-              className="surface-chip flex flex-1 sm:flex-initial items-center gap-0.5 rounded-2xl p-1"
+              className="surface-chip grid w-full grid-cols-4 sm:flex sm:w-auto sm:flex-initial items-center gap-0.5 rounded-2xl p-1"
             >
               {[
                 { id: 'graph' as const, label: 'Graph', fullTitle: 'Mesh Graph', icon: Network },
@@ -593,11 +636,11 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
                     aria-pressed={active}
                     title={tab.fullTitle}
                     onClick={() => onChangeViewMode(tab.id)}
-                    className={`inline-flex flex-1 sm:flex-initial justify-center items-center gap-1 sm:gap-1.5 rounded-xl px-2 sm:px-2.5 py-1.5 min-h-[32px] text-[11px] sm:text-xs font-medium transition cursor-pointer whitespace-nowrap ${
+                    className={`inline-flex flex-1 sm:flex-initial justify-center items-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-2.5 py-1.5 min-h-[38px] sm:min-h-[32px] text-xs font-medium transition cursor-pointer whitespace-nowrap ${
                       active ? 'liquid-pill ink-1' : 'ink-2 hover:ink-1'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <Icon className="hidden sm:inline w-3.5 h-3.5 shrink-0" />
                     <span>{tab.label}</span>
                   </button>
                 );
@@ -609,7 +652,7 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
               onClick={() => void pingAllPeers()}
               disabled={pingingAll || !snapshot}
               title="Ping all online peers"
-              className="liquid-pill inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50"
+              className="hidden lg:inline-flex liquid-pill min-h-[34px] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-50"
             >
               {pingingAll ? (
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -628,7 +671,7 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
                   ? `Auto-refreshing every ${Math.round(effectiveIntervalMs / 1000)}s (click to pause)`
                   : 'Auto-refresh paused (click to resume)'
               }
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-mono cursor-pointer transition ${
+              className={`hidden lg:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-mono cursor-pointer transition ${
                 autoRefresh ? 'pill-ok' : 'surface-chip ink-3 hover:ink-1'
               }`}
             >
@@ -645,7 +688,7 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
               onClick={() => void fetchSnapshot(true, false)}
               disabled={loading}
               title="Refresh Tailmesh snapshot now"
-              className="surface-chip rounded-full p-1.5 ink-2 hover:ink-1 cursor-pointer"
+              className="hidden lg:inline-flex surface-chip rounded-full p-1.5 ink-2 hover:ink-1 cursor-pointer"
               aria-label="Refresh Tailmesh snapshot"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -656,7 +699,7 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
         {/* Single Inline Summary + Peer Filters + Graph Overlays Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-2.5 border-t border-[var(--surface-border)]">
           {/* Inline 5-Metric Summary Readout */}
-          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px]">
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs sm:text-[11px]">
             <span
               title={`Peers online (${summary.online} of ${summary.total}, including self)`}
               className="inline-flex items-center gap-1.5 ink-3"
@@ -754,7 +797,7 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
               <div
                 role="group"
                 aria-label="Graph overlays"
-                className="flex flex-wrap items-center gap-1.5 text-[11px]"
+                className="hidden md:flex flex-wrap items-center gap-1.5 text-[11px]"
               >
                 <button
                   type="button"
@@ -851,6 +894,9 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
           onSelectPeer={(peer) => setSelection({ kind: 'peer', peer })}
           onSelectEdge={(edge) => setSelection({ kind: 'edge', edge })}
           onClearSelection={clearSelection}
+          onToggleSubnetZones={() => setShowSubnetZones((v) => !v)}
+          onToggleAclPorts={() => setShowAclPorts((v) => !v)}
+          onToggleBlockedBoundaries={() => setShowBlockedBoundaries((v) => !v)}
         />
       ) : viewMode === 'policies' ? (
         <TailmeshPolicyDiagrams snapshot={snapshot} />

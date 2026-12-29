@@ -378,7 +378,7 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
                     {unreadNotifications > 0 && (
                       <span
                         aria-hidden="true"
-                        className="pill-err rounded-full border px-1.5 py-0.5 font-mono text-[10px] leading-none"
+                        className="pill-err rounded-full border px-1.5 py-0.5 font-mono text-[11px] leading-none"
                       >
                         {unreadNotifications}
                       </span>

@@ -1180,7 +1180,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                   void uploadFiles(e.dataTransfer.files);
                 }
               }}
-              className={`lg:col-span-4 xl:col-span-4 flex flex-col overflow-hidden h-[430px] sm:h-[460px] lg:h-[calc(100dvh-235px)] lg:min-h-[480px] lg:border-r border-[var(--surface-border)] transition ${
+              className={`lg:col-span-4 xl:col-span-4 flex flex-col lg:overflow-hidden h-auto min-h-[200px] lg:h-[calc(100dvh-235px)] lg:min-h-[480px] lg:border-r border-[var(--surface-border)] transition ${
                 dragActive ? 'ring-2 ring-inset ring-sky-400/70 bg-sky-500/[0.06]' : ''
               }`}
             >
@@ -1197,7 +1197,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                 </span>
               </div>
 
-              <div className="scroll-pane flex-1 overflow-y-auto divide-y divide-[var(--surface-border)]">
+              <div className="lg:scroll-pane flex-1 lg:overflow-y-auto divide-y divide-[var(--surface-border)]">
                 {listLoading && visibleEntries.length === 0 ? (
                   <div className="p-8 text-center text-xs ink-3">Loading directory...</div>
                 ) : visibleEntries.length === 0 ? (

@@ -61,26 +61,26 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
           mark isolation probes that actually ran. Click a cell for matching rules and evidence.
         </span>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px]">Full *:*</span>
-          <span className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px]">Scoped Ports</span>
-          <span className="pill-err shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px]">Denied by policy</span>
-          <span className="surface-chip shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px]">Unverified (no policy)</span>
-          <span className="surface-chip shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px]">? Conditional (posture / inferred role)</span>
-          <span className="surface-chip shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px]">
-            <ShieldCheck className="w-3 h-3 text-emerald-300" aria-hidden="true" />
+          <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px]">Full *:*</span>
+          <span className="badge-sky shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px]">Scoped Ports</span>
+          <span className="pill-err shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px]">Denied by policy</span>
+          <span className="surface-chip shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px]">Unverified (no policy)</span>
+          <span className="surface-chip shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px]">? Conditional (posture / inferred role)</span>
+          <span className="surface-chip shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
             Probe matched expectation
           </span>
-          <span className="surface-chip shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px]">
-            <ShieldAlert className="w-3 h-3 text-rose-300" aria-hidden="true" />
+          <span className="surface-chip shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]">
+            <ShieldAlert className="w-3.5 h-3.5 text-rose-300" aria-hidden="true" />
             Probe contradicts expectation
           </span>
           {hasPacketFilter && (
-            <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px]">
+            <span className="pill-ok shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px]">
               PF verified
             </span>
           )}
           {hasDrift && (
-            <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px]">
+            <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px]">
               Drift vs PF
             </span>
           )}
@@ -101,7 +101,7 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
               type="button"
               aria-pressed={mobileFilter === f.id}
               onClick={() => setMobileFilter(f.id)}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+              className={`rounded-full px-3 py-1.5 min-h-[34px] text-xs font-medium cursor-pointer ${
                 mobileFilter === f.id ? 'liquid-pill ink-1' : 'surface-chip ink-3'
               }`}
             >
@@ -129,7 +129,7 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => onSelectCell(cell, srcPeer, dstPeer)}
-                  className={`w-full rounded-xl border px-3 py-2 text-left text-xs flex items-center justify-between gap-2 cursor-pointer ${style} ${
+                  className={`w-full min-h-[44px] rounded-xl border px-3 py-2.5 text-left text-xs flex items-center justify-between gap-2 cursor-pointer ${style} ${
                     selected ? 'ring-1 ring-white/60' : ''
                   }`}
                 >

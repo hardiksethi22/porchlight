@@ -157,7 +157,7 @@ const FlowGlassNode: React.FC<NodeProps<Node<FlowNodeData>>> = ({ data, dragging
       </div>
 
       {(insight?.metrics?.[0] || container) && (
-        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-white/[0.035] border border-white/[0.06] px-2.5 py-1.5 font-mono text-[10px]">
+        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-white/[0.035] border border-white/[0.06] px-2.5 py-1.5 font-mono text-[11px]">
           {insight?.metrics?.[0] ? (
             <>
               <span className="ink-3 truncate">{insight.metrics[0].label}</span>
@@ -707,14 +707,14 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
                         </div>
                       </div>
                       {node.serverId && (
-                        <span className="surface-chip rounded-md px-1.5 py-0.5 font-mono text-[10px] ink-3 shrink-0">
+                        <span className="surface-chip rounded-md px-1.5 py-0.5 font-mono text-[11px] ink-3 shrink-0">
                           {privacy.redactHostName(node.serverId, node.serverId)}
                         </span>
                       )}
                     </div>
 
                     {(insight?.metrics?.[0] || container) && (
-                      <div className="flex items-center justify-between border-t border-white/10 pt-1.5 font-mono text-[10px] ink-2">
+                      <div className="flex items-center justify-between border-t border-white/10 pt-1.5 font-mono text-[11px] ink-2">
                         {insight?.metrics?.[0] ? (
                           <>
                             <span className="ink-3">{insight.metrics[0].label}</span>
@@ -736,7 +736,7 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
                           return (
                             <span
                               key={e.id}
-                              className="surface-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] ink-2"
+                              className="surface-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ink-2"
                             >
                               <ArrowRight className="w-2.5 h-2.5 ink-3" />
                               {targetNode ? privacy.redactText(targetNode.label) : e.target}
@@ -781,7 +781,12 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
               nodeTypes={nodeTypes}
               edgeTypes={edgeTypes}
               nodesConnectable={false}
-              nodesDraggable
+              nodesDraggable={!isMobileViewport}
+              panOnDrag={!isMobileViewport}
+              zoomOnScroll={!isMobileViewport}
+              zoomOnPinch={!isMobileViewport}
+              zoomOnDoubleClick={!isMobileViewport}
+              className={isMobileViewport ? 'flow-touch-passthrough' : undefined}
               onNodeDragStart={handleNodeDragStart}
               onNodeDrag={handleNodeDrag}
               onNodeDragStop={handleNodeDragStop}
@@ -795,7 +800,7 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
             >
               <SpringPositionBridge register={registerSetter} />
               <Background color="rgba(255,255,255,0.06)" gap={24} size={1} />
-              <Controls showInteractive={false} />
+              {!isMobileViewport && <Controls showInteractive={false} />}
             </ReactFlow>
           </div>
         )}

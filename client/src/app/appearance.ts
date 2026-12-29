@@ -17,10 +17,10 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
 };
 
 export const THEME_META_COLORS: Record<'graphite' | 'obsidian' | 'warm-charcoal' | 'white', string> = {
-  graphite: '#06080d',
-  obsidian: '#020305',
-  'warm-charcoal': '#0b0a09',
-  white: '#eef3fa',
+  graphite: '#0b0d11',
+  obsidian: '#050608',
+  'warm-charcoal': '#0f0e0c',
+  white: '#f6f7f9',
 };
 
 export function loadSavedAppearance(): AppearanceSettings {
