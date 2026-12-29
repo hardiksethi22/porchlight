@@ -7,6 +7,33 @@ releases may contain behaviour changes; they are always listed under **Changed**
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Added
+
+- Quiet hairline redesign (`DESIGN.md`) across Overview, Apps, Flows, Nodes &
+  Disks, Tailmesh, Security Audit, Jobs, Files, Settings, navigation rail, and
+  mobile navigation.
+- Notification engine v2 (`/api/notifications*`) with multi-channel support
+  (ntfy, Telegram, Discord, Gotify, generic webhook/Slack), per-rule routing,
+  target maintenance mutes, snooze, quiet hours with timezone and weekday/weekend
+  modes, delivery dry-run, retry, escalation, and live Notification Center UI.
+- Widget Studio with customizable Overview layouts, presets, and synced UI
+  preferences (`/api/preferences`, persisted atomically with mode `0600`).
+- Command Palette (`Cmd/Ctrl+K`).
+- Tailscale PacketFilter reconciliation in Tailmesh collector and policy
+  parser, comparing runtime packet filter rules against ACL policy intent.
+
+### Security
+
+- Pinned outbound notification POST requests (`node:http`/`node:https`) to the
+  validated DNS address to prevent DNS rebinding to cloud metadata endpoints,
+  with automatic redirects disabled.
+- Replaced polynomial slash-trimming regexes in notification URL/topic
+  normalization with linear string trimming helpers.
+- Switched notification secret and rule-channel normalization/storage from plain
+  object bracket indexing to `Map` with forbidden prototype-key filtering.
+
 ## [0.1.1] - 2026-12-29
 
 ### Changed
@@ -223,6 +250,7 @@ explorer and demo mode.
 - Pin an image with `PORCHLIGHT_VERSION=<version> docker compose up -d`; roll back by
   setting the previous version. See [docs/operations.md](docs/operations.md).
 
-[Unreleased]: https://github.com/hardiksethi22/porchlight/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/hardiksethi22/porchlight/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/hardiksethi22/porchlight/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/hardiksethi22/porchlight/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/hardiksethi22/porchlight/compare/ad68494...v0.1.0
