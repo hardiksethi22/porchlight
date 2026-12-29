@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Porchlight</string>
+    <string name="setup_title">Connect to Porchlight</string>
+    <string name="setup_subtitle">Enter the URL of your self-hosted dashboard over Tailscale, LAN, or HTTPS.</string>
+    <string name="setup_url_label">Server URL</string>
+    <string name="setup_url_hint">https://server.tailnet.ts.net:3000</string>
+    <string name="setup_connect">Connect</string>
+    <string name="setup_demo">Try Offline Demo</string>
+    <string name="setup_recent">Recent servers</string>
+    <string name="setup_hint">Nothing is sent to third-party servers. Credentials and cookies stay on your device.</string>
+    <string name="error_title">Could not reach server</string>
+    <string name="error_retry">Retry</string>
+    <string name="error_open_browser">Open in Browser</string>
+    <string name="error_change_server">Change Server</string>
+    <string name="shortcut_switch_server">Switch Server</string>
+    <string name="shortcut_offline_demo">Offline Demo</string>
+    <string name="dialog_title">Porchlight</string>
+    <string name="dialog_exit">Exit</string>
+    <string name="dialog_reload">Reload</string>
+    <string name="dialog_switch_server">Switch Server</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="toast_no_browser">No browser available to open this link.</string>
+    <string name="toast_download_started">Download started.</string>
+    <string name="toast_download_unsupported">This download type is not supported in the app.</string>
+    <string name="logo_description">Porchlight lantern icon</string>
+</resources>

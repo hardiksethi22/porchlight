@@ -52,3 +52,12 @@ keys/
 *.pem
 id_ed25519*
 id_rsa*
+
+### Android build & signing ###
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/demo/
+*.jks
+*.keystore

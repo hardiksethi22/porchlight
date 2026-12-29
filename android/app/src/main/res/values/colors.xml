@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_canvas">#0b0d11</color>
+    <color name="surface_card">#11141a</color>
+    <color name="surface_chip">#171b23</color>
+    <color name="surface_border">#232834</color>
+    <color name="ink_1">#f2f4f8</color>
+    <color name="ink_2">#b8c1d1</color>
+    <color name="ink_3">#8c96a8</color>
+    <color name="accent_amber">#f0c67a</color>
+    <color name="accent_err">#f87171</color>
+    <color name="accent_btn_bg">#f2f4f8</color>
+    <color name="accent_btn_ink">#0b0d11</color>
+</resources>

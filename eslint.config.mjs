@@ -12,6 +12,7 @@ export default tseslint.config(
       'playwright-report/**',
       '.claude/**',
       '.agents/**',
+      'android/**',
     ],
   },
   js.configs.recommended,

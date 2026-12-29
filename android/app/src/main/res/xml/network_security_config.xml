@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Allow cleartext HTTP so self-hosted homelab installs reachable over private LAN or
+  encrypted Tailscale (http://100.x.y.z:3000) work directly. HTTPS certificate validation
+  remains strictly enforced against system CAs; SSL errors are never bypassed.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
