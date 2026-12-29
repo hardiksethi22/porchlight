@@ -1,10 +1,15 @@
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { describe, expect, it } from 'vitest';
+import { sendPinnedPostRequest } from '../server/notifications/dispatch.js';
 import {
   isBlockedMetadataAddress,
   isInQuietHours,
   redactNotificationSecret,
   sanitizeNotificationHeader,
   signWebhookPayload,
+  stripSurroundingSlashes,
+  stripTrailingSlashes,
   validateNotificationEndpointUrl,
   validateTelegramConfig,
 } from '../server/notifications/security.js';
@@ -126,5 +131,61 @@ describe('header sanitization, secret redaction, HMAC signing, and quiet hours',
     expect(isInQuietHours({ enabled: true, startHour: 22, endHour: 7, allowCritical: true }, 14)).toBe(false);
     expect(isInQuietHours({ enabled: true, startHour: 9, endHour: 17, allowCritical: true }, 12)).toBe(true);
     expect(isInQuietHours({ enabled: true, startHour: 9, endHour: 17, allowCritical: true }, 17)).toBe(false);
+  });
+
+  it('strips leading and trailing slashes linearly without regex backtracking', () => {
+    expect(stripTrailingSlashes('https://ntfy.sh///')).toBe('https://ntfy.sh');
+    expect(stripTrailingSlashes('https://ntfy.sh')).toBe('https://ntfy.sh');
+    expect(stripTrailingSlashes('///')).toBe('');
+    expect(stripSurroundingSlashes('///alerts///')).toBe('alerts');
+    expect(stripSurroundingSlashes('alerts')).toBe('alerts');
+    expect(stripSurroundingSlashes(`${'/'.repeat(5000)}x${'/'.repeat(5000)}`)).toBe('x');
+  });
+
+  it('pins outbound POST requests to the validated address and does not follow redirects', async () => {
+    let seenHost = '';
+    let seenBody = '';
+    const server = http.createServer((req, res) => {
+      seenHost = req.headers.host ?? '';
+      const chunks: Buffer[] = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => {
+        seenBody = Buffer.concat(chunks).toString('utf8');
+        if (req.url === '/redir') {
+          res.writeHead(302, { Location: 'http://127.0.0.1:9/evil' });
+          res.end();
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end('{"ok":true}');
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as AddressInfo;
+    try {
+      const controller = new AbortController();
+      // Hostname does not resolve in DNS; pinned resolvedAddress must route straight to 127.0.0.1.
+      const ok = await sendPinnedPostRequest({
+        url: `http://rebind.invalid:${port}/hook`,
+        headers: { 'Content-Type': 'application/json' },
+        body: '{"ping":1}',
+        signal: controller.signal,
+        resolvedAddress: { address: '127.0.0.1', family: 4 },
+      });
+      expect(ok).toEqual({ ok: true, status: 200 });
+      expect(seenHost).toBe(`rebind.invalid:${port}`);
+      expect(seenBody).toBe('{"ping":1}');
+
+      const redir = await sendPinnedPostRequest({
+        url: `http://rebind.invalid:${port}/redir`,
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+        signal: controller.signal,
+        resolvedAddress: { address: '127.0.0.1', family: 4 },
+      });
+      expect(redir).toEqual({ ok: false, status: 302 });
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   });
 });

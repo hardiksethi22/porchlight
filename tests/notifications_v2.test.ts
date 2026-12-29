@@ -68,11 +68,11 @@ describe('Notification Engine v2 backend & Preferences sync', () => {
   });
 
   it('routes alerts via per-rule channelIds, honors target mutes, retries failures, and escalates unacked criticals', async () => {
-    const fetchSpy = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(new Response('bad gateway', { status: 502 }))
-      .mockResolvedValueOnce(new Response('ok', { status: 200 }))
-      .mockResolvedValueOnce(new Response('ok', { status: 200 }));
+    const postSpy = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 502 })
+      .mockResolvedValueOnce({ ok: true, status: 200 })
+      .mockResolvedValueOnce({ ok: true, status: 200 });
 
     const chA = addNotificationChannel({
       name: 'Ntfy Primary',
@@ -101,14 +101,17 @@ describe('Notification Engine v2 backend & Preferences sync', () => {
     // Target mute suppresses nas alerts
     addTargetMute({ target: 'nas', durationMinutes: 60, reason: 'upgrade' });
     expect(isNotificationTargetMuted(loadNotificationState().targetMutes, 'host-offline:nas')?.reason).toBe('upgrade');
-    const muted = await dispatchNotification({
-      key: 'host-offline:nas',
-      title: 'Host offline: nas',
-      message: 'down',
-      severity: 'critical',
-    });
+    const muted = await dispatchNotification(
+      {
+        key: 'host-offline:nas',
+        title: 'Host offline: nas',
+        message: 'down',
+        severity: 'critical',
+      },
+      { postFn: postSpy },
+    );
     expect(muted).toBeNull();
-    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(postSpy).not.toHaveBeenCalled();
 
     removeTargetMute('nas');
 
@@ -116,25 +119,25 @@ describe('Notification Engine v2 backend & Preferences sync', () => {
     const t0 = new Date('2025-01-06T12:00:00Z');
     const entry = await dispatchNotification(
       { key: 'host-offline:edge', title: 'Host offline: edge', message: 'down', severity: 'critical' },
-      { now: t0 },
+      { now: t0, postFn: postSpy },
     );
     expect(entry?.deliveries).toHaveLength(1);
     expect(entry?.deliveries[0].ok).toBe(false);
     expect(buildNotificationsSnapshot().channels.find((c) => c.id === chA.id)?.failedCount).toBe(1);
 
     // Retry succeeds and updates delivery in place
-    const retried = await retryNotificationDelivery(entry!.id);
+    const retried = await retryNotificationDelivery(entry!.id, undefined, undefined, postSpy);
     expect(retried?.retried[0].ok).toBe(true);
     expect(retried?.entry.deliveries[0].ok).toBe(true);
     expect(buildNotificationsSnapshot().channels.find((c) => c.id === chA.id)?.sentCount).toBe(1);
 
     // Escalation sends Slack-compatible payload to chB after 16 minutes unacked
-    const escalated = await checkNotificationEscalations(new Date(t0.getTime() + 16 * 60_000));
+    const escalated = await checkNotificationEscalations(new Date(t0.getTime() + 16 * 60_000), undefined, postSpy);
     expect(escalated).toBe(1);
-    expect(fetchSpy).toHaveBeenCalledTimes(3);
-    const slackCall = fetchSpy.mock.calls[2];
-    expect(slackCall[0]).toBe('https://hooks.slack.com/services/T000/B000/XXXX');
-    expect(JSON.parse(String(slackCall[1]?.body))).toMatchObject({
+    expect(postSpy).toHaveBeenCalledTimes(3);
+    const slackCall = postSpy.mock.calls[2][0];
+    expect(slackCall.url).toBe('https://hooks.slack.com/services/T000/B000/XXXX');
+    expect(JSON.parse(String(slackCall.body))).toMatchObject({
       text: expect.stringContaining('[ESCALATED]'),
     });
 

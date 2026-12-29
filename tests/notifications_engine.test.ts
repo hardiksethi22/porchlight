@@ -262,9 +262,7 @@ describe('multi-channel notification dispatch', () => {
 
   it('redacts Telegram bot token on HTTP failure and suppresses non-critical alerts during quiet hours or snooze', async () => {
     const botToken = '123456789:AAH_superSecretTelegramTokenValue12345';
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(`error for ${botToken}`, { status: 401 }),
-    );
+    const postSpy = vi.fn().mockResolvedValue({ ok: false, status: 401 });
     const tg = addNotificationChannel({
       name: 'TG',
       kind: 'telegram',
@@ -272,24 +270,31 @@ describe('multi-channel notification dispatch', () => {
       secret: botToken,
     });
 
-    const result = await dispatchToChannel(tg, {
-      key: 'test',
-      title: 'Test',
-      message: 'Hello',
-      severity: 'info',
-    });
+    const result = await dispatchToChannel(
+      tg,
+      {
+        key: 'test',
+        title: 'Test',
+        message: 'Hello',
+        severity: 'info',
+      },
+      { postFn: postSpy },
+    );
     expect(result.ok).toBe(false);
     expect(result.status).toBe(401);
     expect(result.error).not.toContain(botToken);
 
     // Snooze suppresses dispatch completely
     setNotificationSnooze(30);
-    const snoozed = await dispatchNotification({
-      key: 'app-down:jf',
-      title: 'Down',
-      message: 'Down',
-      severity: 'warning',
-    });
+    const snoozed = await dispatchNotification(
+      {
+        key: 'app-down:jf',
+        title: 'Down',
+        message: 'Down',
+        severity: 'warning',
+      },
+      { postFn: postSpy },
+    );
     expect(snoozed).toBeNull();
     setNotificationSnooze(0);
 
@@ -297,21 +302,21 @@ describe('multi-channel notification dispatch', () => {
     updateNotificationSettings({
       rules: { quietHours: { enabled: true, startHour: 0, endHour: 23, allowCritical: true } },
     });
-    vi.clearAllMocks();
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"ok":true}', { status: 200 }));
+    postSpy.mockReset();
+    postSpy.mockResolvedValue({ ok: true, status: 200 });
     const warnSkipped = await dispatchNotification(
       { key: 'w', title: 'Warn', message: 'Warn', severity: 'warning' },
-      { now: new Date('2026-12-29T12:00:00Z') },
+      { now: new Date('2026-12-29T12:00:00Z'), postFn: postSpy },
     );
     expect(warnSkipped).toBeNull();
-    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(postSpy).not.toHaveBeenCalled();
 
     const critSent = await dispatchNotification(
       { key: 'c', title: 'Crit', message: 'Crit', severity: 'critical' },
-      { now: new Date('2026-12-29T12:00:00Z') },
+      { now: new Date('2026-12-29T12:00:00Z'), postFn: postSpy },
     );
     expect(critSent?.deliveries).toHaveLength(1);
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(postSpy).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -28,6 +28,20 @@ const TELEGRAM_TOKEN_RE = /^\d{5,15}:[A-Za-z0-9_-]{25,80}$/;
 const TELEGRAM_CHAT_ID_RE = /^(?:-?\d{1,20}|@[A-Za-z0-9_]{5,32})$/;
 export const NTFY_TOPIC_RE = /^[A-Za-z0-9._-]{1,120}$/;
 
+export function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end--;
+  return end === value.length ? value : value.slice(0, end);
+}
+
+export function stripSurroundingSlashes(value: string): string {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value.charCodeAt(start) === 47) start++;
+  while (end > start && value.charCodeAt(end - 1) === 47) end--;
+  return start === 0 && end === value.length ? value : value.slice(start, end);
+}
+
 const SEVERITY_RANK: Record<NotificationMinSeverity, number> = {
   info: 1,
   warning: 2,
@@ -148,7 +162,7 @@ export async function validateNotificationEndpointUrl(
 
   return {
     ok: true,
-    url: parsed.href.replace(/\/+$/, ''),
+    url: stripTrailingSlashes(parsed.href),
     resolvedAddress: resolved[0],
   };
 }

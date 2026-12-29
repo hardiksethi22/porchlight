@@ -1,3 +1,5 @@
+import http from 'node:http';
+import https from 'node:https';
 import {
   isNotificationTargetMuted,
   mapNotificationKeyToRuleKey,
@@ -17,6 +19,7 @@ import {
   sanitizeNotificationHeader,
   shouldDeliverSeverity,
   signWebhookPayload,
+  stripSurroundingSlashes,
   validateNotificationEndpointUrl,
   validateTelegramConfig,
 } from './security.js';
@@ -45,6 +48,78 @@ export interface NotificationEventPayload {
 }
 
 const SEND_TIMEOUT_MS = 4500;
+
+export interface NotificationPostRequest {
+  url: string;
+  headers: Record<string, string>;
+  body: string;
+  signal: AbortSignal;
+  resolvedAddress?: { address: string; family: number };
+}
+
+export interface NotificationPostResponse {
+  ok: boolean;
+  status: number;
+}
+
+export type NotificationPostFn = (req: NotificationPostRequest) => Promise<NotificationPostResponse>;
+
+/**
+ * Posts a notification payload over node:http(s) pinned to the previously validated
+ * DNS address so a rebinding response cannot redirect delivery to cloud IMDS.
+ * Redirects are never followed automatically.
+ */
+export function sendPinnedPostRequest(input: NotificationPostRequest): Promise<NotificationPostResponse> {
+  return new Promise((resolve, reject) => {
+    let parsed: URL;
+    try {
+      parsed = new URL(input.url);
+    } catch (err) {
+      reject(err);
+      return;
+    }
+    const isHttps = parsed.protocol === 'https:';
+    const transport = isHttps ? https : http;
+    const pinned = input.resolvedAddress;
+    const bodyBuf = Buffer.from(input.body, 'utf8');
+    const hostname = parsed.hostname.replace(/^\[|\]$/g, '');
+
+    const req = transport.request(
+      {
+        protocol: parsed.protocol,
+        hostname,
+        port: parsed.port ? Number(parsed.port) : undefined,
+        path: `${parsed.pathname}${parsed.search}`,
+        method: 'POST',
+        headers: {
+          ...input.headers,
+          'Content-Length': String(bodyBuf.byteLength),
+        },
+        signal: input.signal,
+        ...(isHttps ? { servername: hostname } : {}),
+        ...(pinned
+          ? {
+              lookup: (_host, opts, cb) => {
+                if (typeof opts === 'object' && opts?.all) {
+                  cb(null, [{ address: pinned.address, family: pinned.family }]);
+                  return;
+                }
+                cb(null, pinned.address, pinned.family);
+              },
+            }
+          : {}),
+      },
+      (res) => {
+        res.resume();
+        const status = res.statusCode ?? 0;
+        resolve({ ok: status >= 200 && status < 300, status });
+      },
+    );
+
+    req.on('error', reject);
+    req.end(bodyBuf);
+  });
+}
 
 function mapNtfyPriority(severity: NotificationSeverity): string {
   switch (severity) {
@@ -109,7 +184,7 @@ function selectEligibleChannels(
 export async function dispatchToChannel(
   channel: StoredNotificationChannel,
   event: NotificationEventPayload,
-  options: { secretOverride?: string; cwd?: string } = {},
+  options: { secretOverride?: string; cwd?: string; postFn?: NotificationPostFn } = {},
 ): Promise<NotificationDeliveryResult> {
   const startedAt = Date.now();
   const secret = options.secretOverride ?? getChannelSecret(channel.id, options.cwd);
@@ -123,6 +198,7 @@ export async function dispatchToChannel(
 
   try {
     let targetUrl: string;
+    let resolvedAddress: { address: string; family: number } | undefined;
     let headers: Record<string, string> = {};
     let body: string;
 
@@ -131,11 +207,12 @@ export async function dispatchToChannel(
       if (!check.ok) {
         return { channelId: channel.id, channelName: channel.name, kind: channel.kind, ok: false, error: check.error };
       }
-      const topic = (channel.topic ?? '').trim().replace(/^\/+|\/+$/g, '');
+      const topic = stripSurroundingSlashes((channel.topic ?? '').trim());
       if (!NTFY_TOPIC_RE.test(topic)) {
         return { channelId: channel.id, channelName: channel.name, kind: channel.kind, ok: false, error: 'Invalid ntfy topic name' };
       }
       targetUrl = `${check.url}/${encodeURIComponent(topic)}`;
+      resolvedAddress = check.resolvedAddress;
       headers = {
         Title: safeTitle,
         Priority: mapNtfyPriority(event.severity),
@@ -163,6 +240,7 @@ export async function dispatchToChannel(
         return { channelId: channel.id, channelName: channel.name, kind: channel.kind, ok: false, error: check.error };
       }
       targetUrl = check.url;
+      resolvedAddress = check.resolvedAddress;
       headers = { 'Content-Type': 'application/json' };
       body = JSON.stringify({
         username: 'Porchlight',
@@ -184,6 +262,7 @@ export async function dispatchToChannel(
         return { channelId: channel.id, channelName: channel.name, kind: channel.kind, ok: false, error: 'Gotify app token is required' };
       }
       targetUrl = `${check.url}/message`;
+      resolvedAddress = check.resolvedAddress;
       headers = {
         'Content-Type': 'application/json',
         'X-Gotify-Key': secret,
@@ -227,16 +306,17 @@ export async function dispatchToChannel(
         }
       }
       targetUrl = check.url;
+      resolvedAddress = check.resolvedAddress;
     }
 
-    const res = await fetch(targetUrl, {
-      method: 'POST',
+    const postFn = options.postFn ?? sendPinnedPostRequest;
+    const res = await postFn({
+      url: targetUrl,
       headers,
       body,
       signal: controller.signal,
-      redirect: 'manual',
+      resolvedAddress,
     });
-    await res.body?.cancel().catch(() => {});
 
     const latencyMs = Date.now() - startedAt;
     if (!res.ok) {
@@ -293,7 +373,7 @@ export async function dispatchToChannel(
 
 export async function dispatchNotification(
   event: NotificationEventPayload,
-  options: { now?: Date; force?: boolean; cwd?: string } = {},
+  options: { now?: Date; force?: boolean; cwd?: string; postFn?: NotificationPostFn } = {},
 ): Promise<NotificationHistoryEntry | null> {
   const now = options.now ?? new Date();
   const state = loadNotificationState(options.cwd);
@@ -313,7 +393,11 @@ export async function dispatchNotification(
 
   const deliveries = await Promise.all(
     eligible.map((channel) =>
-      dispatchToChannel(channel, event, { secretOverride: secrets[channel.id], cwd: options.cwd }),
+      dispatchToChannel(channel, event, {
+        secretOverride: secrets[channel.id],
+        cwd: options.cwd,
+        postFn: options.postFn,
+      }),
     ),
   );
   for (const d of deliveries) {
@@ -340,6 +424,7 @@ export async function retryNotificationDelivery(
   historyId: string,
   channelId?: string,
   cwd = process.cwd(),
+  postFn?: NotificationPostFn,
 ): Promise<{ entry: NotificationHistoryEntry; retried: NotificationDeliveryResult[] } | null> {
   const entry = getHistoryEntryById(historyId, cwd);
   if (!entry) return null;
@@ -366,7 +451,7 @@ export async function retryNotificationDelivery(
           source: entry.source,
           timestamp: entry.timestamp,
         },
-        { secretOverride: secrets[channel.id], cwd },
+        { secretOverride: secrets[channel.id], cwd, postFn },
       ),
     ),
   );
@@ -380,6 +465,7 @@ export async function retryNotificationDelivery(
 export async function checkNotificationEscalations(
   now: Date = new Date(),
   cwd = process.cwd(),
+  postFn?: NotificationPostFn,
 ): Promise<number> {
   const state = loadNotificationState(cwd);
   const esc = state.rules.escalation;
@@ -413,7 +499,7 @@ export async function checkNotificationEscalations(
             tags: 'rotating_light,alarm_clock',
             source: entry.source,
           },
-          { secretOverride: secrets[channel.id], cwd },
+          { secretOverride: secrets[channel.id], cwd, postFn },
         ),
       ),
     );

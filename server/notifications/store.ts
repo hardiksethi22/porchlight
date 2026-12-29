@@ -20,7 +20,7 @@ import {
 } from '../../shared/notifications.js';
 import { isReadOnlyMode } from '../auth.js';
 import { writeFileAtomicSync } from '../atomicWrite.js';
-import { isValidTimeZone } from './security.js';
+import { isValidTimeZone, stripSurroundingSlashes, stripTrailingSlashes } from './security.js';
 
 const MAX_HISTORY_ENTRIES = 100;
 const MAX_CHANNELS = 25;
@@ -142,21 +142,23 @@ const VALID_RULE_KEYS = new Set<NotificationRuleKey>([
   'auditCritical',
 ]);
 
+const FORBIDDEN_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 function normalizeRuleChannels(
   raw?: Partial<Record<NotificationRuleKey, string[]>>,
 ): Partial<Record<NotificationRuleKey, string[]>> {
-  const out: Partial<Record<NotificationRuleKey, string[]>> = {};
-  if (!raw || typeof raw !== 'object') return out;
+  const out = new Map<NotificationRuleKey, string[]>();
+  if (!raw || typeof raw !== 'object') return {};
   for (const [k, v] of Object.entries(raw)) {
     if (!VALID_RULE_KEYS.has(k as NotificationRuleKey) || !Array.isArray(v)) continue;
     const cleaned = Array.from(
       new Set(v.filter((id): id is string => typeof id === 'string' && id.trim().length > 0).map((id) => id.trim())),
     ).slice(0, MAX_CHANNELS);
     if (cleaned.length > 0) {
-      out[k as NotificationRuleKey] = cleaned;
+      out.set(k as NotificationRuleKey, cleaned);
     }
   }
-  return out;
+  return Object.fromEntries(out) as Partial<Record<NotificationRuleKey, string[]>>;
 }
 
 function normalizeRules(
@@ -286,23 +288,29 @@ function saveNotificationState(state: StoredNotificationState, cwd = process.cwd
   );
 }
 
-function loadNotificationSecrets(cwd = process.cwd()): Record<string, string> {
+function loadNotificationSecretsMap(cwd = process.cwd()): Map<string, string> {
   const filePath = resolveNotificationsSecretsPath(cwd);
-  if (!fs.existsSync(filePath)) return {};
+  const out = new Map<string, string>();
+  if (!fs.existsSync(filePath)) return out;
   try {
     const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8')) as Record<string, unknown>;
-    const out: Record<string, string> = {};
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return out;
     for (const [k, v] of Object.entries(parsed)) {
-      if (typeof v === 'string' && v.trim()) out[k] = v.trim();
+      if (FORBIDDEN_OBJECT_KEYS.has(k)) continue;
+      if (typeof v === 'string' && v.trim()) out.set(k, v.trim());
     }
     return out;
   } catch {
-    return {};
+    return out;
   }
 }
 
-function saveNotificationSecrets(secrets: Record<string, string>, cwd = process.cwd()): void {
-  writeFileAtomicSync(resolveNotificationsSecretsPath(cwd), JSON.stringify(secrets, null, 2), 0o600);
+function saveNotificationSecretsMap(secrets: Map<string, string>, cwd = process.cwd()): void {
+  writeFileAtomicSync(
+    resolveNotificationsSecretsPath(cwd),
+    JSON.stringify(Object.fromEntries(secrets), null, 2),
+    0o600,
+  );
 }
 
 export function buildEnvSeededChannels(env: NodeJS.ProcessEnv = process.env): {
@@ -315,7 +323,7 @@ export function buildEnvSeededChannels(env: NodeJS.ProcessEnv = process.env): {
 
   const ntfyUrl = env.NTFY_URL?.trim();
   if (ntfyUrl) {
-    const topic = (env.NTFY_TOPIC?.trim() || 'homelab-alerts').replace(/^\/+|\/+$/g, '');
+    const topic = stripSurroundingSlashes(env.NTFY_TOPIC?.trim() || 'homelab-alerts');
     channels.push({
       id: 'env-ntfy',
       name: 'ntfy (.env)',
@@ -323,7 +331,7 @@ export function buildEnvSeededChannels(env: NodeJS.ProcessEnv = process.env): {
       enabled: true,
       minSeverity: 'info',
       sendRecovery: true,
-      endpoint: ntfyUrl.replace(/\/+$/, ''),
+      endpoint: stripTrailingSlashes(ntfyUrl),
       topic,
       envManaged: true,
       createdAt: now,
@@ -373,7 +381,7 @@ export function buildEnvSeededChannels(env: NodeJS.ProcessEnv = process.env): {
       enabled: true,
       minSeverity: 'info',
       sendRecovery: true,
-      endpoint: gotifyUrl.replace(/\/+$/, ''),
+      endpoint: stripTrailingSlashes(gotifyUrl),
       envManaged: true,
       createdAt: now,
     });
@@ -389,7 +397,7 @@ export function buildEnvSeededChannels(env: NodeJS.ProcessEnv = process.env): {
       enabled: true,
       minSeverity: 'info',
       sendRecovery: true,
-      endpoint: webhookUrl.replace(/\/+$/, ''),
+      endpoint: stripTrailingSlashes(webhookUrl),
       envManaged: true,
       createdAt: now,
     });
@@ -404,7 +412,7 @@ export function getResolvedChannels(
   env: NodeJS.ProcessEnv = process.env,
 ): { channels: StoredNotificationChannel[]; secrets: Record<string, string>; envFallbackActive: boolean } {
   const state = loadNotificationState(cwd);
-  const storedSecrets = loadNotificationSecrets(cwd);
+  const storedSecrets = Object.fromEntries(loadNotificationSecretsMap(cwd));
   const envSeed = buildEnvSeededChannels(env);
   return {
     channels: [...envSeed.channels, ...state.channels],
@@ -414,10 +422,11 @@ export function getResolvedChannels(
 }
 
 export function getChannelSecret(channelId: string, cwd = process.cwd(), env: NodeJS.ProcessEnv = process.env): string | undefined {
+  if (FORBIDDEN_OBJECT_KEYS.has(channelId)) return undefined;
   if (channelId.startsWith('env-')) {
-    return buildEnvSeededChannels(env).secrets[channelId];
+    return new Map(Object.entries(buildEnvSeededChannels(env).secrets)).get(channelId);
   }
-  return loadNotificationSecrets(cwd)[channelId];
+  return loadNotificationSecretsMap(cwd).get(channelId);
 }
 
 function sanitizeChannel(
@@ -494,9 +503,9 @@ export function addNotificationChannel(
     minSeverity: input.minSeverity ?? 'info',
     sendRecovery: input.sendRecovery ?? true,
     ...(input.kind !== 'discord' && input.kind !== 'telegram' && input.endpoint
-      ? { endpoint: input.endpoint.trim().replace(/\/+$/, '') }
+      ? { endpoint: stripTrailingSlashes(input.endpoint.trim()) }
       : {}),
-    ...(input.topic?.trim() ? { topic: input.topic.trim().replace(/^\/+|\/+$/g, '') } : {}),
+    ...(input.topic?.trim() ? { topic: stripSurroundingSlashes(input.topic.trim()) } : {}),
     ...(input.chatId?.trim() ? { chatId: input.chatId.trim() } : {}),
     ...(input.webhookHeader?.trim() ? { webhookHeader: input.webhookHeader.trim() } : {}),
     createdAt: new Date().toISOString(),
@@ -509,9 +518,9 @@ export function addNotificationChannel(
 
   const trimmedSecret = input.secret?.trim();
   if (trimmedSecret) {
-    const secrets = loadNotificationSecrets(cwd);
-    secrets[id] = trimmedSecret;
-    saveNotificationSecrets(secrets, cwd);
+    const secrets = loadNotificationSecretsMap(cwd);
+    secrets.set(id, trimmedSecret);
+    saveNotificationSecretsMap(secrets, cwd);
   }
   emitNotificationEvent({ type: 'updated', unreadCount: countUnreadHistory(state.history) });
   return channel;
@@ -537,9 +546,9 @@ export function updateNotificationChannel(
     ...(updates.minSeverity !== undefined ? { minSeverity: updates.minSeverity } : {}),
     ...(updates.sendRecovery !== undefined ? { sendRecovery: updates.sendRecovery } : {}),
     ...(updates.endpoint !== undefined && existing.kind !== 'discord' && existing.kind !== 'telegram'
-      ? { endpoint: updates.endpoint.trim().replace(/\/+$/, '') || undefined }
+      ? { endpoint: stripTrailingSlashes(updates.endpoint.trim()) || undefined }
       : {}),
-    ...(updates.topic !== undefined ? { topic: updates.topic.trim().replace(/^\/+|\/+$/g, '') || undefined } : {}),
+    ...(updates.topic !== undefined ? { topic: stripSurroundingSlashes(updates.topic.trim()) || undefined } : {}),
     ...(updates.chatId !== undefined ? { chatId: updates.chatId.trim() || undefined } : {}),
     ...(updates.webhookHeader !== undefined
       ? { webhookHeader: updates.webhookHeader.trim() || undefined }
@@ -550,11 +559,11 @@ export function updateNotificationChannel(
   saveNotificationState(state, cwd);
 
   if (updates.secret !== undefined) {
-    const secrets = loadNotificationSecrets(cwd);
+    const secrets = loadNotificationSecretsMap(cwd);
     const trimmed = updates.secret.trim();
-    if (trimmed) secrets[id] = trimmed;
-    else delete secrets[id];
-    saveNotificationSecrets(secrets, cwd);
+    if (trimmed) secrets.set(id, trimmed);
+    else secrets.delete(id);
+    saveNotificationSecretsMap(secrets, cwd);
   }
   emitNotificationEvent({ type: 'updated', unreadCount: countUnreadHistory(state.history) });
   return next;
@@ -607,10 +616,9 @@ export function deleteNotificationChannel(id: string, cwd = process.cwd()): bool
   if (state.channels.length === before) return false;
   saveNotificationState(state, cwd);
 
-  const secrets = loadNotificationSecrets(cwd);
-  if (id in secrets) {
-    delete secrets[id];
-    saveNotificationSecrets(secrets, cwd);
+  const secrets = loadNotificationSecretsMap(cwd);
+  if (secrets.delete(id)) {
+    saveNotificationSecretsMap(secrets, cwd);
   }
   emitNotificationEvent({ type: 'updated', unreadCount: countUnreadHistory(state.history) });
   return true;

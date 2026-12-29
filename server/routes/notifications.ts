@@ -14,6 +14,7 @@ import {
 import {
   isValidTimeZone,
   NTFY_TOPIC_RE,
+  stripSurroundingSlashes,
   validateNotificationEndpointUrl,
   validateTelegramConfig,
 } from '../notifications/security.js';
@@ -149,7 +150,7 @@ async function validateChannelInput(
   if (kind === 'ntfy') {
     const check = await validateNotificationEndpointUrl(fields.endpoint ?? '', 'ntfy');
     if (!check.ok) return check.error;
-    const topic = (fields.topic ?? '').trim().replace(/^\/+|\/+$/g, '');
+    const topic = stripSurroundingSlashes((fields.topic ?? '').trim());
     if (!NTFY_TOPIC_RE.test(topic)) {
       return 'ntfy topic must match [A-Za-z0-9._-]';
     }
