@@ -50,8 +50,8 @@ test.describe('desktop journeys', () => {
     const card = (name: string) => graph.getByRole('button', { name: new RegExp(`^${escapeRegExp(name)}\\b`) });
 
     // Selecting one link lights only its two ends; everything else fades.
-    await graph.getByRole('button', { name: /^:22000\b.*conditional/ }).click();
-    const linkPanel = page.getByRole('dialog', { name: ':22000' });
+    await graph.getByRole('button', { name: /^tcp:22000\b.*conditional/ }).click();
+    const linkPanel = page.getByRole('dialog', { name: 'tcp:22000' });
     await expect(linkPanel).toHaveAttribute('aria-modal', 'false');
     await expect(card(VISIBLE_HOST)).not.toHaveClass(/opacity-35/);
     await expect(card('workstation')).toHaveClass(/opacity-35/);

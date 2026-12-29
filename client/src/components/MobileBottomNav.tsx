@@ -38,7 +38,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
 }) => (
   <nav
     aria-label="Mobile quick navigation"
-    className="glass-chrome fixed bottom-0 inset-x-0 z-40 flex lg:hidden items-center justify-around gap-1 border-t border-white/[0.1] px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom,0px))]"
+    className="glass-chrome fixed bottom-0 inset-x-0 z-40 flex lg:hidden items-center justify-around gap-1 border-t border-[var(--surface-border)] px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom,0px))]"
   >
     {MOBILE_NAV_SLOTS.map((slot) => {
       const item = WORKSPACE_NAV_ITEMS.find((i) => i.id === slot.id);

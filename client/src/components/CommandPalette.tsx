@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { toSafeHref } from '../../../shared/url';
 import {
+  Bell,
   Compass,
   ExternalLink,
   FolderOpen,
@@ -47,6 +48,14 @@ interface CommandPaletteProps {
   onOpenTailmeshMatrix: () => void;
   onRunFullAudit: () => void;
   onOpenIntegrations: () => void;
+  onOpenNotifications?: () => void;
+  onMuteAlerts?: (minutes: number) => void;
+  onSendTestAlert?: () => void;
+  onTogglePrivacy?: () => void;
+  onToggleCompact?: () => void;
+  onOpenWidgets?: () => void;
+  onApplyLayoutPreset?: (presetId: string) => void;
+  onControlContainer?: (serverId: string, containerName: string, action: 'start' | 'stop') => void;
   onSelectTheme: (theme: CanonicalBackdropTheme) => void;
   onOpenFlow: (flowId: string) => void;
   onOpenFiles: (server: SanitizedServerConfig) => void;
@@ -61,6 +70,7 @@ type PaletteKind =
   | 'tailmesh'
   | 'audit'
   | 'settings'
+  | 'alerts'
   | 'theme'
   | 'flow'
   | 'files'
@@ -83,6 +93,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onOpenTailmeshMatrix,
   onRunFullAudit,
   onOpenIntegrations,
+  onOpenNotifications,
+  onMuteAlerts,
+  onSendTestAlert,
+  onTogglePrivacy,
+  onToggleCompact,
+  onOpenWidgets,
+  onApplyLayoutPreset,
+  onControlContainer,
   onSelectTheme,
   onOpenFlow,
   onOpenFiles,
@@ -188,6 +206,117 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           onClose();
         },
       },
+      ...(onOpenNotifications
+        ? [
+            {
+              id: 'cmd-open-notifications',
+              kind: 'alerts' as PaletteKind,
+              title: 'Open Notification Control Center',
+              subtitle: 'Manage ntfy, Telegram, Discord, Gotify, webhooks, quiet hours & alert inbox',
+              onRun: () => {
+                onOpenNotifications();
+                onClose();
+              },
+            },
+          ]
+        : []),
+      ...(onMuteAlerts && !readOnly
+        ? [
+            {
+              id: 'cmd-mute-1h',
+              kind: 'alerts' as PaletteKind,
+              title: 'Mute Alerts for 1 hour',
+              subtitle: 'Temporarily snooze non-critical & warning deliveries',
+              onRun: () => {
+                onMuteAlerts(60);
+                onClose();
+              },
+            },
+            {
+              id: 'cmd-mute-4h',
+              kind: 'alerts' as PaletteKind,
+              title: 'Mute Alerts for 4 hours',
+              subtitle: 'Maintenance snooze across all channels',
+              onRun: () => {
+                onMuteAlerts(240);
+                onClose();
+              },
+            },
+          ]
+        : []),
+      ...(onSendTestAlert && !readOnly
+        ? [
+            {
+              id: 'cmd-test-alert',
+              kind: 'alerts' as PaletteKind,
+              title: 'Send Test Notification',
+              subtitle: 'Broadcast a test message to all enabled alert channels',
+              onRun: () => {
+                onSendTestAlert();
+                onClose();
+              },
+            },
+          ]
+        : []),
+      ...(onTogglePrivacy
+        ? [
+            {
+              id: 'cmd-toggle-privacy',
+              kind: 'settings' as PaletteKind,
+              title: privacy.enabled ? 'Disable Privacy Mode' : 'Enable Privacy Mode',
+              subtitle: 'Mask hostnames, IPs & URLs for screenshots (⌘⇧P)',
+              onRun: () => {
+                onTogglePrivacy();
+                onClose();
+              },
+            },
+          ]
+        : []),
+      ...(onToggleCompact
+        ? [
+            {
+              id: 'cmd-toggle-compact',
+              kind: 'settings' as PaletteKind,
+              title: 'Toggle Compact Node Cards',
+              subtitle: 'Switch between roomy and compact host density',
+              onRun: () => {
+                onToggleCompact();
+                onClose();
+              },
+            },
+          ]
+        : []),
+      ...(onOpenWidgets
+        ? [
+            {
+              id: 'cmd-open-widgets',
+              kind: 'nav' as PaletteKind,
+              title: 'Customize Overview Widgets',
+              subtitle: 'Add, resize, reorder, or export dashboard widgets',
+              onRun: () => {
+                onOpenWidgets();
+                onClose();
+              },
+            },
+          ]
+        : []),
+      ...(onApplyLayoutPreset
+        ? [
+            { id: 'minimal', name: 'Minimal' },
+            { id: 'calm-triage', name: 'Calm Triage' },
+            { id: 'ops-wallboard', name: 'Ops Wallboard' },
+            { id: 'media-dns', name: 'Media & DNS' },
+          ].map((preset) => ({
+            id: `cmd-layout-${preset.id}`,
+            kind: 'nav' as PaletteKind,
+            title: `Layout: ${preset.name}`,
+            subtitle: 'Switch Overview widget layout preset',
+            onRun: () => {
+              onApplyLayoutPreset(preset.id);
+              onClose();
+            },
+          }))
+        : []),
       ...(onStartTour
         ? [
             {
@@ -324,6 +453,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           onClose();
         },
       });
+      if (onControlContainer && !readOnly) {
+        const running = c.state === 'running';
+        list.push({
+          id: `ctl-${c.id}`,
+          kind: 'logs',
+          title: `${running ? 'Stop' : 'Start'} container: ${c.name}`,
+          subtitle: `${privacy.redactHostName(c.serverId, c.serverId)} · ${c.state}`,
+          onRun: () => {
+            onControlContainer(c.serverId, c.name, running ? 'stop' : 'start');
+            onClose();
+          },
+        });
+      }
     });
 
     THEME_OPTIONS.forEach((t) => {
@@ -372,6 +514,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     onOpenTailmeshMatrix,
     onRunFullAudit,
     onOpenIntegrations,
+    onOpenNotifications,
+    onMuteAlerts,
+    onSendTestAlert,
+    onTogglePrivacy,
+    onToggleCompact,
+    onOpenWidgets,
+    onApplyLayoutPreset,
+    onControlContainer,
     onSelectTheme,
     onOpenFlow,
     onOpenFiles,
@@ -456,6 +606,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     <ShieldAlert className="w-4 h-4 text-amber-300 shrink-0" />
                   ) : item.kind === 'settings' ? (
                     <KeyRound className="w-4 h-4 text-sky-300 shrink-0" />
+                  ) : item.kind === 'alerts' ? (
+                    <Bell className="w-4 h-4 text-amber-300 shrink-0" />
                   ) : item.kind === 'theme' ? (
                     <Palette className="w-4 h-4 text-indigo-300 shrink-0" />
                   ) : item.kind === 'flow' ? (

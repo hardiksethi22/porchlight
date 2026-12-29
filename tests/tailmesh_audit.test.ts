@@ -200,7 +200,7 @@ describe('Tailmesh HuJSON Policy Parser & Reachability Matrix', () => {
     // cloud-node (idx 1) -> home-node (idx 2) is scoped to 2049, 2375, 7007, 9001
     const cloudToHome = evalRes.reachabilityMatrix.cells[1][2];
     expect(cloudToHome.access).toBe('scoped');
-    expect(cloudToHome.ports.sort()).toEqual(['2049', '2375', '7007', '9001']);
+    expect(cloudToHome.ports.sort()).toEqual(['2049', '2375', 'tcp:7007', 'tcp:9001']);
     expect(cloudToHome.ruleTypes).toEqual(expect.arrayContaining(['acl', 'grant']));
     // home-node (idx 2) -> cloud-node (idx 1) is denied
     expect(evalRes.reachabilityMatrix.cells[2][1].access).toBe('denied');

@@ -2,6 +2,8 @@ import type { SanitizedSecurityAuditConfig, SecurityAuditConfig } from './audit.
 import type { SanitizedTailscaleConfig, TailscaleConfig } from './tailmesh.js';
 
 export * from './audit.js';
+export * from './notifications.js';
+export * from './preferences.js';
 export * from './tailmesh.js';
 
 export type MascotKind = 'cloud-chan' | 'home-kun' | 'pocket-bot';

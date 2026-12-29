@@ -1,9 +1,10 @@
 import React from 'react';
 import { HelpCircle, Shield, ShieldAlert, ShieldCheck, ShieldOff } from 'lucide-react';
-import type {
-  TailmeshPeer,
-  TailmeshReachabilityCell,
-  TailmeshSnapshot,
+import {
+  formatTailmeshPort,
+  type TailmeshPeer,
+  type TailmeshReachabilityCell,
+  type TailmeshSnapshot,
 } from '../../../../shared/types';
 import { usePrivacy } from '../../utils/privacy';
 
@@ -19,8 +20,30 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
   onSelectCell,
 }) => {
   const privacy = usePrivacy();
+  const [mobileFilter, setMobileFilter] = React.useState<'all' | 'allowed' | 'conditional' | 'drift'>('all');
   const peerById = new Map(snapshot.peers.map((p) => [p.id, p]));
   const { peerIds, cells } = snapshot.reachabilityMatrix;
+  const flatCells = cells.flat();
+  const hasPacketFilter = flatCells.some((c) => c.verifiedByPacketFilter);
+  const hasDrift = flatCells.some((c) => Boolean(c.drift));
+
+  const mobileEntries = React.useMemo(() => {
+    const out: Array<{ key: string; cell: TailmeshReachabilityCell; srcPeer: TailmeshPeer; dstPeer: TailmeshPeer }> = [];
+    peerIds.forEach((srcId, rIdx) => {
+      const srcPeer = peerById.get(srcId);
+      if (!srcPeer) return;
+      peerIds.forEach((dstId, cIdx) => {
+        const dstPeer = peerById.get(dstId);
+        const cell = cells[rIdx]?.[cIdx];
+        if (!dstPeer || !cell || cell.access === 'self') return;
+        if (mobileFilter === 'allowed' && cell.access !== 'full' && cell.access !== 'scoped') return;
+        if (mobileFilter === 'conditional' && !cell.conditional) return;
+        if (mobileFilter === 'drift' && !cell.drift) return;
+        out.push({ key: `${srcId}->${dstId}`, cell, srcPeer, dstPeer });
+      });
+    });
+    return out;
+  }, [cells, mobileFilter, peerById, peerIds]);
 
   if (peerIds.length === 0) {
     return (
@@ -51,10 +74,88 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
             <ShieldAlert className="w-3 h-3 text-rose-300" aria-hidden="true" />
             Probe contradicts expectation
           </span>
+          {hasPacketFilter && (
+            <span className="pill-ok rounded-full border px-2 py-0.5 font-mono text-[10px]">
+              PF verified
+            </span>
+          )}
+          {hasDrift && (
+            <span className="pill-warn rounded-full border px-2 py-0.5 font-mono text-[10px]">
+              Drift vs PF
+            </span>
+          )}
         </div>
       </div>
 
-      <div className="overflow-x-auto scroll-pane">
+      {/* Compact mobile Source -> Dest card list */}
+      <div className="sm:hidden p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {([
+            { id: 'all', label: 'All' },
+            { id: 'allowed', label: 'Allowed' },
+            { id: 'conditional', label: 'Conditional' },
+            ...(hasDrift ? [{ id: 'drift' as const, label: 'Drift' }] : []),
+          ] as Array<{ id: 'all' | 'allowed' | 'conditional' | 'drift'; label: string }>).map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={mobileFilter === f.id}
+              onClick={() => setMobileFilter(f.id)}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                mobileFilter === f.id ? 'liquid-pill ink-1' : 'surface-chip ink-3'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div className="space-y-1.5">
+          {mobileEntries.length === 0 ? (
+            <p className="py-4 text-center text-xs ink-3">No matching peer pairs.</p>
+          ) : (
+            mobileEntries.map(({ key, cell, srcPeer, dstPeer }) => {
+              const selected = selectedCellKey === key;
+              const style =
+                cell.access === 'full'
+                  ? 'pill-ok'
+                  : cell.access === 'scoped'
+                    ? 'badge-sky'
+                    : cell.access === 'denied'
+                      ? 'pill-err'
+                      : 'surface-chip ink-3';
+              return (
+                <button
+                  key={`mob-${key}`}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => onSelectCell(cell, srcPeer, dstPeer)}
+                  className={`w-full rounded-xl border px-3 py-2 text-left text-xs flex items-center justify-between gap-2 cursor-pointer ${style} ${
+                    selected ? 'ring-1 ring-white/60' : ''
+                  }`}
+                >
+                  <span className="truncate font-medium">
+                    {privacy.redactHostName(srcPeer.nodeId || srcPeer.id, srcPeer.hostName)} →{' '}
+                    {privacy.redactHostName(dstPeer.nodeId || dstPeer.id, dstPeer.hostName)}
+                  </span>
+                  <span className="font-mono text-[10.5px] shrink-0">
+                    {cell.access === 'full'
+                      ? '*:*'
+                      : cell.access === 'scoped'
+                        ? cell.ports.slice(0, 2).map(formatTailmeshPort).join(' ') + (cell.ports.length > 2 ? ` +${cell.ports.length - 2}` : '')
+                        : cell.access === 'denied'
+                          ? 'Denied'
+                          : 'Unverified'}
+                    {cell.conditional ? ' ?' : ''}
+                    {cell.drift ? ' Drift' : cell.verifiedByPacketFilter ? ' PF' : ''}
+                  </span>
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      <div className="hidden sm:block overflow-x-auto scroll-pane">
         <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-[var(--surface-border)] bg-[var(--surface-panel-header)]">
@@ -121,53 +222,45 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
 
                     const shownPorts = cell.ports.slice(0, 4);
                     const hiddenPortCount = cell.ports.length - shownPorts.length;
-                    // Name lists the same ports, in the same order, as the visible chips (WCAG 2.5.3).
-                    const accessText =
-                      cell.access === 'full'
-                        ? 'full access'
-                        : cell.access === 'scoped'
-                          ? `${cell.ports.length} port${cell.ports.length === 1 ? '' : 's'} ${shownPorts.join(', ')}${
-                              hiddenPortCount > 0 ? `, +${hiddenPortCount} more` : ''
-                            } allowed`
-                          : cell.access === 'denied'
-                            ? 'denied by policy'
-                            : 'unverified, no policy loaded';
+                    const shownPortLabels = shownPorts.map(formatTailmeshPort);
                     const isoText = isoFail ? ', isolation check failed' : isoPass ? ', isolation probe verified' : '';
                     const srcLabel = privacy.redactHostName(srcPeer.nodeId || srcPeer.id, srcPeer.hostName);
                     const dstLabel = privacy.redactHostName(dstPeer.nodeId || dstPeer.id, dstPeer.hostName);
 
                     return (
                       <td key={key} className="p-2">
+                        {/* Uses sr-only spans instead of aria-label so every visible token is guaranteed part of the accessible name (WCAG 2.5.3). */}
                         <button
                           type="button"
                           aria-pressed={selected}
-                          aria-label={`${srcLabel} to ${dstLabel}: ${accessText}${cell.conditional ? ', conditional' : ''}${isoText}`}
                           onClick={() => onSelectCell(cell, srcPeer, dstPeer)}
                           className={`w-full rounded-xl border px-2.5 py-1.5 text-left transition cursor-pointer ${cellStyle} ${
                             selected ? 'ring-1 ring-white/60' : 'hover:brightness-110'
                           }`}
                         >
+                          <span className="sr-only">{srcLabel} to {dstLabel}: </span>
                           <div className="flex items-center justify-between gap-1.5">
                             <span className="inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold">
                               {cell.access === 'full' ? (
                                 <>
-                                  <Shield className="w-3 h-3 shrink-0" />
-                                  *:*
+                                  <Shield className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                  <span aria-hidden="true">*:*</span>
+                                  <span className="sr-only">full access</span>
                                 </>
                               ) : cell.access === 'scoped' ? (
                                 <>
-                                  <Shield className="w-3 h-3 shrink-0" />
+                                  <Shield className="w-3 h-3 shrink-0" aria-hidden="true" />
                                   {cell.ports.length} port{cell.ports.length === 1 ? '' : 's'}
                                 </>
                               ) : cell.access === 'denied' ? (
                                 <>
-                                  <ShieldOff className="w-3 h-3 shrink-0" />
-                                  Denied
+                                  <ShieldOff className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                  Denied<span className="sr-only"> by policy</span>
                                 </>
                               ) : (
                                 <>
-                                  <HelpCircle className="w-3 h-3 shrink-0" />
-                                  Unverified
+                                  <HelpCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                  Unverified<span className="sr-only">, no policy loaded</span>
                                 </>
                               )}
                               {cell.conditional && (
@@ -177,34 +270,54 @@ export const TailmeshMatrix: React.FC<TailmeshMatrixProps> = ({
                               )}
                             </span>
 
-                            {isoFail ? (
-                              <span title="Isolation check failed" aria-hidden="true" className="shrink-0">
-                                <ShieldAlert className="w-3 h-3 text-rose-300" />
-                              </span>
-                            ) : isoPass ? (
-                              <span title="Isolation probe verified" aria-hidden="true" className="shrink-0">
-                                <ShieldCheck className="w-3 h-3 text-emerald-300" />
-                              </span>
-                            ) : null}
+                            <span className="inline-flex items-center gap-1 shrink-0">
+                              {cell.drift ? (
+                                <span
+                                  title={cell.drift}
+                                  className="pill-warn rounded border px-1 font-mono text-[9px] uppercase"
+                                >
+                                  {' '}Drift<span className="sr-only"> vs PacketFilter</span>
+                                </span>
+                              ) : cell.verifiedByPacketFilter ? (
+                                <span
+                                  title="Verified against compiled tailscale debug netmap PacketFilter"
+                                  className="surface-chip rounded px-1 font-mono text-[9px] uppercase opacity-90"
+                                >
+                                  {' '}PF<span className="sr-only"> verified</span>
+                                </span>
+                              ) : null}
+                              {isoFail ? (
+                                <span title="Isolation check failed" aria-hidden="true" className="shrink-0">
+                                  <ShieldAlert className="w-3 h-3 text-rose-300" />
+                                </span>
+                              ) : isoPass ? (
+                                <span title="Isolation probe verified" aria-hidden="true" className="shrink-0">
+                                  <ShieldCheck className="w-3 h-3 text-emerald-300" />
+                                </span>
+                              ) : null}
+                            </span>
                           </div>
 
                           {cell.access === 'scoped' && (
                             <div className="mt-1 flex flex-wrap gap-1">
-                              {shownPorts.map((port) => (
+                              {shownPorts.map((port, idx) => (
                                 <span
                                   key={port}
                                   className="rounded bg-black/25 px-1 font-mono text-[10px]"
                                 >
-                                  :{port}
+                                  {' '}{shownPortLabels[idx]}
                                 </span>
                               ))}
                               {hiddenPortCount > 0 && (
                                 <span className="font-mono text-[10px] opacity-80">
-                                  +{hiddenPortCount}
+                                  {' '}+{hiddenPortCount}<span className="sr-only"> more</span>
                                 </span>
                               )}
+                              <span className="sr-only"> allowed</span>
                             </div>
                           )}
+                          {cell.conditional && <span className="sr-only">, conditional</span>}
+                          {isoText && <span className="sr-only">{isoText}</span>}
                         </button>
                       </td>
                     );

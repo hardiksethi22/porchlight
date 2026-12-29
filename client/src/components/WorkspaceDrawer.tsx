@@ -493,8 +493,8 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
       className={
         isFullscreen
           ? 'fixed inset-0 z-[100] flex h-dvh w-screen flex-col overflow-hidden bg-[var(--bg-canvas)]'
-          : `liquid-glass pointer-events-auto flex flex-col overflow-hidden rounded-3xl shadow-2xl ${
-              fullPage ? '' : 'max-h-[75dvh]'
+          : `liquid-glass pointer-events-auto flex flex-col overflow-hidden rounded-2xl ${
+              fullPage ? '' : 'max-h-[75dvh] shadow-xl shadow-black/40'
             }`
       }
     >
@@ -510,7 +510,7 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
 
       {/* Unified Window Chrome & Session Tab Bar */}
       <div
-        className={`flex items-center justify-between gap-2 px-3 py-2 sm:px-4 border-b border-[var(--surface-border)] bg-[var(--surface-panel-header)] backdrop-blur-md shrink-0 ${
+        className={`flex items-center justify-between gap-2 px-3 py-2 sm:px-4 border-b border-[var(--surface-border)] bg-[var(--surface-panel-header)] shrink-0 ${
           isFullscreen ? 'pt-[max(0.5rem,env(safe-area-inset-top,0px))]' : ''
         }`}
       >

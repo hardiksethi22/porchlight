@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Bell,
   Command,
   Eye,
   EyeOff,
@@ -28,11 +29,13 @@ interface WorkspaceTopbarProps {
   tourStep: number;
   tourStepCount: number;
   doctorAlertTone: DoctorAlertTone;
+  unreadNotifications?: number;
   refreshing: boolean;
   onOpenMobileNav: () => void;
   onBrandClick: () => void;
   onTourButton: () => void;
   onOpenDoctor: () => void;
+  onOpenNotifications: () => void;
   onOpenPalette: () => void;
   onOpenSettings: () => void;
   onRefresh: () => void;
@@ -52,11 +55,13 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
   tourStep,
   tourStepCount,
   doctorAlertTone,
+  unreadNotifications = 0,
   refreshing,
   onOpenMobileNav,
   onBrandClick,
   onTourButton,
   onOpenDoctor,
+  onOpenNotifications,
   onOpenPalette,
   onOpenSettings,
   onRefresh,
@@ -65,8 +70,8 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
   const privacy = usePrivacy();
 
   return (
-    <header className="glass-chrome shrink-0 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-6 border-b border-white/[0.045] z-40">
-      <div className="h-14 flex items-center justify-between gap-2.5">
+    <header className="glass-chrome shrink-0 pt-[env(safe-area-inset-top,0px)] px-3.5 sm:px-6 border-b border-[var(--surface-border)] z-40">
+      <div className="h-[52px] flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <button
             type="button"
@@ -167,22 +172,46 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
           <button
             type="button"
             onClick={onOpenPalette}
-            className="liquid-pill inline-flex items-center justify-center gap-1.5 rounded-full h-9 w-9 sm:w-auto sm:px-3 text-xs cursor-pointer"
+            className="surface-chip inline-flex items-center justify-center gap-1.5 rounded-lg h-8 w-8 sm:w-auto sm:px-2.5 text-xs cursor-pointer"
             title="Quick Jump (Cmd+K or /)"
             aria-keyshortcuts="Meta+K Control+K /"
           >
-            <Command className="w-3.5 h-3.5 ink-2" aria-hidden="true" />
+            <Command className="w-3.5 h-3.5 ink-3" aria-hidden="true" />
             {/* Name comes from this text so it always matches what sighted users see. */}
-            <span className="sr-only sm:not-sr-only font-medium">Search</span>
+            <span className="sr-only sm:not-sr-only font-medium ink-2">Search</span>
             <kbd
               aria-hidden="true"
-              className="hidden md:inline rounded bg-white/[0.07] px-1.5 py-0.5 text-[10px] font-sans ink-2"
+              className="hidden md:inline rounded bg-white/[0.06] px-1 py-0.5 text-[10px] font-sans ink-3"
             >
-              ⌘ K
+              ⌘K
             </kbd>
           </button>
 
           <div className="glass-toolbar-group p-0.5 sm:p-[3px]" role="group" aria-label="Workspace actions">
+            <button
+              type="button"
+              onClick={onOpenNotifications}
+              title={
+                unreadNotifications > 0
+                  ? `Notifications (${unreadNotifications} unread)`
+                  : 'Notifications & Alert Channels'
+              }
+              aria-label={
+                unreadNotifications > 0
+                  ? `Notifications, ${unreadNotifications} unread`
+                  : 'Notifications'
+              }
+              className="relative inline-flex items-center justify-center rounded-full h-8 w-8 sm:h-7 sm:w-7 ink-2 hover:bg-white/[0.07] hover:ink-1 cursor-pointer transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.96]"
+            >
+              <Bell className="w-3.5 h-3.5" />
+              {unreadNotifications > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 sm:top-1 sm:right-1 h-1.5 w-1.5 rounded-full bg-rose-400"
+                />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={onOpenDoctor}

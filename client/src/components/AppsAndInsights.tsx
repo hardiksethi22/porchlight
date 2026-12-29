@@ -27,7 +27,7 @@ import type {
   HostTelemetry,
   SanitizedServerConfig,
 } from '../../../shared/types';
-import { BrandMark, getBrandTint } from './AppIcon';
+import { BrandMark } from './AppIcon';
 import { AreaSparkline } from './ChartPrimitives';
 import { DetailSideCard } from './DetailSideCard';
 import {
@@ -429,8 +429,8 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
 
   return (
     <div className="@container space-y-5">
-      {/* Unified Filter & Control Bar — floats cleanly over canvas without nested box chrome */}
-      <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 px-0.5">
+      {/* Unified Filter & Control Bar — floats cleanly over canvas with hairline bottom rule */}
+      <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 px-0.5 pb-4 border-b border-[var(--surface-border)]">
         {/* Host Pills + Category Pills */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 min-w-0 lg:flex-1">
           {hostOptions.length > 1 && (
@@ -705,22 +705,22 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    {onControlContainers && !readOnly && (
+                    {onControlContainers && (
                       <button
                         type="button"
-                        disabled={isBusy}
+                        disabled={readOnly || isBusy}
                         onClick={() =>
                           requestContainerAction(
                             [{ serverId: c.serverId, containerName: c.name }],
                             isRunning ? 'stop' : 'start',
                           )
                         }
-                        className={`surface-chip rounded-lg p-1.5 transition cursor-pointer disabled:opacity-50 ${
+                        className={`surface-chip rounded-lg p-1.5 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                           isRunning
                             ? 'ink-3 hover:bg-rose-500/15 hover:text-rose-400'
                             : 'ink-3 hover:bg-emerald-500/15 hover:text-emerald-400'
                         }`}
-                        title={isRunning ? `Stop ${c.name}` : `Start ${c.name}`}
+                        title={readOnly ? 'Disabled in READ_ONLY mode' : isRunning ? `Stop ${c.name}` : `Start ${c.name}`}
                         aria-label={isRunning ? `Stop ${c.name}` : `Start ${c.name}`}
                       >
                         {isBusy ? (
@@ -796,56 +796,36 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                   mediaStackStates.map((st) => {
                     const busy = togglingMediaStack === st.serverId;
                     const nextAction = st.killed ? 'start' : 'stop';
-                    const warpContainer = containers.find(
-                      (c) =>
-                        c.serverId === st.serverId &&
-                        c.project === 'media-stack' &&
-                        c.name === 'warp',
-                    );
                     return (
-                      <div key={`media-ks-${st.serverId}`} className="flex items-center gap-1.5 shrink-0">
-                        {warpContainer && (
-                          <span
-                            className="surface-chip inline-flex items-center gap-1 rounded-full border border-white/[0.08] px-2 py-0.5 font-mono text-[10.5px] ink-2"
-                            title={`Cloudflare WARP tunnel (${warpContainer.state})`}
-                          >
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                warpContainer.state === 'running' ? 'bg-emerald-400' : 'bg-zinc-500'
-                              }`}
-                            />
-                            WARP {warpContainer.state === 'running' ? 'on' : 'off'}
-                          </span>
-                        )}
-                        <button
-                          type="button"
-                          disabled={busy || readOnly}
-                          onClick={() => void handleToggleMediaStack(st.serverId, nextAction)}
-                          title={
-                            readOnly
-                              ? 'Disabled in READ_ONLY mode'
-                              : st.killed
-                                ? `Start all ${st.total} media-stack containers (Jellyfin, *arr, qBittorrent, Seerr & WARP)`
-                                : `Kill all ${st.total} media-stack containers (Jellyfin, *arr, qBittorrent, Seerr & WARP)`
-                          }
-                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition cursor-pointer disabled:opacity-50 shrink-0 ${
-                            st.killed ? 'pill-ok hover:brightness-110' : 'pill-err hover:brightness-110'
-                          }`}
-                        >
-                          {busy ? (
-                            <RefreshCw className="w-3 h-3 animate-spin" />
-                          ) : (
-                            <Power className="w-3 h-3" />
-                          )}
-                          {busy
-                            ? st.killed
-                              ? 'Starting…'
-                              : 'Killing…'
+                      <button
+                        key={`media-ks-${st.serverId}`}
+                        type="button"
+                        disabled={busy || readOnly}
+                        onClick={() => void handleToggleMediaStack(st.serverId, nextAction)}
+                        title={
+                          readOnly
+                            ? 'Disabled in READ_ONLY mode'
                             : st.killed
-                              ? 'Start Stack (+WARP)'
-                              : 'Kill Switch (+WARP)'}
-                        </button>
-                      </div>
+                              ? `Start all ${st.total} media-stack containers`
+                              : `Stop all ${st.total} media-stack containers`
+                        }
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition cursor-pointer disabled:opacity-50 shrink-0 ${
+                          st.killed ? 'pill-ok hover:brightness-110' : 'pill-err hover:brightness-110'
+                        }`}
+                      >
+                        {busy ? (
+                          <RefreshCw className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Power className="w-3 h-3" />
+                        )}
+                        {busy
+                          ? st.killed
+                            ? 'Starting…'
+                            : 'Stopping…'
+                          : st.killed
+                            ? 'Start Stack'
+                            : 'Stop Stack'}
+                      </button>
                     );
                   })}
                 <span className="font-mono text-xs ink-3 shrink-0">
@@ -892,7 +872,6 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                         hasAuthAttention,
                       );
 
-                  const brandTint = getBrandTint(app.id, app.icon, app.containerName, app.insightConfig?.type);
                   const cKey = app.containerName ? containerKey(app.serverId, app.containerName) : null;
                   const isSelected = Boolean(cKey && selectedKeys.has(cKey));
                   const isBusy = Boolean(cKey && busyKeys.has(cKey));
@@ -915,7 +894,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                       onClick={() => {
                         if (showingSelection && cKey) toggleSelectKey(cKey);
                       }}
-                      className={`glass-tile card-interactive group relative overflow-hidden rounded-[20px] ${
+                      className={`glass-tile card-interactive group relative overflow-hidden rounded-xl ${
                         compact ? 'p-2.5' : 'px-3.5 py-3'
                       } flex items-center gap-3 ${showingSelection && cKey ? 'cursor-pointer' : ''} ${
                         isSelected ? 'ring-1 ring-[#6ba8f5]/80' : ''
@@ -941,17 +920,6 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                           {isSelected && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
                         </button>
                       )}
-
-                      {/* Subtle brand-tinted top sheen on hover */}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-4 top-0 h-px opacity-0 group-hover:opacity-70 transition-opacity duration-300"
-                        style={{
-                          background: brandTint
-                            ? `linear-gradient(90deg, transparent, ${brandTint}, transparent)`
-                            : `linear-gradient(90deg, transparent, var(--accent-tint, #8ab4e8), transparent)`,
-                        }}
-                      />
 
                       {/* Icon + Body */}
                       <a

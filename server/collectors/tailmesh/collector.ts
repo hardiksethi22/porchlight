@@ -27,6 +27,12 @@ import { getSecretValue } from '../../secrets.js';
 import { execSshRaw } from '../../sshClient.js';
 import { IpAddressSchema, resolveSafeConfigFilePath } from '../../validation.js';
 import {
+  type AclPreviewResult,
+  type CompiledNodePacketFilter,
+  extractCompiledPacketFilter,
+  parseAclPreviewResponse,
+} from './packetFilter.js';
+import {
   clearTailmeshPingState,
   getDisplayTailmeshPing,
   getFreshTailmeshProbe,
@@ -43,8 +49,11 @@ import {
 const execFileAsync = promisify(execFile);
 
 const TAILMESH_CACHE_TTL_MS = 1_500;
+const NETMAP_CACHE_TTL_MS = 10_000;
+const NETMAP_MAX_BUFFER_BYTES = 8 * 1024 * 1024;
 const PATH_PROBE_COOLDOWN_MS = 4_000;
 let tailmeshCache: { snapshot: TailmeshSnapshot; fetchedAt: number } | null = null;
+let netmapCache: { key: string; filter: CompiledNodePacketFilter | null; fetchedAt: number } | null = null;
 let lastPathProbeAt = 0;
 let activePathProbe: Promise<void> | null = null;
 const latestIsolationByRuleId = new Map<string, TailmeshIsolationSummary>();
@@ -61,11 +70,93 @@ export function getLatestIsolationProbeResults(): Map<string, TailmeshIsolationS
 
 export function clearTailmeshCaches(): void {
   tailmeshCache = null;
+  netmapCache = null;
   lastPathProbeAt = 0;
   activePathProbe = null;
   clearTailmeshPingState();
   invalidateTailscaleOverviewCache();
   latestIsolationByRuleId.clear();
+}
+
+/**
+ * Reads `tailscale debug netmap` strictly to extract the compiled PacketFilter
+ * and SelfNode addresses/routes. Raw netmap JSON (keys, peer maps, endpoints)
+ * is discarded immediately after parsing.
+ */
+async function collectCompiledPacketFilter(
+  config: HomelabConfig,
+  source: TailmeshSnapshot['source'],
+  selfPeer: TailmeshPeer | undefined,
+): Promise<CompiledNodePacketFilter | null> {
+  if (source !== 'local-cli' && source !== 'ssh-cli') return null;
+
+  const sourceServer = source === 'ssh-cli' ? resolveTailscaleSourceServer(config) : undefined;
+  const cacheKey = `${source}:${sourceServer?.id || selfPeer?.id || 'local'}`;
+  const now = Date.now();
+  if (netmapCache && netmapCache.key === cacheKey && now - netmapCache.fetchedAt < NETMAP_CACHE_TTL_MS) {
+    return netmapCache.filter;
+  }
+
+  let raw = '';
+  try {
+    if (source === 'local-cli') {
+      const { stdout } = await execFileAsync('tailscale', ['debug', 'netmap'], {
+        timeout: 4_000,
+        maxBuffer: NETMAP_MAX_BUFFER_BYTES,
+      });
+      raw = stdout;
+    } else if (sourceServer?.ssh?.enabled) {
+      const res = await execSshRaw(sourceServer, 'timeout 5 tailscale debug netmap', {
+        timeoutMs: 6_000,
+        allowNonZero: true,
+      });
+      raw = res.stdout.toString('utf8');
+    }
+  } catch {
+    raw = '';
+  }
+
+  const filter = raw ? extractCompiledPacketFilter(raw, sourceServer?.id || selfPeer?.nodeId || selfPeer?.id) : null;
+  netmapCache = { key: cacheKey, filter, fetchedAt: now };
+  return filter;
+}
+
+/**
+ * Read-only wrapper around Tailscale's server-side `/acl/preview` API so callers
+ * can cross-check a candidate policy for a specific user or `ip:port` without
+ * re-implementing Tailscale's compiler. Never leaks TAILSCALE_API_KEY.
+ */
+export async function fetchTailscaleAclPreview(
+  config: HomelabConfig,
+  policyHujson: string,
+  type: 'user' | 'ipport',
+  previewFor: string,
+): Promise<AclPreviewResult | null> {
+  const apiKey = getSecretValue('TAILSCALE_API_KEY');
+  const tailnet = config.tailscale?.tailnet || config.tailscale?.tailnetName;
+  if (!apiKey || !tailnet || !previewFor.trim()) return null;
+
+  try {
+    const url =
+      `https://api.tailscale.com/api/v2/tailnet/${encodeURIComponent(tailnet)}/acl/preview` +
+      `?type=${encodeURIComponent(type)}&previewFor=${encodeURIComponent(previewFor.trim())}`;
+    const res = await probeHttpEndpoint(url, {
+      method: 'POST',
+      timeoutMs: 5_000,
+      readBody: true,
+      allowSelfSignedFallback: false,
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        Accept: 'application/json',
+        'Content-Type': 'application/hujson',
+      },
+      body: policyHujson,
+    });
+    if (!res.ok || !res.bodyText) return null;
+    return parseAclPreviewResponse(res.bodyText);
+  } catch {
+    return null;
+  }
 }
 
 async function executeBatchedPing(
@@ -534,11 +625,23 @@ export async function collectTailmeshSnapshot(
     }
   }
 
+  const compiledSelfFilter = await collectCompiledPacketFilter(config, source, selfPeer);
+  const compiledFilters = new Map<string, CompiledNodePacketFilter>();
+  if (compiledSelfFilter) {
+    if (compiledSelfFilter.nodeId) compiledFilters.set(compiledSelfFilter.nodeId, compiledSelfFilter);
+    for (const ip of compiledSelfFilter.selfIps) compiledFilters.set(ip, compiledSelfFilter);
+    if (selfPeer?.tailscaleIp) compiledFilters.set(selfPeer.tailscaleIp, compiledSelfFilter);
+  }
+
   const { policySummary, reachabilityMatrix, policyEdges } = evaluateTailscalePolicy(
     policyRes.policy,
     policyRes.source,
     peers,
     isolationChecks,
+    {
+      subnetZones,
+      ...(compiledFilters.size > 0 ? { compiledFilters } : {}),
+    },
   );
   if (policyRes.error) {
     policySummary.error = policyRes.error;

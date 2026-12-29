@@ -17,14 +17,15 @@ import {
   Terminal,
   Waypoints,
 } from 'lucide-react';
-import type {
-  SanitizedHomelabConfig,
-  SanitizedServerConfig,
-  TailmeshEdge,
-  TailmeshPeer,
-  TailmeshPingResult,
-  TailmeshReachabilityCell,
-  TailmeshSnapshot,
+import {
+  formatTailmeshPort,
+  type SanitizedHomelabConfig,
+  type SanitizedServerConfig,
+  type TailmeshEdge,
+  type TailmeshPeer,
+  type TailmeshPingResult,
+  type TailmeshReachabilityCell,
+  type TailmeshSnapshot,
 } from '../../../../shared/types';
 import { DetailSideCard } from '../DetailSideCard';
 import { usePrivacy } from '../../utils/privacy';
@@ -545,9 +546,9 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
   }, [selection, peerById, privacy]);
 
   return (
-    <div className="space-y-3">
-      {/* Streamlined Command Bar & Inline Toolbar */}
-      <section className="liquid-glass rounded-3xl px-4 py-3 sm:px-5 sm:py-3.5 space-y-2.5">
+    <div className="space-y-4">
+      {/* Streamlined Hairline Command Header */}
+      <section className="pb-3 border-b border-[var(--surface-border)] space-y-2.5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <h2
@@ -557,13 +558,11 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
               Tailmesh
             </h2>
             {snapshot?.tailnetName && (
-              <span className="surface-chip rounded-full px-2.5 py-0.5 font-mono text-[11px] ink-2">
+              <span
+                title={snapshot ? `Source: ${snapshot.source}` : undefined}
+                className="surface-chip rounded-full px-2.5 py-0.5 font-mono text-[11px] ink-2"
+              >
                 {privacy.redactText(snapshot.tailnetName)}
-              </span>
-            )}
-            {snapshot && (
-              <span className="font-mono text-[11px] ink-3">
-                · {snapshot.source}
               </span>
             )}
           </div>
@@ -705,6 +704,19 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
                 {summary.isoTotal > 0 ? `${summary.isoPass}/${summary.isoTotal}` : '0'}
               </span>
             </span>
+
+            {snapshot?.policySummary.packetFilterNodes && snapshot.policySummary.packetFilterNodes.length > 0 && (
+              <span
+                title={`Compiled PacketFilter reconciled from: ${snapshot.policySummary.packetFilterNodes.join(', ')}`}
+                className="inline-flex items-center gap-1.5 ink-3"
+              >
+                <ShieldCheck className="w-3 h-3 text-emerald-300" />
+                <span>PacketFilter</span>
+                <span className="font-mono font-semibold ink-1 tabular-nums">
+                  {snapshot.policySummary.packetFilterNodes.length}
+                </span>
+              </span>
+            )}
           </div>
 
           {/* Peer Filters & Graph Overlay Toggles */}
@@ -912,14 +924,16 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
                   <ShieldAlert className="w-3.5 h-3.5" /> Security Findings
                 </button>
               )}
-              {activePeerServer?.sshEnabled && !config.readOnly && onOpenTerminal && (
+              {activePeerServer?.sshEnabled && onOpenTerminal && (
                 <button
                   type="button"
+                  disabled={config.readOnly}
+                  title={config.readOnly ? 'Disabled in READ_ONLY mode' : 'Open SSH terminal'}
                   onClick={() => {
                     setSelection(null);
                     onOpenTerminal(activePeerServer);
                   }}
-                  className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer"
+                  className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-1 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Terminal className="w-3.5 h-3.5" /> Open SSH
                 </button>
@@ -1054,7 +1068,7 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
                       <div key={`out-${r.targetName}`} className="surface-chip flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-xs">
                         <span className="font-medium ink-1">→ {r.targetName}</span>
                         <span className="font-mono text-[11px] ink-2">
-                          {r.ports.includes('*') ? '*:*' : r.ports.map((p) => `:${p}`).join(', ')}
+                          {r.ports.includes('*') ? '*:*' : r.ports.map(formatTailmeshPort).join(', ')}
                         </span>
                       </div>
                     ))}
@@ -1067,7 +1081,7 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
                       <div key={`in-${r.sourceName}`} className="surface-chip flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-xs">
                         <span className="font-medium ink-1">{r.sourceName} →</span>
                         <span className="font-mono text-[11px] ink-2">
-                          {r.ports.includes('*') ? '*:*' : r.ports.map((p) => `:${p}`).join(', ')}
+                          {r.ports.includes('*') ? '*:*' : r.ports.map(formatTailmeshPort).join(', ')}
                         </span>
                       </div>
                     ))}
@@ -1085,12 +1099,31 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
                 Access: {selection.cell.cell.access}
                 {selection.cell.cell.conditional ? ' (conditional)' : ''}
               </span>
+              {selection.cell.cell.verifiedByPacketFilter && !selection.cell.cell.drift && (
+                <span className="pill-ok rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
+                  PF verified
+                </span>
+              )}
+              {selection.cell.cell.drift && (
+                <span className="pill-warn rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
+                  Drift vs PF
+                </span>
+              )}
               {selection.cell.cell.ports.map((p) => (
                 <span key={p} className="badge-sky rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
-                  :{p}
+                  {formatTailmeshPort(p)}
                 </span>
               ))}
             </div>
+
+            {selection.cell.cell.drift && (
+              <div className="pill-warn rounded-xl border p-3 text-xs space-y-1">
+                <div className="font-semibold">HuJSON differs from enforced PacketFilter</div>
+                <div className="font-mono text-[11px] opacity-90">
+                  {privacy.redactText(selection.cell.cell.drift)}
+                </div>
+              </div>
+            )}
 
             {selection.cell.cell.matchingRules.length > 0 ? (
               <section className="space-y-2">
@@ -1197,7 +1230,7 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
                 <div className="flex flex-wrap gap-1.5">
                   {selection.edge.ports.map((p) => (
                     <span key={p} className="surface-chip rounded-lg px-2 py-0.5 font-mono text-xs ink-1">
-                      :{p}
+                      {formatTailmeshPort(p)}
                     </span>
                   ))}
                 </div>

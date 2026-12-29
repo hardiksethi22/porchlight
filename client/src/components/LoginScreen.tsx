@@ -35,7 +35,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   return (
     <div className="min-h-screen flex items-center justify-center p-6 ink-1">
       <CozyBackdrop theme={theme} />
-      <div className="liquid-glass animate-modal-in w-full max-w-sm rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div className="liquid-glass animate-modal-in w-full max-w-sm rounded-2xl p-6 space-y-5 shadow-xl shadow-black/25">
         <div className="flex items-center gap-2.5">
           <div className="surface-chip flex h-9 w-9 items-center justify-center rounded-xl border-amber-300/20">
             <PorchlightMark className="w-5 h-5 ink-1" />

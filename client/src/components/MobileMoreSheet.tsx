@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  Bell,
   CalendarClock,
   Compass,
   Eye,
@@ -30,10 +31,12 @@ export interface MobileMoreSheetProps {
   tabsCount: number;
   refreshing?: boolean;
   doctorAlertTone?: 'none' | 'warn' | 'fail';
+  unreadNotifications?: number;
   showLogout?: boolean;
   onClose: () => void;
   onNavigate: (page: LeftNavPage) => void;
   onOpenSettings: () => void;
+  onOpenNotifications?: () => void;
   onOpenDoctor?: () => void;
   onRefresh?: () => void;
   onOpenGoblin: () => void;
@@ -54,10 +57,12 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
   tabsCount,
   refreshing = false,
   doctorAlertTone = 'none',
+  unreadNotifications = 0,
   showLogout = false,
   onClose,
   onNavigate,
   onOpenSettings,
+  onOpenNotifications,
   onOpenDoctor,
   onRefresh,
   onOpenGoblin,
@@ -350,6 +355,29 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
             </p>
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
+                {onOpenNotifications && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenNotifications();
+                    }}
+                    className="surface-chip flex min-h-[46px] items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer transition"
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <Bell className="w-4 h-4 shrink-0" />
+                      <span className="truncate">Notifications</span>
+                    </span>
+                    {unreadNotifications > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className="pill-err rounded-full border px-1.5 py-0.5 font-mono text-[10px] leading-none"
+                      >
+                        {unreadNotifications}
+                      </span>
+                    )}
+                  </button>
+                )}
                 {onOpenDoctor && (
                   <button
                     type="button"

@@ -198,9 +198,9 @@ describe('Tailscale policy evaluation accuracy', () => {
   it('demonstrates a posture-conditional path in both demo fixtures', () => {
     const cfg = { servers: [], tailscale: {} } as unknown as HomelabConfig;
     const server = buildDemoTailmeshSnapshot(cfg);
-    expect(server.reachabilityMatrix.cells.flat().some((c) => c.conditional && c.ports.includes('22000'))).toBe(true);
+    expect(server.reachabilityMatrix.cells.flat().some((c) => c.conditional && c.ports.includes('tcp:22000'))).toBe(true);
     const staticSnap = buildStaticDemoTailmeshSnapshot(STATIC_DEMO_CONFIG);
-    expect(staticSnap.reachabilityMatrix.cells.flat().some((c) => c.conditional && c.ports.includes('22000'))).toBe(true);
+    expect(staticSnap.reachabilityMatrix.cells.flat().some((c) => c.conditional && c.ports.includes('tcp:22000'))).toBe(true);
     expect(staticSnap.edges.some((e) => e.kind === 'policy' && e.conditional)).toBe(true);
   });
 });

@@ -380,9 +380,9 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
   }, [counts.pass, counts.warn, counts.crit]);
 
   return (
-    <div className="space-y-3.5">
-      {/* 1. Unified Posture Header + Sleek Perimeter Bar */}
-      <section className="liquid-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
+    <div className="space-y-4">
+      {/* 1. Open Hairline Posture Header + Perimeter Filter Strip */}
+      <section className="pb-4 border-b border-[var(--surface-border)] space-y-3.5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
             {auditResult && (
@@ -572,7 +572,7 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
                       }}
                       title={`Re-check ${privacy.redactHostName(ns.nodeId, ns.nodeLabel)}`}
                       aria-label={`Re-check ${privacy.redactHostName(ns.nodeId, ns.nodeLabel)}`}
-                      className="inline-flex h-6 w-6 items-center justify-center rounded-lg ink-3 opacity-60 group-hover:opacity-100 hover:bg-white/[0.08] hover:ink-1 transition cursor-pointer shrink-0 disabled:opacity-40"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-lg ink-3 opacity-45 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-white/[0.08] hover:ink-1 transition cursor-pointer shrink-0 disabled:opacity-40"
                     >
                       <RefreshCw className={`w-3 h-3 ${runningNodeId === ns.nodeId ? 'animate-spin' : ''}`} />
                     </button>

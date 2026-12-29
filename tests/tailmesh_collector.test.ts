@@ -41,6 +41,7 @@ const {
   clearTailmeshCaches,
   collectTailmeshSnapshot,
   determinePeerZone,
+  fetchTailscaleAclPreview,
   getLatestIsolationProbeResults,
   parseTailscalePingOutput,
   pingAllTailmeshPeers,
@@ -164,7 +165,7 @@ beforeEach(() => {
 
 afterEach(() => {
   const sshCommands = sentSshCommands(mocks.execSshRaw);
-  const localCalls = mocks.execFileAsync.mock.calls.map((call) => [call[0], call[1][0]]);
+  const localCalls = mocks.execFileAsync.mock.calls.map((call) => [call[0], call[1][0], call[1][1]]);
   mocks.execSshRaw.mockReset();
   mocks.execFileAsync.mockReset();
   mocks.probeHttpEndpoint.mockReset();
@@ -173,15 +174,16 @@ afterEach(() => {
   vi.useRealTimers();
   tmp.cleanup();
 
-  // The topology collector is read-only: the only commands it may send are status and ping.
+  // The topology collector is read-only: the only commands it may send are status, ping, and debug netmap.
   for (const command of sshCommands) {
     expect(command).toMatch(
-      /^(tailscale status --json|timeout 5 tailscale ping -c 3 --timeout 1500ms [0-9a-f.:]+|for ip in [0-9a-f.: ]+; do .*tailscale ping .* & done; wait)$/,
+      /^(tailscale status --json|timeout 5 tailscale debug netmap|timeout 5 tailscale ping -c 3 --timeout 1500ms [0-9a-f.:]+|for ip in [0-9a-f.: ]+; do .*tailscale ping .* & done; wait)$/,
     );
   }
-  for (const [cmd, sub] of localCalls) {
+  for (const [cmd, sub, arg] of localCalls) {
     expect(cmd).toBe('tailscale');
-    expect(['status', 'ping']).toContain(sub);
+    expect(['status', 'ping', 'debug']).toContain(sub);
+    if (sub === 'debug') expect(arg).toBe('netmap');
   }
 });
 
@@ -311,12 +313,13 @@ describe('tailmesh snapshot from the local tailscale CLI', () => {
     const first = await collectTailmeshSnapshot(config);
     const second = await collectTailmeshSnapshot(config);
     expect(second).toBe(first);
-    expect(mocks.execFileAsync).toHaveBeenCalledTimes(1);
+    const statusCalls = () => mocks.execFileAsync.mock.calls.filter(([, args]) => args[0] === 'status');
+    expect(statusCalls()).toHaveLength(1);
 
     vi.setSystemTime(new Date('2025-01-01T00:00:02Z'));
     const third = await collectTailmeshSnapshot(config);
     expect(third).not.toBe(first);
-    expect(mocks.execFileAsync).toHaveBeenCalledTimes(2);
+    expect(statusCalls()).toHaveLength(2);
   });
 });
 
@@ -326,7 +329,7 @@ describe('tailmesh live source fallbacks', () => {
     const snap = await collectTailmeshSnapshot(makeConfig({ sourceNodeId: 'cloud-arm' }), true);
 
     expect(snap.source).toBe('ssh-cli');
-    expect(mocks.execSshRaw).toHaveBeenCalledTimes(1);
+    expect(mocks.execSshRaw.mock.calls.filter(([, cmd]) => String(cmd).includes('status'))).toHaveLength(1);
     expect(mocks.execSshRaw.mock.calls[0][0]).toMatchObject({ id: 'cloud-arm' });
     expect(mocks.execFileAsync).not.toHaveBeenCalled();
     expect(snap.self?.id).toBe('cloud-arm');
@@ -471,7 +474,7 @@ describe('tailmesh policy interpretation', () => {
     const ids = snap.reachabilityMatrix.peerIds;
     const cell = (src: string, dst: string) => snap.reachabilityMatrix.cells[ids.indexOf(src)][ids.indexOf(dst)];
 
-    expect(cell('cloud-arm', 'home-nas')).toMatchObject({ access: 'scoped', ports: ['22', '443'], ruleTypes: ['grant'] });
+    expect(cell('cloud-arm', 'home-nas')).toMatchObject({ access: 'scoped', ports: ['tcp:22', 'tcp:443'], ruleTypes: ['grant'] });
     expect(cell('cloud-arm', 'home-nas').conditional).toBeUndefined();
     expect(cell('laptop', 'old-phone')).toMatchObject({ access: 'full', ruleTypes: ['acl'] });
     expect(cell('cloud-arm', 'laptop').access).toBe('denied');
@@ -483,8 +486,8 @@ describe('tailmesh policy interpretation', () => {
       conditions: ['Requires device posture posture:latest'],
     });
     const conditionalEdge = snap.edges.find((e) => e.id === 'policy:home-nas->cloud-arm');
-    expect(conditionalEdge).toMatchObject({ kind: 'policy', conditional: true, label: ':8443', ruleType: 'grant' });
-    expect(snap.edges.find((e) => e.id === 'policy:cloud-arm->home-nas')?.label).toBe(':22, :443');
+    expect(conditionalEdge).toMatchObject({ kind: 'policy', conditional: true, label: 'tcp:8443', ruleType: 'grant' });
+    expect(snap.edges.find((e) => e.id === 'policy:cloud-arm->home-nas')?.label).toBe('tcp:22, tcp:443');
 
     // With a policy loaded, raw transport edges are replaced by policy edges.
     expect(snap.edges.some((e) => e.kind === 'transport')).toBe(false);
@@ -554,6 +557,108 @@ describe('tailmesh policy interpretation', () => {
     mocks.probeHttpEndpoint.mockRejectedValueOnce(new Error('The operation was aborted due to timeout'));
     const failed = await collectTailmeshSnapshot(makeConfig({ policySource: 'tailscale-api', tailnet: 'example.com' }), true);
     expect(failed.policySummary.error).toBe('The operation was aborted due to timeout');
+  });
+
+  it('reconciles self inbound cells against tailscale debug netmap without retaining node keys and caches for 10s', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2025-01-01T00:00:00Z'));
+
+    const netmapJson = JSON.stringify({
+      SelfNode: {
+        Key: 'nodekey:SECRET_NETMAP_KEY',
+        DiscoKey: 'discokey:SECRET_DISCO_KEY',
+        Addresses: ['100.64.0.10/32'],
+      },
+      Peers: [{ Key: 'nodekey:OTHER_PEER_SECRET' }],
+      PacketFilter: [
+        {
+          SrcIPs: ['100.64.0.30'],
+          DstPorts: [{ IP: '100.64.0.10', Ports: { First: 22, Last: 22 } }],
+          IPProto: [6],
+        },
+      ],
+    });
+    mocks.execFileAsync.mockImplementation(async (_cmd, args) => {
+      if (args[0] === 'status') return { stdout: statusJson(), stderr: '' };
+      if (args[0] === 'debug' && args[1] === 'netmap') return { stdout: netmapJson, stderr: '' };
+      throw new Error(`unexpected args: ${args.join(' ')}`);
+    });
+
+    const snap = await collectTailmeshSnapshot(makeConfig(), true);
+    expect(snap.policySummary.loaded).toBe(true);
+    expect(snap.policySummary.packetFilterNodes).toEqual(['cloud-arm']);
+    const ids = snap.reachabilityMatrix.peerIds;
+    const laptopToSelf = snap.reachabilityMatrix.cells[ids.indexOf('laptop')][ids.indexOf('cloud-arm')];
+    expect(laptopToSelf).toMatchObject({
+      access: 'scoped',
+      ports: ['tcp:22'],
+      verifiedByPacketFilter: true,
+    });
+    expect(JSON.stringify(snap)).not.toContain('SECRET_NETMAP_KEY');
+    expect(JSON.stringify(snap)).not.toContain('SECRET_DISCO_KEY');
+    expect(JSON.stringify(snap)).not.toContain('OTHER_PEER_SECRET');
+
+    // Second refresh after snapshot TTL (2s) reuses cached netmap (10s TTL).
+    vi.setSystemTime(new Date('2025-01-01T00:00:02Z'));
+    await collectTailmeshSnapshot(makeConfig(), true);
+    const netmapCalls = mocks.execFileAsync.mock.calls.filter(([, args]) => args[0] === 'debug' && args[1] === 'netmap');
+    expect(netmapCalls).toHaveLength(1);
+  });
+
+  it('ignores permission-denied tailscale debug netmap gracefully', async () => {
+    mocks.execFileAsync.mockImplementation(async (_cmd, args) => {
+      if (args[0] === 'status') return { stdout: statusJson(), stderr: '' };
+      throw execFileError('permission denied', { code: 1 });
+    });
+
+    const snap = await collectTailmeshSnapshot(makeConfig(), true);
+    expect(snap.policySummary.loaded).toBe(false);
+    expect(snap.policySummary.packetFilterNodes).toBeUndefined();
+    expect(snap.warnings).toEqual([]);
+  });
+
+  it('queries /acl/preview read-only without leaking the API key', async () => {
+    vi.stubEnv('TAILSCALE_API_KEY', API_KEY);
+    mocks.probeHttpEndpoint.mockResolvedValueOnce(
+      probeResult(
+        200,
+        JSON.stringify({
+          type: 'ipport',
+          previewFor: '100.64.0.20:443',
+          matches: [{ users: ['tag:cloud'], ports: ['443'], lineNumber: 12 }],
+        }),
+      ),
+    );
+
+    const preview = await fetchTailscaleAclPreview(
+      makeConfig({ tailnet: 'example.com' }),
+      '{"acls":[]}',
+      'ipport',
+      '100.64.0.20:443',
+    );
+    expect(preview).toEqual({
+      type: 'ipport',
+      previewFor: '100.64.0.20:443',
+      matches: [{ users: ['tag:cloud'], ports: ['443'], lineNumber: 12 }],
+    });
+    expect(mocks.probeHttpEndpoint).toHaveBeenCalledWith(
+      'https://api.tailscale.com/api/v2/tailnet/example.com/acl/preview?type=ipport&previewFor=100.64.0.20%3A443',
+      expect.objectContaining({
+        method: 'POST',
+        allowSelfSignedFallback: false,
+        readBody: true,
+        body: '{"acls":[]}',
+      }),
+    );
+
+    mocks.probeHttpEndpoint.mockResolvedValueOnce(probeResult(403, '{"message":"denied"}'));
+    const failed = await fetchTailscaleAclPreview(
+      makeConfig({ tailnet: 'example.com' }),
+      '{"acls":[]}',
+      'user',
+      'alice@example.com',
+    );
+    expect(failed).toBeNull();
   });
 });
 

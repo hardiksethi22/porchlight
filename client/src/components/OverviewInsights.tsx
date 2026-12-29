@@ -380,10 +380,10 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
     <>
       <section
         aria-label="Cluster summary metrics"
-        className="liquid-glass rounded-2xl grid grid-cols-2 lg:grid-cols-4 overflow-hidden"
+        className="border-y border-[var(--surface-border)] grid grid-cols-2 lg:grid-cols-4"
       >
         {/* 1. Compute */}
-        <div className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col justify-between gap-2 border-r border-b lg:border-b-0 border-white/[0.05] min-w-0">
+        <div className="px-2 sm:px-4 py-3.5 sm:py-4 flex flex-col justify-between gap-2.5 border-r border-b lg:border-b-0 border-[var(--surface-border)] min-w-0">
           <div className="flex items-center justify-between gap-1 text-xs ink-3">
             <span className="inline-flex items-center gap-1.5 font-medium truncate">
               <Cpu className="w-3.5 h-3.5 text-[#8ab4e8] shrink-0" />
@@ -406,7 +406,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
               {stats.onlineNodes}/{servers.length} up
             </span>
           </div>
-          <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/[0.07]">
+          <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06]">
             <div
               className="h-full w-full origin-left rounded-full bg-[#78a9e2] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
               style={{ transform: `scaleX(${Math.max(0, Math.min(1, (stats.avgCpu ?? 0) / 100))})` }}
@@ -417,7 +417,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
         {/* 2. Memory */}
         <div
           title={`${stats.runningContainers}/${stats.totalContainers} containers running across cluster`}
-          className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col justify-between gap-2 border-b lg:border-b-0 lg:border-r border-white/[0.05] min-w-0"
+          className="px-2 sm:px-4 py-3.5 sm:py-4 flex flex-col justify-between gap-2.5 border-b lg:border-b-0 lg:border-r border-[var(--surface-border)] min-w-0"
         >
           <div className="flex items-center justify-between gap-1 text-xs ink-3">
             <span className="inline-flex items-center gap-1.5 font-medium truncate">
@@ -437,7 +437,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
               {stats.runningContainers}/{stats.totalContainers} ct
             </span>
           </div>
-          <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/[0.07]">
+          <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06]">
             <div
               className="h-full w-full origin-left rounded-full bg-[#68b897] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
               style={{ transform: `scaleX(${Math.max(0, Math.min(1, (stats.memPct ?? 0) / 100))})` }}
@@ -449,7 +449,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
         <button
           type="button"
           onClick={() => onNavigateServers()}
-          className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col justify-between gap-2 text-left border-r border-white/[0.05] hover:bg-white/[0.03] active:bg-white/[0.05] transition-[background-color,transform] duration-150 ease-[var(--ease-out)] cursor-pointer min-w-0"
+          className="px-2 sm:px-4 py-3.5 sm:py-4 flex flex-col justify-between gap-2.5 text-left border-r border-[var(--surface-border)] hover:bg-white/[0.025] transition-colors duration-150 cursor-pointer min-w-0"
         >
           <div className="flex items-center justify-between w-full gap-1 text-xs ink-3">
             <span className="inline-flex items-center gap-1.5 font-medium truncate">
@@ -471,7 +471,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
               Disks <ArrowRight className="w-3 h-3" />
             </span>
           </div>
-          <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/[0.07]">
+          <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06]">
             <div
               className="h-full w-full origin-left rounded-full bg-[#cf9260] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
               style={{ transform: `scaleX(${Math.max(0, Math.min(1, (stats.diskPct ?? 0) / 100))})` }}
@@ -484,7 +484,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
           type="button"
           onClick={() => setServicesDrawerOpen(true)}
           title={`Inspect ${stats.reachableCount}/${stats.totalApps} reachable services`}
-          className="px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col justify-between gap-2 text-left hover:bg-white/[0.03] active:bg-white/[0.05] transition-[background-color,transform] duration-150 ease-[var(--ease-out)] cursor-pointer min-w-0"
+          className="px-2 sm:px-4 py-3.5 sm:py-4 flex flex-col justify-between gap-2.5 text-left hover:bg-white/[0.025] transition-colors duration-150 cursor-pointer min-w-0"
         >
           <div className="flex items-center justify-between w-full gap-1 text-xs ink-3">
             <span className="inline-flex items-center gap-1.5 font-medium truncate">
@@ -519,7 +519,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
               <ArrowRight className="w-3 h-3 shrink-0" />
             </span>
           </div>
-          <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/[0.07]">
+          <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06]">
             <div
               className="h-full w-full origin-left rounded-full bg-[#9298dc] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
               style={{
@@ -536,14 +536,11 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
         {/* Unified Cluster Attention Triage + Tailmesh Link Strip */}
         <div
           aria-label="Cluster attention"
-          className="col-span-2 lg:col-span-4 border-t border-white/[0.05] px-3.5 sm:px-5 py-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-xs"
+          className="col-span-2 lg:col-span-4 border-t border-[var(--surface-border)] px-2 sm:px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-xs"
         >
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
             {attentionItems.length > 0 ? (
               <>
-                <span className="text-[11px] font-medium uppercase tracking-wider ink-3 mr-0.5 w-full sm:w-auto">
-                  Cluster Attention
-                </span>
                 {attentionItems.map((item) => (
                   <button
                     key={item.id}

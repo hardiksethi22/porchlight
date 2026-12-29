@@ -90,6 +90,8 @@ export interface TailmeshSubnetZone {
   routerName: string;
   approved: boolean;
   reachableFromPeers?: string[];
+  /** Per-source-peer allowed ports for this routed CIDR (evaluated separately from the router host IP). */
+  accessByPeer?: Record<string, string[]>;
 }
 
 export interface TailmeshEdge {
@@ -104,6 +106,10 @@ export interface TailmeshEdge {
   allowed: boolean;
   /** Policy edge whose every matching rule depends on runtime conditions (e.g. device posture). */
   conditional?: boolean;
+  /** True when reconciled against the destination node's compiled `tailscale debug netmap` PacketFilter. */
+  verifiedByPacketFilter?: boolean;
+  /** Non-empty when HuJSON estimate disagrees with the enforced PacketFilter. */
+  drift?: string;
   latencyMs?: number;
   relay?: string;
   label: string;
@@ -181,6 +187,8 @@ export interface TailmeshPolicySummary {
   nodeAttrs?: TailmeshNodeAttrSummary[];
   postures?: Record<string, string[]>;
   policyTests?: TailmeshPolicyTestCase[];
+  /** Nodes whose compiled `tailscale debug netmap` PacketFilter was loaded and reconciled. */
+  packetFilterNodes?: string[];
   warnings: TailmeshPolicyWarning[];
   error?: string;
 }
@@ -210,6 +218,10 @@ export interface TailmeshReachabilityCell {
   conditional?: boolean;
   /** Human-readable reasons the access may not apply (posture checks, inferred roles). */
   conditions?: string[];
+  /** True when evaluated or verified against the destination node's compiled PacketFilter. */
+  verifiedByPacketFilter?: boolean;
+  /** Explanation when HuJSON policy evaluation drifted from the node's enforced PacketFilter. */
+  drift?: string;
 }
 
 export interface TailmeshSnapshot {
@@ -246,4 +258,14 @@ export interface TailmeshPingResult {
   rawOutput?: string;
   error?: string;
   checkedAt: string;
+}
+
+/** Formats a Tailmesh port token cleanly without double colons (e.g. "22" -> ":22", "tcp:22" -> "tcp:22", "*" -> "*:*"). */
+export function formatTailmeshPort(port: string): string {
+  const clean = port.trim();
+  if (!clean) return '';
+  if (clean === '*' || clean === '*:*') return '*:*';
+  if (clean.startsWith(':')) return clean;
+  if (clean.toLowerCase() === 'icmp' || /^[a-z]+:/i.test(clean)) return clean;
+  return `:${clean}`;
 }

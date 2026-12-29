@@ -83,13 +83,23 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 // so the accessible name is still derived from content and always contains the visible label.
 function navBadgeDescription(
   id: LeftNavPage,
-  counts: { auditCriticalCount: number; upgradesCount: number; tabsCount: number },
+  counts: {
+    auditCriticalCount: number;
+    upgradesCount: number;
+    tabsCount: number;
+    tailmeshAlertCount: number;
+    jobsFailedCount: number;
+  },
 ): string | null {
   if (id === 'audit' && counts.auditCriticalCount > 0)
     return plural(counts.auditCriticalCount, 'critical finding', 'critical findings');
   if (id === 'servers' && counts.upgradesCount > 0)
     return plural(counts.upgradesCount, 'image update available', 'image updates available');
   if (id === 'terminals' && counts.tabsCount > 0) return plural(counts.tabsCount, 'open tab', 'open tabs');
+  if (id === 'tailmesh' && counts.tailmeshAlertCount > 0)
+    return plural(counts.tailmeshAlertCount, 'policy drift or isolation issue', 'policy drift or isolation issues');
+  if (id === 'jobs' && counts.jobsFailedCount > 0)
+    return plural(counts.jobsFailedCount, 'failed job', 'failed jobs');
   return null;
 }
 
@@ -101,6 +111,8 @@ interface LeftNavRailProps {
   upgradesCount: number;
   tabsCount: number;
   auditCriticalCount?: number;
+  tailmeshAlertCount?: number;
+  jobsFailedCount?: number;
   activePage: LeftNavPage;
   collapsed: boolean;
   mobileOpen: boolean;
@@ -123,6 +135,8 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
   upgradesCount,
   tabsCount,
   auditCriticalCount = 0,
+  tailmeshAlertCount = 0,
+  jobsFailedCount = 0,
   activePage,
   collapsed,
   mobileOpen,
@@ -280,7 +294,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
             {WORKSPACE_NAV_GROUPS.map((group) => (
               <div key={group.id} className="space-y-0.5">
                 {!slim && (
-                  <div className="px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] ink-3">
+                  <div className="px-3 pb-1 text-[11px] font-medium ink-3">
                     {group.label}
                   </div>
                 )}
@@ -293,6 +307,8 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                       auditCriticalCount,
                       upgradesCount,
                       tabsCount,
+                      tailmeshAlertCount,
+                      jobsFailedCount,
                     });
                     return (
                       <button
@@ -305,11 +321,11 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                         title={label}
                         aria-current={active ? 'page' : undefined}
                         className={`group relative flex w-full items-center whitespace-nowrap ${
-                          slim ? 'justify-center px-2 py-2.5' : 'justify-between gap-2 px-3 py-2'
-                        } rounded-xl text-[13px] font-medium transition-colors duration-150 ease-[var(--ease-out)] cursor-pointer ${
+                          slim ? 'justify-center px-2 py-2' : 'justify-between gap-2 px-2.5 py-1.5'
+                        } rounded-lg text-[13px] font-medium transition-colors duration-150 ease-[var(--ease-out)] cursor-pointer ${
                           active
-                            ? 'liquid-pill ink-1'
-                            : 'ink-2 hover:ink-1 hover:bg-white/[0.045]'
+                            ? 'bg-white/[0.08] ink-1'
+                            : 'ink-2 hover:ink-1 hover:bg-white/[0.04]'
                         }`}
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
@@ -320,6 +336,12 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                             )}
                             {slim && item.id === 'servers' && upgradesCount > 0 && (
                               <span aria-hidden="true" className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-amber-400" />
+                            )}
+                            {slim && item.id === 'tailmesh' && tailmeshAlertCount > 0 && (
+                              <span aria-hidden="true" className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-amber-400" />
+                            )}
+                            {slim && item.id === 'jobs' && jobsFailedCount > 0 && (
+                              <span aria-hidden="true" className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-rose-400" />
                             )}
                           </span>
                           <span className={slim ? 'sr-only' : 'truncate'}>{label}</span>
@@ -338,6 +360,12 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                               <span aria-hidden="true" className="pill-warn shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums">
                                 {upgradesCount}
                               </span>
+                            )}
+                            {item.id === 'tailmesh' && tailmeshAlertCount > 0 && (
+                              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
+                            )}
+                            {item.id === 'jobs' && jobsFailedCount > 0 && (
+                              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-rose-400" />
                             )}
                             {item.id === 'terminals' && tabsCount > 0 && (
                               <span aria-hidden="true" className="surface-chip shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] ink-1 leading-none tabular-nums">
@@ -388,8 +416,8 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
     <>
       {/* Desktop Permanent Docked Rail */}
       <aside
-        className={`glass-rail hidden lg:flex flex-col shrink-0 h-full border-r border-white/[0.045] motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-[var(--ease-out)] ${
-          collapsed ? 'w-[70px]' : 'w-[224px]'
+        className={`glass-rail hidden lg:flex flex-col shrink-0 h-full border-r border-[var(--surface-border)] motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-[var(--ease-out)] ${
+          collapsed ? 'w-[64px]' : 'w-[216px]'
         }`}
       >
         {renderBody(false)}

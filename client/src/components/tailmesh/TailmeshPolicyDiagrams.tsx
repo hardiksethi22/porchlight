@@ -38,7 +38,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import type { TailmeshPeer, TailmeshSnapshot } from '../../../../shared/types';
+import { formatTailmeshPort, type TailmeshPeer, type TailmeshSnapshot } from '../../../../shared/types';
 import { usePrivacy } from '../../utils/privacy';
 import { DetailSideCard } from '../DetailSideCard';
 import { canvasAspectRatio } from './graphLayout';
@@ -717,8 +717,8 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
         const portSummary = r.ports.includes('*')
           ? '*:*'
           : r.ports.length <= 2
-            ? r.ports.map((p) => `:${p}`).join(', ')
-            : `:${r.ports[0]}, :${r.ports[1]} +${r.ports.length - 2}`;
+            ? r.ports.map(formatTailmeshPort).join(', ')
+            : `${formatTailmeshPort(r.ports[0])}, ${formatTailmeshPort(r.ports[1])} +${r.ports.length - 2}`;
         const edgeLabel =
           r.ruleType === 'grant'
             ? `Grant ${portSummary}${hasApps ? ' +L7' : ''}`
@@ -730,7 +730,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
           badge: r.ruleType === 'grant' ? (hasApps ? 'GRANT + L7 APP' : 'GRANT') : 'ACL ACCEPT',
           src: r.src,
           dst: r.dst,
-          meta: r.ports.includes('*') ? 'All ports (*:*)' : `Ports ${r.ports.map((p) => `:${p}`).join(', ')}`,
+          meta: r.ports.includes('*') ? 'All ports (*:*)' : `Ports ${r.ports.map(formatTailmeshPort).join(', ')}`,
           submeta: hasApps ? `Apps: ${Object.keys(r.grantApps!).join(', ')}` : r.ipProto ? `Proto: ${r.ipProto.join(', ')}` : undefined,
           inspection: {
             title: `${r.ruleType.toUpperCase()} Rule #${r.index + 1}`,
@@ -752,8 +752,8 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
               ports === '*'
                 ? '*:*'
                 : splitPorts.length <= 2
-                  ? splitPorts.map((p) => `:${p}`).join(', ')
-                  : `:${splitPorts[0]}, :${splitPorts[1]} +${splitPorts.length - 2}`;
+                  ? splitPorts.map(formatTailmeshPort).join(', ')
+                  : `${formatTailmeshPort(splitPorts[0])}, ${formatTailmeshPort(splitPorts[1])} +${splitPorts.length - 2}`;
             rawConnections.push({
               id: `e:${r.index}:${s}->${target}`,
               srcNode: `src:${s}`,
@@ -1578,7 +1578,7 @@ export const TailmeshPolicyDiagrams: React.FC<TailmeshPolicyDiagramsProps> = ({ 
               </span>
               {inspection.ports?.map((p) => (
                 <span key={p} className="surface-chip rounded-full px-2.5 py-0.5 font-mono text-[11px] ink-1">
-                  :{p}
+                  {formatTailmeshPort(p)}
                 </span>
               ))}
             </div>

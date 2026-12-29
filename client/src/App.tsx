@@ -6,6 +6,8 @@ import type {
   AuditRunResult,
   DiagnosticCategory,
   DiagnosticsReport,
+  NotificationAlertSource,
+  NotificationHistoryEntry,
   OverviewPayload,
   SanitizedHomelabConfig,
   SanitizedServerConfig,
@@ -83,6 +85,9 @@ const FlowTopology = React.lazy(() =>
 const GoblinDiagramModal = React.lazy(() =>
   import('./components/GoblinDiagramModal').then((m) => ({ default: m.GoblinDiagramModal })),
 );
+const NotificationCenter = React.lazy(() =>
+  import('./components/notifications/NotificationCenter').then((m) => ({ default: m.NotificationCenter })),
+);
 const JobsView = React.lazy(() =>
   import('./components/jobs/JobsView').then((m) => ({ default: m.JobsView })),
 );
@@ -129,6 +134,7 @@ interface WorkspaceShellProps {
   onSaveSecrets: (updates: Record<string, string>) => Promise<SaveSecretsResult>;
   onLogout?: () => Promise<void>;
   onRequestPin?: (reason?: string) => Promise<string | null>;
+  liveNotification?: { type: 'alert' | 'updated'; unreadCount: number; entry?: NotificationHistoryEntry; seq: number } | null;
 }
 
 const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
@@ -151,6 +157,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   onSaveSecrets,
   onLogout,
   onRequestPin,
+  liveNotification = null,
 }) => {
   const privacy = usePrivacy();
 
@@ -201,6 +208,21 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   const [goblinOpen, setGoblinOpen] = useState(false);
   const [doctorOpen, setDoctorOpen] = useState(false);
   const doctorMounted = useMountOnFirstOpen(doctorOpen);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notificationsMounted = useMountOnFirstOpen(notificationsOpen);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [criticalToast, setCriticalToast] = useState<NotificationHistoryEntry | null>(null);
+  const [widgetsOpenKey, setWidgetsOpenKey] = useState(0);
+  const [applyPresetReq, setApplyPresetReq] = useState<{ id: string; key: number } | null>(null);
+  const [compactOverview, setCompactOverview] = useState(() => {
+    try {
+      return localStorage.getItem('homelab_compact_overview_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [tailmeshAlertCount, setTailmeshAlertCount] = useState(0);
+  const [jobsFailedCount, setJobsFailedCount] = useState(0);
   const [doctorCategory, setDoctorCategory] = useState<DiagnosticCategory | 'all'>('all');
   const [doctorServerId, setDoctorServerId] = useState<string | null>(null);
   const [doctorReport, setDoctorReport] = useState<DiagnosticsReport | null>(null);
@@ -254,6 +276,120 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   const configRef = useRef(config);
   configRef.current = config;
   const demoModeFlag = config.demoMode;
+  useEffect(() => {
+    let cancelled = false;
+    if (staticDemo) {
+      void import('./utils/notifications').then(({ buildStaticDemoNotificationsSnapshot }) => {
+        if (!cancelled) setUnreadNotifications(buildStaticDemoNotificationsSnapshot().unreadCount);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+    const qs = demoModeFlag ? '?demo=1' : '';
+    void fetch(`/api/notifications${qs}`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ unreadCount?: number }>) : null))
+      .then((data) => {
+        if (!cancelled && typeof data?.unreadCount === 'number') {
+          setUnreadNotifications(data.unreadCount);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [demoModeFlag, staticDemo]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('homelab_compact_overview_v1', compactOverview ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }, [compactOverview]);
+
+  useEffect(() => {
+    if (!liveNotification) return;
+    setUnreadNotifications(liveNotification.unreadCount);
+    if (liveNotification.type === 'alert' && liveNotification.entry?.severity === 'critical') {
+      const entry = liveNotification.entry;
+      setCriticalToast(entry);
+      try {
+        if (
+          localStorage.getItem('porchlight_browser_push_v1') === '1' &&
+          typeof Notification !== 'undefined' &&
+          Notification.permission === 'granted'
+        ) {
+          new Notification(entry.title, { body: entry.message });
+        }
+      } catch {
+        // ignore browser notification errors
+      }
+    }
+  }, [liveNotification]);
+
+  useEffect(() => {
+    if (staticDemo || demoModeFlag) return;
+    let cancelled = false;
+    void fetch('/api/tailmesh')
+      .then((r) => (r.ok ? (r.json() as Promise<{ reachabilityMatrix?: { cells?: Array<Array<{ drift?: string }>> }; isolationChecks?: Array<{ status?: string }> }>) : null))
+      .then((tm) => {
+        if (cancelled || !tm) return;
+        const drifts = tm.reachabilityMatrix?.cells?.flat().filter((c) => Boolean(c.drift)).length ?? 0;
+        const fails = tm.isolationChecks?.filter((c) => c.status === 'fail').length ?? 0;
+        setTailmeshAlertCount(drifts + fails);
+      })
+      .catch(() => {});
+    void fetch('/api/jobs')
+      .then((r) => (r.ok ? (r.json() as Promise<{ jobs?: Array<{ isSystem?: boolean; status?: string }> }>) : null))
+      .then((js) => {
+        if (cancelled || !js?.jobs) return;
+        setJobsFailedCount(js.jobs.filter((j) => !j.isSystem && j.status === 'failed').length);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [demoModeFlag, staticDemo]);
+
+  const handleMuteAlerts = useCallback(
+    (minutes: number) => {
+      if (config.readOnly || staticDemo) return;
+      const qs = config.demoMode ? '?demo=1' : '';
+      void fetch(`/api/notifications/snooze${qs}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ durationMinutes: minutes }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then(() => setCriticalToast(null))
+        .catch(() => {});
+    },
+    [config.readOnly, config.demoMode, staticDemo],
+  );
+
+  const handleSendTestAlert = useCallback(() => {
+    if (config.readOnly || staticDemo) return;
+    const qs = config.demoMode ? '?demo=1' : '';
+    void fetch(`/api/notifications/test${qs}`, { method: 'POST' }).catch(() => {});
+  }, [config.readOnly, config.demoMode, staticDemo]);
+
+  const knownMuteTargets = useMemo(
+    () => [
+      ...config.servers.map((s) => ({
+        value: s.id,
+        label: privacy.redactHostName(s.id, s.name),
+        hint: 'Host',
+      })),
+      ...config.apps.map((a) => ({
+        value: a.id,
+        label: privacy.redactText(a.name),
+        hint: 'App',
+      })),
+    ],
+    [config.servers, config.apps, privacy],
+  );
+
   useEffect(() => {
     let cancelled = false;
     if (staticDemo) {
@@ -390,6 +526,84 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       if (page !== 'terminals') setDrawerOpen(true);
     },
     [page],
+  );
+
+  useEffect(() => {
+    let pendingG = false;
+    let gTimer: number | null = null;
+    const clearG = () => {
+      pendingG = false;
+      if (gTimer) window.clearTimeout(gTimer);
+      gTimer = null;
+    };
+    const map: Record<string, NavPage> = {
+      o: 'overview',
+      a: 'apps',
+      f: 'flows',
+      t: 'tailmesh',
+      u: 'audit',
+      s: 'servers',
+      j: 'jobs',
+      l: 'files',
+      n: 'terminals',
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable ||
+          target.closest('.xterm'))
+      ) {
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (!pendingG && key === 'g') {
+        pendingG = true;
+        gTimer = window.setTimeout(clearG, 900);
+        return;
+      }
+      if (pendingG) {
+        const dest = map[key];
+        clearG();
+        if (dest) {
+          e.preventDefault();
+          navigate(dest);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      clearG();
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [navigate]);
+
+  const handleNavigateNotificationSource = useCallback(
+    (source: NotificationAlertSource) => {
+      if (source.kind === 'tailmesh') navigate('tailmesh');
+      else if (source.kind === 'audit') navigate('audit');
+      else if (source.kind === 'jobs') {
+        setJobsHostFilter(source.serverId ?? null);
+        navigate('jobs');
+      } else if (source.kind === 'container') {
+        if (source.serverId && source.id) openLogs(source.serverId, source.id);
+        else {
+          setServersSectionTab('containers');
+          navigate('servers');
+        }
+      } else if (source.kind === 'server') {
+        setServersHostFilter(source.serverId ?? source.id ?? null);
+        setServersSectionTab('nodes');
+        navigate('servers');
+      } else {
+        navigate('apps');
+      }
+    },
+    [navigate, openLogs],
   );
 
   const openMultipleLogs = useCallback(
@@ -623,6 +837,8 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         upgradesCount={upgradesCount}
         tabsCount={tabs.length}
         auditCriticalCount={auditCriticalCount}
+        tailmeshAlertCount={tailmeshAlertCount}
+        jobsFailedCount={jobsFailedCount}
         activePage={page}
         collapsed={leftCollapsed}
         mobileOpen={mobileNavOpen}
@@ -650,11 +866,13 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           tourStep={tourStep}
           tourStepCount={TOUR_STEPS.length}
           doctorAlertTone={doctorAlertTone}
+          unreadNotifications={unreadNotifications}
           refreshing={refreshing}
           onOpenMobileNav={() => setMobileNavOpen(true)}
           onBrandClick={handleBrandIconClick}
           onTourButton={handleTourButton}
           onOpenDoctor={() => openDoctor('all', null)}
+          onOpenNotifications={() => setNotificationsOpen(true)}
           onOpenPalette={() => setPaletteOpen(true)}
           onOpenSettings={() => openSettings('appearance')}
           onRefresh={() => void onRefresh()}
@@ -719,59 +937,71 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                       onControlStack={onControlStack}
                     />
 
-                    <section className="@container">
-                      <div className={`grid gap-4 ${serverGridCols}`}>
-                        {config.servers.map((server) => (
-                          <ServerCard
-                            key={server.id}
-                            server={server}
-                            telemetry={hosts[server.id]}
-                            cpuHistory={cpuHistory[server.id] || []}
-                            showMascots={appearance.showMascots}
-                            compact={appearance.compactCards}
-                            readOnly={config.readOnly}
-                            hostFsPrefix={config.hostFsPrefix}
-                            onOpenTerminal={openTerminal}
-                            onBrowseFiles={(srv) => openFiles(srv.id)}
-                            onInspectDisks={(id) => {
-                              setServersHostFilter(id);
-                              setServersSectionTab('nodes');
-                              navigate('servers');
-                            }}
-                            onOpenJobs={(id) => {
-                              setJobsHostFilter(id);
-                              navigate('jobs');
-                            }}
-                            onDiagnoseHost={(id) => openDoctor('all', id)}
-                            onViewSecurityFindings={viewSecurityFindings}
-                            onShowInTailmesh={showInTailmesh}
-                          />
-                        ))}
-                      </div>
-                    </section>
+                    <div className="flex flex-col gap-6">
+                      <section className={`@container ${compactOverview ? 'order-2' : 'order-1'}`}>
+                        <div className={`grid gap-4 ${serverGridCols}`}>
+                          {config.servers.map((server) => (
+                            <ServerCard
+                              key={server.id}
+                              server={server}
+                              telemetry={hosts[server.id]}
+                              cpuHistory={cpuHistory[server.id] || []}
+                              showMascots={appearance.showMascots}
+                              compact={appearance.compactCards}
+                              readOnly={config.readOnly}
+                              hostFsPrefix={config.hostFsPrefix}
+                              onOpenTerminal={openTerminal}
+                              onBrowseFiles={(srv) => openFiles(srv.id)}
+                              onInspectDisks={(id) => {
+                                setServersHostFilter(id);
+                                setServersSectionTab('nodes');
+                                navigate('servers');
+                              }}
+                              onOpenJobs={(id) => {
+                                setJobsHostFilter(id);
+                                navigate('jobs');
+                              }}
+                              onDiagnoseHost={(id) => openDoctor('all', id)}
+                              onViewSecurityFindings={viewSecurityFindings}
+                              onShowInTailmesh={showInTailmesh}
+                            />
+                          ))}
+                        </div>
+                      </section>
 
-                    <OverviewWidgets
-                      servers={config.servers}
-                      hosts={hosts}
-                      containers={containers}
-                      apps={combinedApps}
-                      appHealth={appHealth}
-                      appInsights={appInsights}
-                      cpuHistory={cpuHistory}
-                      adguard={overview?.adguard}
-                      syncthing={overview?.syncthing}
-                      demoMode={config.demoMode}
-                      staticMode={staticDemo}
-                      onOpenLogs={openLogs}
-                      onNavigateJobs={() => {
-                        setJobsHostFilter(null);
-                        navigate('jobs');
-                      }}
-                      onNavigateServers={() => {
-                        setServersSectionTab('nodes');
-                        navigate('servers');
-                      }}
-                    />
+                      <div className={compactOverview ? 'order-1' : 'order-2'}>
+                        <OverviewWidgets
+                          servers={config.servers}
+                          hosts={hosts}
+                          containers={containers}
+                          apps={combinedApps}
+                          appHealth={appHealth}
+                          appInsights={appInsights}
+                          cpuHistory={cpuHistory}
+                          adguard={overview?.adguard}
+                          syncthing={overview?.syncthing}
+                          demoMode={config.demoMode}
+                          staticMode={staticDemo}
+                          readOnly={config.readOnly}
+                          openRequestKey={widgetsOpenKey}
+                          applyPresetRequest={applyPresetReq}
+                          liveNotificationVersion={liveNotification?.seq ?? 0}
+                          onCompactOverviewChange={setCompactOverview}
+                          onOpenLogs={openLogs}
+                          onOpenNotifications={() => setNotificationsOpen(true)}
+                          onNavigateJobs={() => {
+                            setJobsHostFilter(null);
+                            navigate('jobs');
+                          }}
+                          onNavigateServers={(tab) => {
+                            setServersSectionTab(tab ?? 'nodes');
+                            navigate('servers');
+                          }}
+                          onNavigateTailmesh={() => navigate('tailmesh')}
+                          onNavigateAudit={() => navigate('audit')}
+                        />
+                      </div>
+                    </div>
                   </>
                 )}
 
@@ -987,12 +1217,17 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         tabsCount={tabs.length}
         refreshing={refreshing}
         doctorAlertTone={doctorAlertTone}
+        unreadNotifications={unreadNotifications}
         showLogout={config.authMode === 'password' && Boolean(onLogout)}
         onClose={() => setMoreSheetOpen(false)}
         onNavigate={navigate}
         onOpenSettings={() => {
           setMoreSheetOpen(false);
           openSettings('appearance');
+        }}
+        onOpenNotifications={() => {
+          setMoreSheetOpen(false);
+          setNotificationsOpen(true);
         }}
         onOpenDoctor={() => {
           setMoreSheetOpen(false);
@@ -1021,6 +1256,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             onChangeAppearance={setAppearance}
             onResetAppearance={() => setAppearance(DEFAULT_APPEARANCE)}
             onSaveSecrets={onSaveSecrets}
+            onOpenNotifications={() => setNotificationsOpen(true)}
             onClose={() => {
               setSettingsOpen(false);
               setHighlightSecretKey(null);
@@ -1056,6 +1292,26 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
               }
             }}
             onOpenIntegrations={() => openSettings('integrations')}
+            onOpenNotifications={() => setNotificationsOpen(true)}
+            onMuteAlerts={handleMuteAlerts}
+            onSendTestAlert={handleSendTestAlert}
+            onTogglePrivacy={privacy.toggle}
+            onToggleCompact={() => setAppearance((cur) => ({ ...cur, compactCards: !cur.compactCards }))}
+            onOpenWidgets={() => {
+              navigate('overview');
+              setWidgetsOpenKey((k) => k + 1);
+            }}
+            onApplyLayoutPreset={(id) => {
+              navigate('overview');
+              setApplyPresetReq({ id, key: Date.now() });
+            }}
+            onControlContainer={
+              onControlContainers
+                ? (serverId, containerName, action) => {
+                    void onControlContainers([{ serverId, containerName }], action);
+                  }
+                : undefined
+            }
             onSelectTheme={(theme) => setAppearance((cur) => ({ ...cur, theme }))}
             onOpenFlow={openFlow}
             onOpenFiles={(srv) => openFiles(srv.id)}
@@ -1111,6 +1367,71 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           />
         </React.Suspense>
       )}
+
+      {/* Notification Control Center Drawer */}
+      {notificationsMounted && (
+        <React.Suspense fallback={null}>
+          <NotificationCenter
+            open={notificationsOpen}
+            demoMode={config.demoMode}
+            staticDemo={staticDemo}
+            readOnly={config.readOnly}
+            liveVersion={liveNotification?.seq ?? 0}
+            knownTargets={knownMuteTargets}
+            onNavigateSource={handleNavigateNotificationSource}
+            onUnreadChange={setUnreadNotifications}
+            onClose={() => setNotificationsOpen(false)}
+          />
+        </React.Suspense>
+      )}
+
+      {/* Subtle Live Critical Alert Toast */}
+      {criticalToast && (
+        <div
+          role="alert"
+          className="glass-popover fixed bottom-20 lg:bottom-5 right-4 z-[85] max-w-sm rounded-2xl border border-rose-500/35 p-3.5 shadow-2xl space-y-2"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-rose-300 truncate">
+                {privacy.redactText(criticalToast.title)}
+              </div>
+              <div className="mt-0.5 text-[11px] ink-2 line-clamp-2">
+                {privacy.redactText(criticalToast.message)}
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-label="Dismiss critical alert"
+              onClick={() => setCriticalToast(null)}
+              className="text-xs ink-3 hover:ink-1 cursor-pointer shrink-0"
+            >
+              ×
+            </button>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setCriticalToast(null);
+                setNotificationsOpen(true);
+              }}
+              className="liquid-pill rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer"
+            >
+              Open Inbox
+            </button>
+            {!config.readOnly && (
+              <button
+                type="button"
+                onClick={() => handleMuteAlerts(60)}
+                className="surface-chip rounded-full px-2.5 py-1 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer"
+              >
+                Mute 1h
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
     </LiveAppIconsProvider>
   );
@@ -1143,6 +1464,12 @@ export const App: React.FC = () => {
   const [config, setConfig] = useState<SanitizedHomelabConfig | null>(null);
   const [overview, setOverview] = useState<OverviewPayload | null>(null);
   const [cpuHistory, setCpuHistory] = useState<Record<string, number[]>>({});
+  const [liveNotification, setLiveNotification] = useState<{
+    type: 'alert' | 'updated';
+    unreadCount: number;
+    entry?: NotificationHistoryEntry;
+    seq: number;
+  } | null>(null);
   const [latencyHistory, setLatencyHistory] = useState<Record<string, number[]>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
   const [staticDemo, setStaticDemo] = useState<boolean>(() => IS_BUILD_STATIC_DEMO || isUrlDemoRequested());
@@ -1346,6 +1673,18 @@ export const App: React.FC = () => {
           // ignore keepalive
         }
       };
+      source.addEventListener('notification', (ev: MessageEvent<string>) => {
+        try {
+          const data = JSON.parse(ev.data) as {
+            type: 'alert' | 'updated';
+            unreadCount: number;
+            entry?: NotificationHistoryEntry;
+          };
+          setLiveNotification({ ...data, seq: Date.now() });
+        } catch {
+          // ignore malformed event
+        }
+      });
       source.onerror = () => {
         if (es !== source) return;
         setStreamState('reconnecting');
@@ -1739,6 +2078,7 @@ export const App: React.FC = () => {
         onSaveSecrets={handleSaveSecrets}
         onLogout={handleLogout}
         onRequestPin={requestPin}
+        liveNotification={liveNotification}
       />
       {pinModal}
       <ClipboardToastHost />

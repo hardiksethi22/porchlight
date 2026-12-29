@@ -40,6 +40,9 @@ import { registerAuditRoutes } from './routes/audit.js';
 import { registerContainerRoutes } from './routes/containers.js';
 import { registerFileRoutes } from './routes/files.js';
 import { registerJobsRoutes } from './routes/jobs.js';
+import { subscribeNotificationEvents } from './notifications/store.js';
+import { registerNotificationRoutes } from './routes/notifications.js';
+import { registerPreferencesRoutes } from './routes/preferences.js';
 import { registerTailmeshRoutes } from './routes/tailmesh.js';
 import { NodeIdSchema } from './validation.js';
 import { attachWebSockets, verifyTerminalPin } from './wsHandlers.js';
@@ -268,11 +271,15 @@ export function createAppRuntime(loaded = loadHomelabConfig()): AppRuntime {
 
     void telemetry.getOverview().then(sendSnapshot).catch(() => {});
     const unsub = telemetry.subscribe(sendSnapshot);
+    const unsubNotif = subscribeNotificationEvents((evt) => {
+      stream.write(`event: notification\ndata: ${JSON.stringify(evt)}\n\n`);
+    });
     const keepAlive = setInterval(() => stream.write(': keepalive\n\n'), 15000);
 
     req.on('close', () => {
       clearInterval(keepAlive);
       unsub();
+      unsubNotif();
       stream.end();
     });
   });
@@ -476,6 +483,11 @@ export function createAppRuntime(loaded = loadHomelabConfig()): AppRuntime {
   registerTailmeshRoutes(app, config, isReqDemo, telemetry);
   registerJobsRoutes(app, config, isReqDemo, requireFilePin, mutationLimiter);
   registerAuditRoutes(app, config, telemetry, isReqDemo);
+  registerNotificationRoutes(app, isReqDemo, {
+    getOverview: () => telemetry.getOverview(),
+    configuredAppIds: new Set(config.apps.map((a) => a.id)),
+  });
+  registerPreferencesRoutes(app, isReqDemo);
 
   const clientDist = path.resolve(process.cwd(), 'dist/client');
   if (fs.existsSync(clientDist)) {

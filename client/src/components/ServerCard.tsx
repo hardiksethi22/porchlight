@@ -10,7 +10,7 @@ import {
 import type { HostTelemetry, SanitizedServerConfig } from '../../../shared/types';
 import { AnimeMascot } from './AnimeMascots';
 import { ACCENT_STYLES, AppIcon } from './AppIcon';
-import { AreaSparkline, RadialGauge } from './ChartPrimitives';
+import { AreaSparkline } from './ChartPrimitives';
 import { HostDetailDrawer } from './HostDetailDrawer';
 import { copyToClipboard } from '../utils/clipboard';
 import { formatConnectionPathLabel, formatRelativeTimestamp } from '../utils/health';
@@ -192,12 +192,10 @@ export const ServerCard: React.FC<ServerCardProps> = ({
                         ? `Offline · last seen ${lastSeenRel}`
                         : `${telemetry?.uptime || server.os} · ${server.role}`}
                   </p>
-                  {routeBadge && (
+                  {routeBadge && routeBadge.isFallback && (
                     <span
                       title={`Connection route: ${privacy.redactText(routeBadge.label)}`}
-                      className={`hidden sm:inline-flex rounded-full border px-1.5 py-0 text-[10px] font-medium shrink-0 ${
-                        routeBadge.isFallback ? 'badge-amber' : 'surface-chip ink-3'
-                      }`}
+                      className="hidden sm:inline-flex rounded-full border px-1.5 py-0 text-[10px] font-medium shrink-0 badge-amber"
                     >
                       {privacy.redactText(routeBadge.label)}
                     </span>
@@ -220,35 +218,54 @@ export const ServerCard: React.FC<ServerCardProps> = ({
             </button>
           </div>
 
-          {/* Open Radial Activity Rings (zero inner wrapper boxes) */}
-          <div className={`grid grid-cols-3 gap-2 ${compact ? 'mt-3.5' : 'mt-5'}`}>
-            <RadialGauge
-              label="CPU"
-              percent={hasLiveHostMetrics && telemetry ? telemetry.cpuPercent : null}
-              stroke={accent.stroke}
-              sublabel={`${server.specs.cores}c`}
-              size={compact ? 48 : 54}
-            />
-            <RadialGauge
-              label="RAM"
-              percent={hasLiveHostMetrics && telemetry ? telemetry.memoryPercent : null}
-              stroke={accent.stroke}
-              sublabel={ramSublabel}
-              size={compact ? 48 : 54}
-            />
-            <RadialGauge
-              label="Disk"
-              percent={telemetry?.diskPercent ?? null}
-              stroke={
-                worstDisk?.health === 'critical'
-                  ? '#f28b96'
-                  : worstDisk?.health === 'warning'
-                    ? '#f0c265'
-                    : accent.stroke
-              }
-              sublabel={diskSublabel}
-              size={compact ? 48 : 54}
-            />
+          {/* Calm Tabular Linear Resource Bars */}
+          <div className={`space-y-2.5 ${compact ? 'mt-3.5' : 'mt-4'}`}>
+            {[
+              {
+                label: 'CPU',
+                percent: hasLiveHostMetrics && telemetry ? telemetry.cpuPercent : null,
+                sublabel: `${server.specs.cores}c`,
+                color: accent.stroke,
+              },
+              {
+                label: 'RAM',
+                percent: hasLiveHostMetrics && telemetry ? telemetry.memoryPercent : null,
+                sublabel: ramSublabel,
+                color: accent.stroke,
+              },
+              {
+                label: 'Disk',
+                percent: telemetry?.diskPercent ?? null,
+                sublabel: diskSublabel,
+                color:
+                  worstDisk?.health === 'critical'
+                    ? '#f28b96'
+                    : worstDisk?.health === 'warning'
+                      ? '#f0c265'
+                      : accent.stroke,
+              },
+            ].map((row) => {
+              const ratio = row.percent === null ? 0 : Math.max(0, Math.min(1, row.percent / 100));
+              return (
+                <div key={row.label} className="space-y-1">
+                  <div className="flex items-baseline justify-between gap-2 text-xs">
+                    <span className="font-medium ink-2">{row.label}</span>
+                    <span className="flex items-baseline gap-2 font-mono tabular-nums min-w-0">
+                      <span className="truncate text-[11px] ink-3">{row.sublabel}</span>
+                      <span className="font-semibold ink-1 w-9 text-right">
+                        {row.percent === null ? '—' : `${Math.round(row.percent)}%`}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/[0.07]">
+                    <div
+                      className="h-full w-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
+                      style={{ transform: `scaleX(${ratio})`, backgroundColor: row.color }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Clean Hairline Trend + Summary Meta */}
@@ -294,12 +311,13 @@ export const ServerCard: React.FC<ServerCardProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="mt-3 flex flex-wrap items-center gap-0.5 pt-2 border-t border-white/[0.045]"
         >
-          {!readOnly && server.sshEnabled && (
+          {server.sshEnabled && (
             <button
               type="button"
+              disabled={readOnly}
               onClick={() => onOpenTerminal(server)}
-              title="Open SSH shell"
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 active:bg-white/[0.09] cursor-pointer transition-[background-color,color] duration-150 whitespace-nowrap"
+              title={readOnly ? 'Disabled in READ_ONLY mode' : 'Open SSH shell'}
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-medium ink-2 hover:bg-white/[0.06] hover:ink-1 active:bg-white/[0.09] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed transition-[background-color,color] duration-150 whitespace-nowrap"
             >
               <Terminal className="w-3.5 h-3.5" />
               SSH

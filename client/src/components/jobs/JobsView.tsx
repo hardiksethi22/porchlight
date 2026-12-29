@@ -649,13 +649,13 @@ export const JobsView: React.FC<JobsViewProps> = ({
         </div>
       )}
 
-      {/* Summary & 24h Schedule Graph */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-        <div className="liquid-glass rounded-2xl p-4 sm:p-5 lg:col-span-5 flex items-center justify-between gap-4">
+      {/* Summary & 24h Schedule Ledger */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 border-y border-[var(--surface-border)]">
+        <div className="py-4 px-2 sm:px-4 lg:col-span-5 lg:border-r border-b lg:border-b-0 border-[var(--surface-border)] flex items-center justify-between gap-4">
           <DonutRing
             percent={summary.healthPct}
             stroke={summary.failed > 0 ? '#f28b96' : '#68b897'}
-            size={68}
+            size={60}
             value={`${summary.healthPct}%`}
           />
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-5 gap-y-2.5 flex-1 min-w-0">
@@ -685,7 +685,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
         </div>
 
         {/* 24h UTC Schedule Timeline */}
-        <div className="liquid-glass rounded-2xl p-4 sm:p-5 lg:col-span-7 flex flex-col justify-between gap-2.5">
+        <div className="py-4 px-2 sm:px-4 lg:col-span-7 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#6ba8f5]" />
@@ -746,7 +746,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
       </section>
 
       {/* Toolbar */}
-      <div className="glass-tile rounded-2xl p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 px-0.5">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           {linuxServers.length > 1 && (
             <div className="glass-segment">

@@ -1,28 +1,47 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Activity,
   ArrowDown,
   ArrowRight,
   ArrowUp,
+  ArrowUpCircle,
+  Bell,
   CalendarClock,
   Cpu,
+  Download,
+  EyeOff,
+  GripVertical,
   HardDrive,
   LayoutGrid,
+  Move,
   Plus,
   RotateCcw,
+  Save,
+  Server,
+  Share2,
+  ShieldAlert,
   SlidersHorizontal,
   StickyNote,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import type {
   AdGuardStatsSnapshot,
   AppConfig,
   AppHealthStatus,
   AppInsight,
+  AuditRunResult,
   ContainerInfo,
+  DashboardLayoutPreset,
+  DashboardWidgetConfig,
   HostTelemetry,
   JobsSnapshot,
+  NotificationsSnapshot,
   SanitizedServerConfig,
   SyncthingStatsSnapshot,
+  TailmeshSnapshot,
+  WidgetKind,
+  WidgetSize,
 } from '../../../shared/types';
 import { describeCronSchedule } from '../../../shared/jobs';
 import { BrandMark } from './AppIcon';
@@ -30,29 +49,11 @@ import { DonutRing, MultiAreaChart } from './ChartPrimitives';
 import { DetailSideCard } from './DetailSideCard';
 import { GlassSelect } from './GlassSelect';
 import { formatMemoryMb } from '../utils/format';
-import { getServiceHealthPresentation } from '../utils/health';
+import { formatRelativeTimestamp, getServiceHealthPresentation } from '../utils/health';
+import { formatPercent } from '../utils/hostMetrics';
 import { usePrivacy } from '../utils/privacy';
 
-export type WidgetKind =
-  | 'cpu-trend'
-  | 'memory-leaders'
-  | 'storage-overview'
-  | 'jobs-pulse'
-  | 'dns-sync'
-  | 'media-photos'
-  | 'app-stats'
-  | 'notes';
-
-export type WidgetSize = 'sm' | 'md' | 'lg';
-
-export interface DashboardWidgetConfig {
-  id: string;
-  kind: WidgetKind;
-  /** Target app id when kind === 'app-stats'. */
-  appId?: string;
-  /** Width preset on the 12-column desktop grid (1/3, 1/2, or full row). */
-  size?: WidgetSize;
-}
+export type { DashboardWidgetConfig, WidgetKind, WidgetSize };
 
 const WIDGET_SIZE_LABELS: Array<{ id: WidgetSize; short: string; title: string }> = [
   { id: 'sm', short: 'S', title: 'Compact (1/3 width)' },
@@ -62,7 +63,7 @@ const WIDGET_SIZE_LABELS: Array<{ id: WidgetSize; short: string; title: string }
 
 function resolveWidgetSize(w: DashboardWidgetConfig): WidgetSize {
   if (w.size === 'sm' || w.size === 'md' || w.size === 'lg') return w.size;
-  return w.kind === 'cpu-trend' || w.kind === 'dns-sync' ? 'lg' : 'md';
+  return w.kind === 'cpu-trend' || w.kind === 'dns-sync' || w.kind === 'host-matrix' ? 'lg' : 'md';
 }
 
 const WIDGET_SPAN_CLASS: Record<WidgetSize, string> = {
@@ -71,26 +72,75 @@ const WIDGET_SPAN_CLASS: Record<WidgetSize, string> = {
   lg: 'md:col-span-12 lg:col-span-12',
 };
 
-const STORAGE_KEY = 'homelab_widgets_v2';
+const STORAGE_KEY = 'homelab_widgets_v3';
+const SAVED_LAYOUTS_KEY = 'homelab_widget_layouts_v1';
 const NOTES_STORAGE_KEY = 'homelab_widget_notes_v1';
 const HOST_SERIES_PALETTE = ['#6ba8f5', '#7ac4a5', '#dda171', '#b49df0', '#e88da3', '#e0b95f'];
 
-const DEFAULT_WIDGETS: DashboardWidgetConfig[] = [
-  { id: 'w-cpu-trend', kind: 'cpu-trend', size: 'lg' },
-  { id: 'w-memory-leaders', kind: 'memory-leaders', size: 'md' },
-  { id: 'w-jobs-pulse', kind: 'jobs-pulse', size: 'md' },
-  { id: 'w-dns-sync', kind: 'dns-sync', size: 'lg' },
+export const BUILTIN_LAYOUT_PRESETS: DashboardLayoutPreset[] = [
+  {
+    id: 'minimal',
+    name: 'Minimal',
+    compactOverview: false,
+    widgets: [
+      { id: 'w-cpu-trend', kind: 'cpu-trend', size: 'md' },
+      { id: 'w-memory-leaders', kind: 'memory-leaders', size: 'md' },
+    ],
+  },
+  {
+    id: 'calm-triage',
+    name: 'Calm Triage',
+    compactOverview: true,
+    widgets: [
+      { id: 'w-alerts', kind: 'active-alerts', size: 'md' },
+      { id: 'w-tailmesh', kind: 'tailmesh-drift', size: 'md' },
+      { id: 'w-cpu-trend', kind: 'cpu-trend', size: 'md' },
+      { id: 'w-memory-leaders', kind: 'memory-leaders', size: 'md' },
+    ],
+  },
+  {
+    id: 'ops-wallboard',
+    name: 'Ops Wallboard',
+    compactOverview: true,
+    widgets: [
+      { id: 'w-host-matrix', kind: 'host-matrix', size: 'lg' },
+      { id: 'w-cpu-trend', kind: 'cpu-trend', size: 'md' },
+      { id: 'w-updates', kind: 'updates-queue', size: 'md' },
+      { id: 'w-audit', kind: 'audit-pulse', size: 'sm' },
+      { id: 'w-jobs', kind: 'jobs-pulse', size: 'sm' },
+      { id: 'w-storage', kind: 'storage-overview', size: 'sm' },
+    ],
+  },
+  {
+    id: 'media-dns',
+    name: 'Media & DNS',
+    compactOverview: false,
+    widgets: [
+      { id: 'w-dns-sync', kind: 'dns-sync', size: 'lg' },
+      { id: 'w-media', kind: 'media-photos', size: 'md' },
+      { id: 'w-storage', kind: 'storage-overview', size: 'md' },
+    ],
+  },
 ];
+
+const DEFAULT_WIDGETS: DashboardWidgetConfig[] = BUILTIN_LAYOUT_PRESETS[0].widgets;
 
 const BUILTIN_CATALOG: Array<{ kind: Exclude<WidgetKind, 'app-stats'>; title: string; desc: string }> = [
   { kind: 'cpu-trend', title: 'CPU Trend', desc: 'Live multi-host CPU history chart' },
   { kind: 'memory-leaders', title: 'Memory Leaders', desc: 'Top containers ranked by RAM usage' },
+  { kind: 'host-matrix', title: 'Host Matrix', desc: 'Compact CPU, RAM, disk, temp & uptime grid' },
+  { kind: 'active-alerts', title: 'Active Alerts', desc: 'Recent unacked notifications & deliveries' },
+  { kind: 'tailmesh-drift', title: 'Tailmesh & Drift', desc: 'Peer state, PacketFilter drift & isolation checks' },
+  { kind: 'audit-pulse', title: 'Security Audit', desc: 'Critical, warning & passing posture summary' },
+  { kind: 'updates-queue', title: 'Updates Queue', desc: 'Containers with newer image tags ready' },
   { kind: 'storage-overview', title: 'Storage', desc: 'Local disk utilization across nodes' },
   { kind: 'jobs-pulse', title: 'Jobs Pulse', desc: 'Running, failed, and upcoming schedules' },
   { kind: 'dns-sync', title: 'AdGuard DNS & Sync', desc: '24h queries vs blocked graph & Syncthing' },
-  { kind: 'media-photos', title: 'Media & Photos', desc: 'Compact library counters for media apps' },
+  { kind: 'media-photos', title: 'Media & Photos', desc: 'Dynamic counters from media/photo insight apps' },
   { kind: 'notes', title: 'Scratchpad', desc: 'Private local operator note card' },
 ];
+
+const VALID_KINDS = new Set<string>([...BUILTIN_CATALOG.map((c) => c.kind), 'app-stats']);
 
 function loadWidgets(): DashboardWidgetConfig[] {
   try {
@@ -100,7 +150,7 @@ function loadWidgets(): DashboardWidgetConfig[] {
     if (!Array.isArray(parsed)) return DEFAULT_WIDGETS;
     const valid = parsed.filter(
       (item): item is DashboardWidgetConfig =>
-        Boolean(item && typeof item === 'object' && typeof (item as DashboardWidgetConfig).id === 'string' && typeof (item as DashboardWidgetConfig).kind === 'string'),
+        Boolean(item && typeof item === 'object' && typeof (item as DashboardWidgetConfig).id === 'string' && VALID_KINDS.has((item as DashboardWidgetConfig).kind)),
     );
     return valid.length > 0 ? valid : DEFAULT_WIDGETS;
   } catch {
@@ -108,7 +158,23 @@ function loadWidgets(): DashboardWidgetConfig[] {
   }
 }
 
+function loadSavedLayouts(): DashboardLayoutPreset[] {
+  try {
+    const raw = localStorage.getItem(SAVED_LAYOUTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (l): l is DashboardLayoutPreset =>
+        Boolean(l && typeof l === 'object' && typeof (l as DashboardLayoutPreset).id === 'string' && Array.isArray((l as DashboardLayoutPreset).widgets)),
+    );
+  } catch {
+    return [];
+  }
+}
+
 function widgetLabel(w: DashboardWidgetConfig, apps: AppConfig[]): string {
+  if (w.title?.trim()) return w.title.trim();
   if (w.kind === 'app-stats') {
     const app = apps.find((a) => a.id === w.appId);
     return app ? `${app.name} Stats` : 'App Stats';
@@ -128,9 +194,19 @@ interface OverviewWidgetsProps {
   syncthing?: SyncthingStatsSnapshot;
   demoMode: boolean;
   staticMode: boolean;
+  readOnly?: boolean;
+  /** External trigger to open Customize drawer (e.g. from Command Palette). */
+  openRequestKey?: number;
+  /** External preset ID trigger (e.g. from Command Palette). */
+  applyPresetRequest?: { id: string; key: number } | null;
+  liveNotificationVersion?: number;
+  onCompactOverviewChange?: (compact: boolean) => void;
   onOpenLogs: (serverId: string, containerName: string) => void;
+  onOpenNotifications?: () => void;
   onNavigateJobs: () => void;
-  onNavigateServers: () => void;
+  onNavigateServers: (tab?: 'nodes' | 'containers') => void;
+  onNavigateTailmesh?: () => void;
+  onNavigateAudit?: () => void;
 }
 
 export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
@@ -145,15 +221,34 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
   syncthing,
   demoMode,
   staticMode,
+  readOnly = false,
+  openRequestKey = 0,
+  applyPresetRequest = null,
+  liveNotificationVersion = 0,
+  onCompactOverviewChange,
   onOpenLogs,
+  onOpenNotifications,
   onNavigateJobs,
   onNavigateServers,
+  onNavigateTailmesh,
+  onNavigateAudit,
 }) => {
   const privacy = usePrivacy();
   const [widgets, setWidgets] = useState<DashboardWidgetConfig[]>(loadWidgets);
+  const [savedLayouts, setSavedLayouts] = useState<DashboardLayoutPreset[]>(loadSavedLayouts);
   const [editorOpen, setEditorOpen] = useState(false);
+  const [editLayout, setEditLayout] = useState(false);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const [undoItem, setUndoItem] = useState<{ widget: DashboardWidgetConfig; index: number } | null>(null);
+  const undoTimerRef = useRef<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [newLayoutName, setNewLayoutName] = useState('');
   const [selectedAppId, setSelectedAppId] = useState<string>('');
   const [jobsSnap, setJobsSnap] = useState<JobsSnapshot | null>(null);
+  const [tailmeshSnap, setTailmeshSnap] = useState<TailmeshSnapshot | null>(null);
+  const [auditSnap, setAuditSnap] = useState<AuditRunResult | null>(null);
+  const [notifSnap, setNotifSnap] = useState<NotificationsSnapshot | null>(null);
   const [notes, setNotes] = useState<string>(() => {
     try {
       return localStorage.getItem(NOTES_STORAGE_KEY) || '';
@@ -161,6 +256,51 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
       return '';
     }
   });
+  const prefsHydratedRef = useRef(false);
+
+  useEffect(() => {
+    if (openRequestKey > 0) setEditorOpen(true);
+  }, [openRequestKey]);
+
+  useEffect(() => {
+    if (!applyPresetRequest) return;
+    const found = [...BUILTIN_LAYOUT_PRESETS, ...savedLayouts].find((p) => p.id === applyPresetRequest.id);
+    if (found) {
+      setWidgets(found.widgets.map((w) => ({ ...w })));
+      if (typeof found.compactOverview === 'boolean') onCompactOverviewChange?.(found.compactOverview);
+    }
+  }, [applyPresetRequest, savedLayouts, onCompactOverviewChange]);
+
+  // Optional server-side preferences hydrate (live non-static mode only)
+  useEffect(() => {
+    if (staticMode || demoMode) {
+      prefsHydratedRef.current = true;
+      return;
+    }
+    let cancelled = false;
+    void fetch('/api/preferences')
+      .then((r) => (r.ok ? (r.json() as Promise<{ preferences?: { widgets?: DashboardWidgetConfig[]; savedLayouts?: DashboardLayoutPreset[]; compactOverview?: boolean } }>) : null))
+      .then((data) => {
+        if (cancelled) return;
+        const p = data?.preferences;
+        if (p?.widgets && Array.isArray(p.widgets) && p.widgets.length > 0) {
+          setWidgets(p.widgets.filter((w) => VALID_KINDS.has(w.kind)));
+        }
+        if (p?.savedLayouts && Array.isArray(p.savedLayouts)) {
+          setSavedLayouts(p.savedLayouts);
+        }
+        if (typeof p?.compactOverview === 'boolean') {
+          onCompactOverviewChange?.(p.compactOverview);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        prefsHydratedRef.current = true;
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [demoMode, staticMode, onCompactOverviewChange]);
 
   useEffect(() => {
     try {
@@ -168,7 +308,33 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
     } catch {
       // ignore
     }
-  }, [widgets]);
+    if (!prefsHydratedRef.current || staticMode || demoMode || readOnly) return;
+    const timer = window.setTimeout(() => {
+      void fetch('/api/preferences', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ widgets }),
+      }).catch(() => {});
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [widgets, staticMode, demoMode, readOnly]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SAVED_LAYOUTS_KEY, JSON.stringify(savedLayouts));
+    } catch {
+      // ignore
+    }
+    if (!prefsHydratedRef.current || staticMode || demoMode || readOnly) return;
+    const timer = window.setTimeout(() => {
+      void fetch('/api/preferences', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ savedLayouts }),
+      }).catch(() => {});
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [savedLayouts, staticMode, demoMode, readOnly]);
 
   useEffect(() => {
     try {
@@ -179,6 +345,10 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
   }, [notes]);
 
   const hasJobsWidget = widgets.some((w) => w.kind === 'jobs-pulse');
+  const hasTailmeshWidget = widgets.some((w) => w.kind === 'tailmesh-drift');
+  const hasAuditWidget = widgets.some((w) => w.kind === 'audit-pulse');
+  const hasAlertsWidget = widgets.some((w) => w.kind === 'active-alerts');
+
   useEffect(() => {
     if (!hasJobsWidget) return;
     let cancelled = false;
@@ -201,6 +371,75 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
       cancelled = true;
     };
   }, [demoMode, hasJobsWidget, servers, staticMode]);
+
+  useEffect(() => {
+    if (!hasTailmeshWidget) return;
+    let cancelled = false;
+    if (staticMode) {
+      void import('../utils/staticDemo').then(({ buildStaticDemoTailmeshSnapshot, STATIC_DEMO_CONFIG }) => {
+        if (!cancelled) setTailmeshSnap(buildStaticDemoTailmeshSnapshot({ ...STATIC_DEMO_CONFIG, servers }));
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+    const qs = demoMode ? '?demo=1' : '';
+    void fetch(`/api/tailmesh${qs}`)
+      .then((r) => (r.ok ? (r.json() as Promise<TailmeshSnapshot>) : null))
+      .then((data) => {
+        if (!cancelled && data) setTailmeshSnap(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [demoMode, hasTailmeshWidget, servers, staticMode]);
+
+  useEffect(() => {
+    if (!hasAuditWidget) return;
+    let cancelled = false;
+    if (staticMode) {
+      void import('../utils/staticDemo').then(({ buildStaticDemoAuditLatest, STATIC_DEMO_CONFIG }) => {
+        if (!cancelled) setAuditSnap(buildStaticDemoAuditLatest({ ...STATIC_DEMO_CONFIG, servers }));
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+    const qs = demoMode ? '?demo=1' : '';
+    void fetch(`/api/audit${qs}`)
+      .then((r) => (r.ok ? (r.json() as Promise<AuditRunResult>) : null))
+      .then((data) => {
+        if (!cancelled && data) setAuditSnap(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [demoMode, hasAuditWidget, servers, staticMode]);
+
+  useEffect(() => {
+    if (!hasAlertsWidget) return;
+    let cancelled = false;
+    if (staticMode) {
+      void import('../utils/notifications').then(({ buildStaticDemoNotificationsSnapshot }) => {
+        if (!cancelled) setNotifSnap(buildStaticDemoNotificationsSnapshot());
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+    const qs = demoMode ? '?demo=1' : '';
+    void fetch(`/api/notifications${qs}`)
+      .then((r) => (r.ok ? (r.json() as Promise<NotificationsSnapshot>) : null))
+      .then((data) => {
+        if (!cancelled && data) setNotifSnap(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [demoMode, hasAlertsWidget, staticMode, liveNotificationVersion]);
 
   const appsWithInsights = useMemo(
     () => apps.filter((a) => Boolean(appInsights[a.id]?.metrics.length) || Boolean(a.insightConfig)),
@@ -250,13 +489,30 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
   }, [servers, hosts, privacy]);
 
-  const moveWidget = (index: number, delta: -1 | 1) => {
-    const target = index + delta;
-    if (target < 0 || target >= widgets.length) return;
+  // Dynamic media/photo apps instead of hardcoded immich/jellyfin literals
+  const mediaApps = useMemo(() => {
+    const preferred = apps.filter(
+      (a) =>
+        (a.category === 'media' || a.category === 'photos' || /immich|jellyfin|plex|photoprism|emby|navidrome/i.test(a.id)) &&
+        Boolean(appInsights[a.id]?.metrics.length),
+    );
+    if (preferred.length >= 2) return preferred.slice(0, 4);
+    const anyMedia = apps.filter((a) => a.category === 'media' || a.category === 'photos');
+    if (anyMedia.length > 0) return anyMedia.slice(0, 4);
+    return appsWithInsights.slice(0, 4);
+  }, [apps, appInsights, appsWithInsights]);
+
+  const updatesList = useMemo(
+    () => containers.filter((c) => c.imageUpdate?.status === 'update-available'),
+    [containers],
+  );
+
+  const moveWidget = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex || toIndex < 0 || toIndex >= widgets.length) return;
     setWidgets((cur) => {
       const next = [...cur];
-      const [item] = next.splice(index, 1);
-      next.splice(target, 0, item);
+      const [item] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, item);
       return next;
     });
   };
@@ -279,20 +535,89 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
   };
 
   const removeWidget = (id: string) => {
+    const idx = widgets.findIndex((w) => w.id === id);
+    if (idx === -1) return;
+    const removed = widgets[idx];
     setWidgets((cur) => cur.filter((w) => w.id !== id));
+    setUndoItem({ widget: removed, index: idx });
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    undoTimerRef.current = window.setTimeout(() => setUndoItem(null), 5000);
   };
 
-  const setWidgetSize = (id: string, size: WidgetSize) => {
-    setWidgets((cur) => cur.map((w) => (w.id === id ? { ...w, size } : w)));
+  const restoreUndo = () => {
+    if (!undoItem) return;
+    setWidgets((cur) => {
+      if (cur.some((w) => w.id === undoItem.widget.id)) return cur;
+      const next = [...cur];
+      next.splice(Math.min(undoItem.index, next.length), 0, undoItem.widget);
+      return next;
+    });
+    setUndoItem(null);
   };
 
-  const renderSizePill = (w: DashboardWidgetConfig, className = '') => {
+  const updateWidget = (id: string, patch: Partial<DashboardWidgetConfig>) => {
+    setWidgets((cur) => cur.map((w) => (w.id === id ? { ...w, ...patch } : w)));
+  };
+
+  const applyPreset = (preset: DashboardLayoutPreset) => {
+    setWidgets(preset.widgets.map((w) => ({ ...w })));
+    if (typeof preset.compactOverview === 'boolean') {
+      onCompactOverviewChange?.(preset.compactOverview);
+    }
+  };
+
+  const saveCurrentLayout = () => {
+    const name = newLayoutName.trim();
+    if (!name) return;
+    const preset: DashboardLayoutPreset = {
+      id: `custom-${Date.now()}`,
+      name: name.slice(0, 40),
+      widgets: widgets.map((w) => ({ ...w })),
+    };
+    setSavedLayouts((cur) => [...cur.slice(-10), preset]);
+    setNewLayoutName('');
+  };
+
+  const exportLayoutsJson = () => {
+    const blob = new Blob([JSON.stringify({ widgets, savedLayouts }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'porchlight-widgets.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importLayoutsJson = async (file: File) => {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as { widgets?: unknown; savedLayouts?: unknown };
+      if (Array.isArray(parsed.widgets)) {
+        const valid = parsed.widgets.filter(
+          (w): w is DashboardWidgetConfig =>
+            Boolean(w && typeof w === 'object' && typeof (w as DashboardWidgetConfig).id === 'string' && VALID_KINDS.has((w as DashboardWidgetConfig).kind)),
+        );
+        if (valid.length > 0) setWidgets(valid);
+      }
+      if (Array.isArray(parsed.savedLayouts)) {
+        const validLayouts = parsed.savedLayouts.filter(
+          (l): l is DashboardLayoutPreset =>
+            Boolean(l && typeof l === 'object' && typeof (l as DashboardLayoutPreset).id === 'string' && Array.isArray((l as DashboardLayoutPreset).widgets)),
+        );
+        setSavedLayouts(validLayouts);
+      }
+    } catch {
+      // ignore malformed file
+    }
+  };
+
+  const renderSizePill = (w: DashboardWidgetConfig) => {
     const active = resolveWidgetSize(w);
     return (
       <div
         role="group"
         aria-label={`Resize ${widgetLabel(w, apps)}`}
-        className={`inline-flex items-center gap-0.5 rounded-full p-0.5 glass-popover ${className}`}
+        className="surface-chip inline-flex items-center gap-0.5 rounded-full p-0.5 shrink-0"
       >
         {WIDGET_SIZE_LABELS.map((opt) => (
           <button
@@ -302,9 +627,9 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
             aria-pressed={active === opt.id}
             onClick={(e) => {
               e.stopPropagation();
-              setWidgetSize(w.id, opt.id);
+              updateWidget(w.id, { size: opt.id });
             }}
-            className={`min-h-6 min-w-6 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold cursor-pointer transition-colors ${
+            className={`min-h-5 min-w-5 inline-flex items-center justify-center rounded-full px-1.5 font-mono text-[10px] font-semibold cursor-pointer transition-colors ${
               active === opt.id ? 'liquid-pill ink-1' : 'ink-3 hover:ink-1'
             }`}
           >
@@ -315,31 +640,95 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
     );
   };
 
-  const wrapWidget = (w: DashboardWidgetConfig, inner: React.ReactNode) => {
+  const wrapWidget = (w: DashboardWidgetConfig, index: number, inner: React.ReactNode) => {
     const spanClass = WIDGET_SPAN_CLASS[resolveWidgetSize(w)];
+    const mobileClass = w.hideOnMobile ? 'hidden md:flex' : 'flex';
+    const isDropTarget = editLayout && dragOverIndex === index && dragIndex !== index;
     return (
-      <div key={w.id} className={`group relative ${spanClass} flex flex-col`}>
+      <div
+        key={w.id}
+        draggable={editLayout}
+        onDragStart={(e) => {
+          if (!editLayout) return;
+          setDragIndex(index);
+          e.dataTransfer.effectAllowed = 'move';
+        }}
+        onDragOver={(e) => {
+          if (!editLayout) return;
+          e.preventDefault();
+          setDragOverIndex(index);
+        }}
+        onDrop={(e) => {
+          if (!editLayout) return;
+          e.preventDefault();
+          if (dragIndex !== null) moveWidget(dragIndex, index);
+          setDragIndex(null);
+          setDragOverIndex(null);
+        }}
+        onDragEnd={() => {
+          setDragIndex(null);
+          setDragOverIndex(null);
+        }}
+        className={`relative ${spanClass} ${mobileClass} flex-col transition-[opacity,transform] duration-150 ${
+          editLayout && dragIndex === index ? 'opacity-50' : ''
+        } ${isDropTarget ? 'ring-1 ring-sky-400/70 rounded-2xl' : ''}`}
+      >
+        {editLayout && (
+          <div className="mb-1.5 flex items-center justify-between gap-2 rounded-xl surface-chip px-2.5 py-1 text-[11px]">
+            <span className="inline-flex items-center gap-1.5 ink-2 min-w-0">
+              <GripVertical className="w-3.5 h-3.5 ink-3 cursor-grab shrink-0" aria-hidden="true" />
+              <span className="truncate font-medium ink-1">{widgetLabel(w, apps)}</span>
+            </span>
+            <div className="flex items-center gap-1 shrink-0">
+              {renderSizePill(w)}
+              <button
+                type="button"
+                disabled={index === 0}
+                aria-label={`Move ${widgetLabel(w, apps)} up`}
+                onClick={() => moveWidget(index, index - 1)}
+                className="rounded p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer"
+              >
+                <ArrowUp className="w-3 h-3" />
+              </button>
+              <button
+                type="button"
+                disabled={index === widgets.length - 1}
+                aria-label={`Move ${widgetLabel(w, apps)} down`}
+                onClick={() => moveWidget(index, index + 1)}
+                className="rounded p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer"
+              >
+                <ArrowDown className="w-3 h-3" />
+              </button>
+              <button
+                type="button"
+                aria-label={`Remove ${widgetLabel(w, apps)}`}
+                onClick={() => removeWidget(w.id)}
+                className="rounded p-1 ink-3 hover:text-rose-400 cursor-pointer"
+              >
+                <Trash2 className="w-3 h-3" />
+              </button>
+            </div>
+          </div>
+        )}
         {inner}
-        <div className="hidden sm:block pointer-events-none absolute -top-2.5 right-3 z-10 opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto [@media(hover:none),(pointer:coarse)]:opacity-95 [@media(hover:none),(pointer:coarse)]:pointer-events-auto transition-opacity duration-150 ease-[var(--ease-out)]">
-          {renderSizePill(w)}
-        </div>
       </div>
     );
   };
 
-  const renderWidget = (w: DashboardWidgetConfig) => {
+  const renderWidget = (w: DashboardWidgetConfig, idx: number) => {
     const size = resolveWidgetSize(w);
-    const spanClass = 'flex-1';
+    const title = w.title?.trim();
 
     if (w.kind === 'cpu-trend') {
       const chartH = size === 'sm' ? 96 : size === 'lg' ? 132 : 116;
       return wrapWidget(
         w,
-        <div className={`liquid-glass rounded-2xl p-4 sm:p-5 ${spanClass} flex flex-col justify-between gap-3`}>
+        idx,
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
               <Cpu className="w-4 h-4 text-[#6ba8f5]" />
-              CPU Trend
+              {title || 'CPU Trend'}
             </h3>
           </div>
           <MultiAreaChart series={cpuSeries} height={chartH} unit="%" />
@@ -350,9 +739,10 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
     if (w.kind === 'memory-leaders') {
       return wrapWidget(
         w,
-        <div className={`liquid-glass rounded-2xl p-4 sm:p-5 ${spanClass} space-y-2.5`}>
+        idx,
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold tracking-tight ink-1">Memory Leaders</h3>
+            <h3 className="text-sm font-semibold tracking-tight ink-1">{title || 'Memory Leaders'}</h3>
             <span className="font-mono text-[11px] ink-3">RAM</span>
           </div>
           <div className="space-y-2">
@@ -381,7 +771,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
                       <div
-                        className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#5a8de0] to-[#7ac4a5] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
+                        className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#5a8de0] to-[#7ac4a5] motion-safe:transition-transform motion-safe:duration-200"
                         style={{ transform: `scaleX(${Math.max(0, Math.min(1, pct / 100))})` }}
                       />
                     </div>
@@ -389,8 +779,245 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                 </button>
               );
             })}
-            {topContainers.length === 0 && <p className="py-6 text-center text-xs ink-3">Awaiting telemetry…</p>}
+            {topContainers.length === 0 && (
+              <div className="space-y-2 py-2">
+                {[0, 1, 2].map((i) => <div key={i} className="surface-chip h-7 rounded-xl animate-pulse opacity-40" />)}
+              </div>
+            )}
           </div>
+        </div>,
+      );
+    }
+
+    if (w.kind === 'host-matrix') {
+      return wrapWidget(
+        w,
+        idx,
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-3 overflow-x-auto">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
+              <Server className="w-4 h-4 ink-3" />
+              {title || 'Host Matrix'}
+            </h3>
+            <button type="button" onClick={() => onNavigateServers('nodes')} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+              Nodes <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+          <table className="w-full text-left text-xs border-collapse min-w-[440px]">
+            <thead>
+              <tr className="border-b border-[var(--surface-border)] text-[10.5px] uppercase tracking-wider ink-3">
+                <th className="py-1.5 pr-3 font-medium">Node</th>
+                <th className="py-1.5 px-2 font-medium text-right">CPU</th>
+                <th className="py-1.5 px-2 font-medium text-right">RAM</th>
+                <th className="py-1.5 px-2 font-medium text-right">Disk</th>
+                <th className="py-1.5 px-2 font-medium text-right">Temp</th>
+                <th className="py-1.5 pl-2 font-medium text-right">Uptime</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--surface-border)] font-mono tabular-nums">
+              {servers.map((s) => {
+                const t = hosts[s.id];
+                const online = Boolean(t?.online);
+                return (
+                  <tr key={s.id}>
+                    <td className="py-2 pr-3 font-sans font-medium ink-1 whitespace-nowrap">
+                      <span className={`inline-block mr-2 h-1.5 w-1.5 rounded-full ${online ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                      {privacy.redactHostName(s.id, s.name)}
+                    </td>
+                    <td className="py-2 px-2 text-right ink-2">{online ? formatPercent(t?.cpuPercent) : '—'}</td>
+                    <td className="py-2 px-2 text-right ink-2">{online ? formatPercent(t?.memoryPercent) : '—'}</td>
+                    <td className="py-2 px-2 text-right ink-2">{online && t?.diskPercent !== undefined ? `${Math.round(t.diskPercent)}%` : '—'}</td>
+                    <td className="py-2 px-2 text-right ink-2">{t?.temperatureC !== undefined ? `${Math.round(t.temperatureC)}°C` : '—'}</td>
+                    <td className="py-2 pl-2 text-right ink-3">{online ? t?.uptime || '—' : 'offline'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>,
+      );
+    }
+
+    if (w.kind === 'tailmesh-drift') {
+      const online = tailmeshSnap ? tailmeshSnap.peers.filter((p) => p.online).length : 0;
+      const derp = tailmeshSnap ? tailmeshSnap.peers.filter((p) => p.online && p.connectionType === 'derp').length : 0;
+      const pfCount = tailmeshSnap?.policySummary.packetFilterNodes?.length ?? 0;
+      const driftCount = tailmeshSnap ? tailmeshSnap.reachabilityMatrix.cells.flat().filter((c) => Boolean(c.drift)).length : 0;
+      const isoFails = tailmeshSnap ? tailmeshSnap.isolationChecks.filter((c) => c.status === 'fail').length : 0;
+      return wrapWidget(
+        w,
+        idx,
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
+              <Share2 className="w-4 h-4 text-emerald-400" />
+              {title || 'Tailmesh & Drift'}
+            </h3>
+            {onNavigateTailmesh && (
+              <button type="button" onClick={onNavigateTailmesh} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+                Inspect <ArrowRight className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+          {!tailmeshSnap ? (
+            <div className="surface-chip h-16 rounded-xl animate-pulse opacity-40" />
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div className="surface-chip rounded-xl p-2.5">
+                <span className="block text-[10.5px] ink-3">Peers</span>
+                <span className="font-mono text-base font-semibold ink-1 tabular-nums">{online}/{tailmeshSnap.peers.length}</span>
+              </div>
+              <div className="surface-chip rounded-xl p-2.5">
+                <span className="block text-[10.5px] ink-3">DERP</span>
+                <span className={`font-mono text-base font-semibold tabular-nums ${derp > 0 ? 'text-amber-400' : 'ink-1'}`}>{derp}</span>
+              </div>
+              <div className="surface-chip rounded-xl p-2.5">
+                <span className="block text-[10.5px] ink-3">PF Verified</span>
+                <span className="font-mono text-base font-semibold ink-1 tabular-nums">{pfCount}</span>
+              </div>
+              <div className="surface-chip rounded-xl p-2.5">
+                <span className="block text-[10.5px] ink-3">Drift / Fail</span>
+                <span className={`font-mono text-base font-semibold tabular-nums ${driftCount + isoFails > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
+                  {driftCount + isoFails}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>,
+      );
+    }
+
+    if (w.kind === 'audit-pulse') {
+      const counts = auditSnap?.counts;
+      const topFindings = auditSnap?.findings.filter((f) => !f.acceptedRisk && (f.severity === 'crit' || f.severity === 'warn')).slice(0, 2) ?? [];
+      return wrapWidget(
+        w,
+        idx,
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
+              <ShieldAlert className="w-4 h-4 text-amber-400" />
+              {title || 'Security Audit'}
+            </h3>
+            {onNavigateAudit && (
+              <button type="button" onClick={onNavigateAudit} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+                View <ArrowRight className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+          {!counts ? (
+            <div className="surface-chip h-14 rounded-xl animate-pulse opacity-40" />
+          ) : (
+            <>
+              <div className="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums">
+                <div className="surface-chip rounded-xl p-2">
+                  <span className="block text-[10px] font-sans ink-3">Critical</span>
+                  <span className={`text-base font-semibold ${counts.crit > 0 ? 'text-rose-400' : 'ink-1'}`}>{counts.crit}</span>
+                </div>
+                <div className="surface-chip rounded-xl p-2">
+                  <span className="block text-[10px] font-sans ink-3">Warn</span>
+                  <span className={`text-base font-semibold ${counts.warn > 0 ? 'text-amber-400' : 'ink-1'}`}>{counts.warn}</span>
+                </div>
+                <div className="surface-chip rounded-xl p-2">
+                  <span className="block text-[10px] font-sans ink-3">Pass</span>
+                  <span className="text-base font-semibold text-emerald-400">{counts.pass}</span>
+                </div>
+              </div>
+              {topFindings.length > 0 && (
+                <div className="space-y-1 border-t border-[var(--surface-border)] pt-2">
+                  {topFindings.map((f) => (
+                    <div key={f.id} className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="truncate ink-2">{privacy.redactText(f.title)}</span>
+                      <span className="font-mono text-[10px] ink-3 shrink-0">{privacy.redactHostName(f.nodeId || f.nodeLabel, f.nodeLabel)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </div>,
+      );
+    }
+
+    if (w.kind === 'updates-queue') {
+      return wrapWidget(
+        w,
+        idx,
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
+              <ArrowUpCircle className="w-4 h-4 text-sky-400" />
+              {title || 'Updates Queue'}
+            </h3>
+            <button type="button" onClick={() => onNavigateServers('containers')} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+              {updatesList.length} ready <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+          {updatesList.length === 0 ? (
+            <p className="py-4 text-xs ink-3">All tracked containers are up to date.</p>
+          ) : (
+            <div className="divide-y divide-[var(--surface-border)]">
+              {updatesList.slice(0, 4).map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => onNavigateServers('containers')}
+                  className="w-full py-2 flex items-center justify-between gap-2 text-left text-xs hover:bg-white/[0.03] rounded-lg px-1 -mx-1 cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <span className="block font-medium ink-1 truncate">{c.name}</span>
+                    <span className="block font-mono text-[10.5px] ink-3 truncate">{privacy.redactHostName(c.serverId, c.serverId)}</span>
+                  </div>
+                  <span className="font-mono text-[10.5px] text-amber-400 shrink-0">
+                    {c.imageUpdate?.currentTag} → {c.imageUpdate?.latestTag || 'new'}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>,
+      );
+    }
+
+    if (w.kind === 'active-alerts') {
+      const items = (notifSnap?.history ?? []).filter((h) => !h.acknowledged && h.severity !== 'recovery').slice(0, 4);
+      return wrapWidget(
+        w,
+        idx,
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
+              <Bell className="w-4 h-4 text-amber-400" />
+              {title || 'Active Alerts'}
+            </h3>
+            {onOpenNotifications && (
+              <button type="button" onClick={onOpenNotifications} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+                Inbox <ArrowRight className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+          {!notifSnap ? (
+            <div className="surface-chip h-14 rounded-xl animate-pulse opacity-40" />
+          ) : items.length === 0 ? (
+            <p className="py-4 text-xs ink-3">No unacknowledged alerts.</p>
+          ) : (
+            <div className="divide-y divide-[var(--surface-border)]">
+              {items.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  onClick={onOpenNotifications}
+                  className="w-full py-2 flex items-start justify-between gap-2 text-left text-xs hover:bg-white/[0.03] rounded-lg px-1 -mx-1 cursor-pointer"
+                >
+                  <div className="min-w-0 flex items-start gap-2">
+                    <span className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${a.severity === 'critical' ? 'bg-rose-400' : 'bg-amber-400'}`} />
+                    <span className="truncate ink-1">{privacy.redactText(a.title)}</span>
+                  </div>
+                  <span className="font-mono text-[10.5px] ink-3 shrink-0">{formatRelativeTimestamp(a.timestamp) || 'now'}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>,
       );
     }
@@ -398,13 +1025,14 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
     if (w.kind === 'storage-overview') {
       return wrapWidget(
         w,
-        <div className={`liquid-glass rounded-2xl p-4 sm:p-5 ${spanClass} space-y-3`}>
+        idx,
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
               <HardDrive className="w-4 h-4 text-[#dda171]" />
-              Storage
+              {title || 'Storage'}
             </h3>
-            <button type="button" onClick={onNavigateServers} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
+            <button type="button" onClick={() => onNavigateServers('nodes')} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
               Disks <ArrowRight className="w-3 h-3" />
             </button>
           </div>
@@ -419,7 +1047,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
                   <div
-                    className={`h-full w-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)] ${
+                    className={`h-full w-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-200 ${
                       row.pct >= 88 ? 'bg-rose-400' : row.pct >= 75 ? 'bg-amber-400' : 'bg-[#cf9260]'
                     }`}
                     style={{ transform: `scaleX(${Math.max(0, Math.min(1, row.pct / 100))})` }}
@@ -440,23 +1068,19 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
       const next = visible.slice(0, 3);
       return wrapWidget(
         w,
-        <div className={`liquid-glass rounded-2xl p-4 sm:p-5 ${spanClass} space-y-3`}>
+        idx,
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
               <CalendarClock className="w-4 h-4 text-[#7ac4a5]" />
-              Jobs
+              {title || 'Jobs'}
             </h3>
             <button type="button" onClick={onNavigateJobs} className="inline-flex items-center gap-1 text-xs ink-3 hover:ink-1 cursor-pointer">
               Manage <ArrowRight className="w-3 h-3" />
             </button>
           </div>
           <div className="flex items-center gap-4">
-            <DonutRing
-              percent={pct}
-              stroke={failed > 0 ? '#f28b96' : '#68b897'}
-              size={54}
-              value={`${visible.length}`}
-            />
+            <DonutRing percent={pct} stroke={failed > 0 ? '#f28b96' : '#68b897'} size={54} value={`${visible.length}`} />
             <div className="grid grid-cols-2 gap-3 flex-1 text-xs">
               <div>
                 <span className="block text-[11px] ink-3">Running</span>
@@ -469,7 +1093,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
             </div>
           </div>
           {next.length > 0 && (
-            <div className="space-y-1.5 border-t border-white/[0.06] pt-2.5">
+            <div className="space-y-1.5 border-t border-[var(--surface-border)] pt-2.5">
               {next.map((j) => (
                 <button
                   key={j.id}
@@ -491,51 +1115,32 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
       const totalQ = adguard?.totalQueries;
       const blockedCount = adguard?.blockedFiltering;
       const blockedPct =
-        adguard?.blockedPercent ??
-        (totalQ && totalQ > 0 && blockedCount !== undefined ? (blockedCount / totalQ) * 100 : null);
+        adguard?.blockedPercent ?? (totalQ && totalQ > 0 && blockedCount !== undefined ? (blockedCount / totalQ) * 100 : null);
       const qSeries = adguard?.dnsQueriesSeries ?? [];
       const bSeries = adguard?.blockedSeries ?? [];
       const hasSeries = qSeries.length >= 2 || bSeries.length >= 2;
       const topBlocked = adguard?.topBlockedDomains?.slice(0, 3) ?? [];
       const dnsLines = [
-        ...(qSeries.length > 0
-          ? [{ id: 'dns-queries', label: 'Queries', stroke: '#68b897', values: qSeries }]
-          : []),
-        ...(bSeries.length > 0
-          ? [{ id: 'dns-blocked', label: 'Blocked', stroke: '#f28b96', values: bSeries }]
-          : []),
+        ...(qSeries.length > 0 ? [{ id: 'dns-queries', label: 'Queries', stroke: '#68b897', values: qSeries }] : []),
+        ...(bSeries.length > 0 ? [{ id: 'dns-blocked', label: 'Blocked', stroke: '#f28b96', values: bSeries }] : []),
       ];
       return wrapWidget(
         w,
-        <div className={`liquid-glass rounded-2xl p-4 sm:p-5 ${spanClass} flex flex-col justify-between gap-3.5`}>
+        idx,
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <BrandMark name="shield" appId={adguard?.appId || 'adguardhome'} className="h-7 w-7 shrink-0" />
-              <h3 className="text-sm font-semibold tracking-tight ink-1 truncate">AdGuard DNS</h3>
+              <h3 className="text-sm font-semibold tracking-tight ink-1 truncate">{title || 'AdGuard DNS'}</h3>
               {adguard?.protectionEnabled !== undefined && (
-                <span
-                  className={`rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${
-                    adguard.protectionEnabled ? 'pill-ok' : 'pill-warn'
-                  }`}
-                >
+                <span className={`rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${adguard.protectionEnabled ? 'pill-ok' : 'pill-warn'}`}>
                   {adguard.protectionEnabled ? 'Protected' : 'Paused'}
                 </span>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums">
-              <span className="ink-1">
-                {totalQ !== undefined ? totalQ.toLocaleString() : '—'}{' '}
-                <span className="ink-3">queries</span>
-              </span>
-              <span className="text-emerald-400 font-semibold">
-                {blockedPct !== null ? `${blockedPct.toFixed(1)}%` : '—'}{' '}
-                <span className="ink-3 font-normal">blocked</span>
-              </span>
-              {adguard?.avgProcessingMs !== undefined && (
-                <span className="hidden sm:inline ink-2">
-                  {adguard.avgProcessingMs.toFixed(1)}ms
-                </span>
-              )}
+              <span className="ink-1">{totalQ !== undefined ? totalQ.toLocaleString() : '—'} <span className="ink-3">queries</span></span>
+              <span className="text-emerald-400 font-semibold">{blockedPct !== null ? `${blockedPct.toFixed(1)}%` : '—'} <span className="ink-3 font-normal">blocked</span></span>
               {syncthing && (
                 <span className="surface-chip rounded-full px-2.5 py-0.5 text-[11px] ink-2">
                   Sync {syncthing.connectedDevices}/{syncthing.totalDevices} · {syncthing.folders.length}f
@@ -547,27 +1152,16 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
           {hasSeries ? (
             <div className={`grid gap-4 ${size === 'lg' && topBlocked.length > 0 ? 'lg:grid-cols-12 items-center' : ''}`}>
               <div className={size === 'lg' && topBlocked.length > 0 ? 'lg:col-span-8 min-w-0' : 'min-w-0'}>
-                <MultiAreaChart
-                  series={dnsLines}
-                  height={size === 'sm' ? 92 : 114}
-                  unit=""
-                  autoScale
-                />
+                <MultiAreaChart series={dnsLines} height={size === 'sm' ? 92 : 114} unit="" autoScale />
               </div>
               {size === 'lg' && topBlocked.length > 0 && (
-                <div className="lg:col-span-4 space-y-2 border-t lg:border-t-0 lg:border-l border-white/[0.06] pt-3 lg:pt-0 lg:pl-4 min-w-0">
-                  <div className="text-[11px] font-medium uppercase tracking-wider ink-3">
-                    Top Blocked
-                  </div>
+                <div className="lg:col-span-4 space-y-2 border-t lg:border-t-0 lg:border-l border-[var(--surface-border)] pt-3 lg:pt-0 lg:pl-4 min-w-0">
+                  <div className="text-[11px] font-medium uppercase tracking-wider ink-3">Top Blocked</div>
                   <div className="space-y-1.5">
                     {topBlocked.map((item) => (
                       <div key={item.name} className="flex items-center justify-between gap-2 text-xs min-w-0">
-                        <span className="truncate font-mono text-[11px] ink-2">
-                          {privacy.redactText(item.name)}
-                        </span>
-                        <span className="font-mono text-[11px] text-rose-300 tabular-nums shrink-0">
-                          {item.count.toLocaleString()}
-                        </span>
+                        <span className="truncate font-mono text-[11px] ink-2">{privacy.redactText(item.name)}</span>
+                        <span className="font-mono text-[11px] text-rose-300 tabular-nums shrink-0">{item.count.toLocaleString()}</span>
                       </div>
                     ))}
                   </div>
@@ -578,21 +1172,11 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
             <div className="grid grid-cols-2 gap-3">
               <div className="surface-chip rounded-xl p-3 space-y-1">
                 <span className="block text-[11px] ink-3">DNS Blocked</span>
-                <span className="font-mono text-base font-semibold ink-1 tabular-nums">
-                  {blockedPct !== null ? `${blockedPct.toFixed(1)}%` : '—'}
-                </span>
-                <span className="block font-mono text-[11px] ink-3 tabular-nums">
-                  {totalQ !== undefined ? `${totalQ.toLocaleString()} q` : 'Not configured'}
-                </span>
+                <span className="font-mono text-base font-semibold ink-1 tabular-nums">{blockedPct !== null ? `${blockedPct.toFixed(1)}%` : '—'}</span>
               </div>
               <div className="surface-chip rounded-xl p-3 space-y-1">
                 <span className="block text-[11px] ink-3">Syncthing</span>
-                <span className="font-mono text-base font-semibold ink-1 tabular-nums">
-                  {syncthing ? `${syncthing.connectedDevices}/${syncthing.totalDevices}` : '—'}
-                </span>
-                <span className="block font-mono text-[11px] ink-3 tabular-nums">
-                  {syncthing ? `${syncthing.folders.length} folders` : 'Not configured'}
-                </span>
+                <span className="font-mono text-base font-semibold ink-1 tabular-nums">{syncthing ? `${syncthing.connectedDevices}/${syncthing.totalDevices}` : '—'}</span>
               </div>
             </div>
           )}
@@ -601,32 +1185,34 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
     }
 
     if (w.kind === 'media-photos') {
-      const immich = appInsights.immich;
-      const jellyfin = appInsights.jellyfin;
       return wrapWidget(
         w,
-        <div className={`liquid-glass rounded-2xl p-4 sm:p-5 ${spanClass} space-y-3`}>
-          <h3 className="text-sm font-semibold tracking-tight ink-1">Media & Photos</h3>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="surface-chip rounded-xl p-3 space-y-1">
-              <span className="block text-[11px] ink-3">Immich</span>
-              <span className="font-mono text-base font-semibold ink-1 tabular-nums truncate block">
-                {immich?.metrics[0]?.value || '—'}
-              </span>
-              <span className="block font-mono text-[11px] ink-3 truncate">
-                {immich?.metrics[1]?.value || 'Photos'}
-              </span>
+        idx,
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-3">
+          <h3 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
+            <Activity className="w-4 h-4 ink-3" />
+            {title || 'Media & Photos'}
+          </h3>
+          {mediaApps.length === 0 ? (
+            <p className="py-4 text-xs ink-3">No media or photo insight apps configured.</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              {mediaApps.map((app) => {
+                const insight = appInsights[app.id];
+                return (
+                  <div key={app.id} className="surface-chip rounded-xl p-3 space-y-1 min-w-0">
+                    <span className="block text-[11px] ink-3 truncate">{privacy.redactText(app.name)}</span>
+                    <span className="font-mono text-base font-semibold ink-1 tabular-nums truncate block">
+                      {insight?.metrics[0]?.value ? privacy.redactText(insight.metrics[0].value) : '—'}
+                    </span>
+                    <span className="block font-mono text-[11px] ink-3 truncate">
+                      {insight?.metrics[1]?.value ? privacy.redactText(insight.metrics[1].value) : app.category}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-            <div className="surface-chip rounded-xl p-3 space-y-1">
-              <span className="block text-[11px] ink-3">Jellyfin</span>
-              <span className="font-mono text-base font-semibold ink-1 tabular-nums truncate block">
-                {jellyfin?.metrics[0]?.value || '—'}
-              </span>
-              <span className="block font-mono text-[11px] ink-3 truncate">
-                {jellyfin?.metrics[1]?.value || 'Library'}
-              </span>
-            </div>
-          </div>
+          )}
         </div>,
       );
     }
@@ -639,26 +1225,17 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
       const st = getServiceHealthPresentation(app, health, insight, undefined, hosts[app.serverId]?.online);
       return wrapWidget(
         w,
+        idx,
         <a
           {...privacy.linkProps(app.url)}
-          className={`glass-tile card-interactive rounded-2xl p-4 sm:p-5 ${spanClass} flex flex-col justify-between gap-3`}
+          className="glass-tile card-interactive rounded-2xl p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3"
         >
           <div className="flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <BrandMark
-                name={app.icon}
-                appId={app.id}
-                containerName={app.containerName}
-                insightType={app.insightConfig?.type}
-                className="h-9 w-9 shrink-0"
-              />
+              <BrandMark name={app.icon} appId={app.id} containerName={app.containerName} insightType={app.insightConfig?.type} className="h-9 w-9 shrink-0" />
               <div className="min-w-0">
-                <h3 className="truncate text-sm font-semibold tracking-tight ink-1">
-                  {privacy.redactText(app.name)}
-                </h3>
-                <span className="font-mono text-[11px] ink-3">
-                  {privacy.redactHostName(app.serverId, app.serverId)}
-                </span>
+                <h3 className="truncate text-sm font-semibold tracking-tight ink-1">{title || privacy.redactText(app.name)}</h3>
+                <span className="font-mono text-[11px] ink-3">{privacy.redactHostName(app.serverId, app.serverId)}</span>
               </div>
             </div>
             <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${st.dotClass}`} title={st.label} />
@@ -668,9 +1245,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               {insight.metrics.slice(0, 4).map((m) => (
                 <div key={m.label} className="surface-chip rounded-xl px-2.5 py-2 min-w-0">
                   <span className="block text-[11px] ink-3 truncate">{m.label}</span>
-                  <span className="block font-mono text-xs font-semibold ink-1 tabular-nums truncate">
-                    {privacy.redactText(m.value)}
-                  </span>
+                  <span className="block font-mono text-xs font-semibold ink-1 tabular-nums truncate">{privacy.redactText(m.value)}</span>
                 </div>
               ))}
             </div>
@@ -684,10 +1259,11 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
     // notes
     return wrapWidget(
       w,
-      <div className={`liquid-glass rounded-2xl p-4 sm:p-5 ${spanClass} space-y-2.5`}>
+      idx,
+      <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex-1 space-y-2.5">
         <h3 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
           <StickyNote className="w-4 h-4 text-amber-300" />
-          Scratchpad
+          {title || 'Scratchpad'}
         </h3>
         <textarea
           value={notes}
@@ -700,94 +1276,180 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
     );
   };
 
+  const allPresets = [...BUILTIN_LAYOUT_PRESETS, ...savedLayouts];
+
   return (
     <section className="space-y-2.5">
-      <div className="flex items-center justify-between gap-2 px-0.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
         <h2 className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight ink-1">
           <LayoutGrid className="w-4 h-4 ink-3" />
           Widgets
         </h2>
-        <button
-          type="button"
-          onClick={() => setEditorOpen(true)}
-          className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer transition"
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5" />
-          Customize
-        </button>
+        <div className="flex items-center gap-1.5">
+          {undoItem && (
+            <button
+              type="button"
+              onClick={restoreUndo}
+              className="pill-ok inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" /> Undo remove
+            </button>
+          )}
+          <button
+            type="button"
+            aria-pressed={editLayout}
+            onClick={() => setEditLayout((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer transition ${
+              editLayout ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
+            }`}
+          >
+            <Move className="w-3.5 h-3.5" />
+            {editLayout ? 'Done' : 'Edit layout'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setEditorOpen(true)}
+            className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer transition"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            Customize
+          </button>
+        </div>
       </div>
 
       {widgets.length === 0 ? (
         <div className="liquid-glass rounded-2xl p-8 text-center space-y-2">
           <p className="text-xs ink-3">No widgets pinned.</p>
-          <button
-            type="button"
-            onClick={() => setEditorOpen(true)}
-            className="liquid-pill rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer"
-          >
+          <button type="button" onClick={() => setEditorOpen(true)} className="liquid-pill rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer">
             Add Widgets
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-          {widgets.map((w) => renderWidget(w))}
+          {widgets.map((w, idx) => renderWidget(w, idx))}
         </div>
       )}
 
       <DetailSideCard
         open={editorOpen}
-        title="Customize Widgets"
-        subtitle="Saved locally in your browser"
+        title="Widget Studio"
+        subtitle={staticMode || demoMode || readOnly ? 'Saved in browser storage' : 'Synced across devices'}
         onClose={() => setEditorOpen(false)}
         footer={
-          <button
-            type="button"
-            onClick={() => setWidgets(DEFAULT_WIDGETS)}
-            className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Reset defaults
-          </button>
+          <div className="flex w-full items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <button type="button" onClick={exportLayoutsJson} className="surface-chip inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer">
+                <Download className="w-3 h-3" /> Export
+              </button>
+              <button type="button" onClick={() => fileInputRef.current?.click()} className="surface-chip inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-medium ink-2 hover:ink-1 cursor-pointer">
+                <Upload className="w-3 h-3" /> Import
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void importLayoutsJson(f);
+                  e.target.value = '';
+                }}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setWidgets(DEFAULT_WIDGETS)}
+              className="surface-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset
+            </button>
+          </div>
         }
       >
         <div className="space-y-5 text-xs">
-          {/* Active & Reorder */}
+          {/* Layout Presets */}
           <div className="space-y-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3">
-              Active ({widgets.length})
-            </h3>
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3">Layouts</h3>
+            <div className="grid grid-cols-2 gap-1.5">
+              {allPresets.map((preset) => (
+                <div key={preset.id} className="surface-chip flex items-center justify-between gap-1 rounded-xl px-2.5 py-1.5">
+                  <button
+                    type="button"
+                    onClick={() => applyPreset(preset)}
+                    className="flex-1 text-left font-medium ink-1 truncate cursor-pointer hover:underline"
+                  >
+                    {preset.name}
+                  </button>
+                  {preset.id.startsWith('custom-') && (
+                    <button
+                      type="button"
+                      aria-label={`Delete layout ${preset.name}`}
+                      onClick={() => setSavedLayouts((cur) => cur.filter((l) => l.id !== preset.id))}
+                      className="ink-3 hover:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="text"
+                value={newLayoutName}
+                onChange={(e) => setNewLayoutName(e.target.value)}
+                placeholder="Save current layout as…"
+                aria-label="New layout preset name"
+                className="surface-chip flex-1 rounded-xl px-2.5 py-1.5 text-xs ink-1 focus:outline-none"
+              />
+              <button
+                type="button"
+                disabled={!newLayoutName.trim()}
+                onClick={saveCurrentLayout}
+                className="liquid-pill inline-flex items-center gap-1 rounded-xl px-3 py-1.5 font-medium cursor-pointer disabled:opacity-40"
+              >
+                <Save className="w-3 h-3" /> Save
+              </button>
+            </div>
+          </div>
+
+          {/* Active & Options */}
+          <div className="space-y-2">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3">Active ({widgets.length})</h3>
             <div className="space-y-1.5">
               {widgets.map((w, idx) => (
-                <div key={w.id} className="surface-chip flex items-center justify-between gap-2 rounded-xl px-3 py-2">
-                  <span className="font-medium ink-1 truncate min-w-0 flex-1">{widgetLabel(w, apps)}</span>
-                  <div className="flex items-center gap-1 shrink-0">
-                    {renderSizePill(w, 'mr-1')}
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => moveWidget(idx, -1)}
-                      aria-label={`Move ${widgetLabel(w, apps)} up`}
-                      className="rounded-lg p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer"
-                    >
-                      <ArrowUp className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === widgets.length - 1}
-                      onClick={() => moveWidget(idx, 1)}
-                      aria-label={`Move ${widgetLabel(w, apps)} down`}
-                      className="rounded-lg p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer"
-                    >
-                      <ArrowDown className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeWidget(w.id)}
-                      aria-label={`Remove ${widgetLabel(w, apps)}`}
-                      className="rounded-lg p-1 ink-3 hover:text-rose-400 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                <div key={w.id} className="surface-chip rounded-xl px-3 py-2 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      value={w.title ?? ''}
+                      onChange={(e) => updateWidget(w.id, { title: e.target.value || undefined })}
+                      placeholder={BUILTIN_CATALOG.find((c) => c.kind === w.kind)?.title || widgetLabel(w, apps)}
+                      aria-label={`Custom title for ${widgetLabel(w, apps)}`}
+                      className="bg-transparent font-medium ink-1 placeholder:opacity-80 min-w-0 flex-1 focus:outline-none text-xs"
+                    />
+                    <div className="flex items-center gap-1 shrink-0">
+                      {renderSizePill(w)}
+                      <button
+                        type="button"
+                        title={w.hideOnMobile ? 'Hidden on mobile' : 'Visible on mobile'}
+                        aria-pressed={Boolean(w.hideOnMobile)}
+                        onClick={() => updateWidget(w.id, { hideOnMobile: !w.hideOnMobile })}
+                        className={`rounded-lg p-1 cursor-pointer ${w.hideOnMobile ? 'ink-1 bg-white/10' : 'ink-3 hover:ink-1'}`}
+                      >
+                        <EyeOff className="w-3.5 h-3.5" />
+                      </button>
+                      <button type="button" disabled={idx === 0} onClick={() => moveWidget(idx, idx - 1)} aria-label={`Move ${widgetLabel(w, apps)} up`} className="rounded-lg p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer">
+                        <ArrowUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button type="button" disabled={idx === widgets.length - 1} onClick={() => moveWidget(idx, idx + 1)} aria-label={`Move ${widgetLabel(w, apps)} down`} className="rounded-lg p-1 ink-3 hover:ink-1 disabled:opacity-30 cursor-pointer">
+                        <ArrowDown className="w-3.5 h-3.5" />
+                      </button>
+                      <button type="button" onClick={() => removeWidget(w.id)} aria-label={`Remove ${widgetLabel(w, apps)}`} className="rounded-lg p-1 ink-3 hover:text-rose-400 cursor-pointer">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -797,9 +1459,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
           {/* Pin App Stats Widget */}
           {selectableApps.length > 0 && (
             <div className="space-y-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3">
-                Pin App Stats
-              </h3>
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3">Pin App Stats</h3>
               <div className="flex items-center gap-2">
                 <GlassSelect
                   className="flex-1"
@@ -812,13 +1472,8 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                     hint: privacy.redactHostName(a.serverId, a.serverId),
                   }))}
                 />
-                <button
-                  type="button"
-                  onClick={addAppWidget}
-                  className="liquid-pill inline-flex items-center gap-1 rounded-xl px-3 py-2 font-semibold cursor-pointer shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Pin
+                <button type="button" onClick={addAppWidget} className="liquid-pill inline-flex items-center gap-1 rounded-xl px-3 py-2 font-semibold cursor-pointer shrink-0">
+                  <Plus className="w-3.5 h-3.5" /> Pin
                 </button>
               </div>
             </div>
@@ -826,9 +1481,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
 
           {/* Built-in Catalog */}
           <div className="space-y-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3">
-              Library
-            </h3>
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider ink-3">Library</h3>
             <div className="space-y-1.5">
               {BUILTIN_CATALOG.map((item) => {
                 const enabled = widgets.some((w) => w.kind === item.kind);

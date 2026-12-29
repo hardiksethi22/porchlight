@@ -15,7 +15,7 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react';
-import { ArrowRight, ExternalLink, GitBranch, LayoutGrid, List, RotateCcw, ScrollText, Sparkles, Terminal, Waves, X } from 'lucide-react';
+import { ArrowRight, ExternalLink, GitBranch, LayoutGrid, List, RotateCcw, ScrollText, Terminal, Waves, X } from 'lucide-react';
 import type {
   AccentTone,
   AppHealthStatus,
@@ -340,7 +340,6 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
   heightClass = 'h-[350px] sm:h-[440px] lg:h-[calc(100vh-235px)] lg:min-h-[420px]',
   onOpenLogs,
   onOpenTerminal,
-  onOpenGoblinEasterEgg,
 }) => {
   const privacy = usePrivacy();
   const [internalFlowId, setInternalFlowId] = useState<string>(flows[0]?.id || '');
@@ -542,17 +541,15 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
   })();
 
   return (
-    <section className="liquid-glass scroll-mt-16 rounded-3xl p-4 sm:p-5">
-      <div className="flex flex-col gap-3.5 mb-4 pt-0.5">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
-          <div className="flex items-start gap-3 min-w-0">
-            <span className="brand-tile h-11 w-11 shrink-0" style={{ ['--brand-tint' as string]: '#6b9bd2' }}>
-              <GitBranch className="h-5 w-5 text-white" aria-hidden="true" />
-            </span>
+    <section className="scroll-mt-16 space-y-3.5">
+      <div className="flex flex-col gap-3 pb-3 border-b border-[var(--surface-border)]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <GitBranch className="h-4 w-4 ink-3 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-sm sm:text-base font-semibold tracking-tight ink-1">
-                  Interactive Stack &amp; Data Flows
+                  {activeFlow.label}
                 </h2>
                 <span className="surface-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ink-2 tabular-nums">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -643,18 +640,6 @@ export const FlowTopology: React.FC<FlowTopologyProps> = ({
                   </button>
                 )}
               </div>
-            )}
-
-            {onOpenGoblinEasterEgg && (
-              <button
-                type="button"
-                onClick={onOpenGoblinEasterEgg}
-                title="Hardware Rack Blueprint"
-                className="surface-chip rounded-xl inline-flex min-h-[34px] min-w-[34px] items-center justify-center ink-3 hover:ink-1 transition cursor-pointer"
-                aria-label="Open Hardware Rack Blueprint"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-              </button>
             )}
           </div>
         </div>

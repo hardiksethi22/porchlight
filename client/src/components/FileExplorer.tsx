@@ -767,19 +767,13 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
   const showLineNumbers = previewLines.length > 0 && previewLines.length <= 2500;
 
   return (
-    <section className="liquid-glass rounded-3xl overflow-hidden flex flex-col">
-      {/* Unified Finder Window Toolbar */}
-      <header className="flex items-center justify-between gap-2 border-b border-[var(--surface-border)] bg-[var(--surface-panel-header)] backdrop-blur-md px-3.5 py-2.5 sm:px-4 sm:py-3">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
-          <span
-            className="brand-tile flex h-10 w-10 shrink-0 items-center justify-center"
-            style={{ ['--brand-tint' as string]: '#6b9bd2' }}
-          >
-            <FolderOpen className="h-5 w-5 text-white" aria-hidden="true" />
-          </span>
+    <section className="liquid-glass rounded-2xl overflow-hidden flex flex-col">
+      {/* Minimal Hairline Toolbar */}
+      <header className="flex items-center justify-between gap-2 border-b border-[var(--surface-border)] bg-[var(--surface-panel-header)] px-3.5 py-2.5 sm:px-4">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <FolderOpen className="h-4 w-4 ink-3 shrink-0" aria-hidden="true" />
           <div className="min-w-0">
-            <h2 className="hidden lg:block text-base font-semibold tracking-tight ink-1 truncate">Files</h2>
-            <p className="text-xs lg:text-[11px] font-medium lg:font-normal ink-1 lg:ink-3 truncate font-mono">
+            <p className="text-xs font-medium ink-1 truncate font-mono">
               {privacy.redactHostName(activeServer.id, activeServer.name)} · {privacy.redactPath(activeResolvedPath)}
             </p>
           </div>

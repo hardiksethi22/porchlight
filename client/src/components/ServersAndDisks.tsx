@@ -23,7 +23,6 @@ import {
 import { isContainerMappedToApp } from '../../../shared/autoApps';
 import type { AppConfig, ContainerInfo, HostTelemetry, SanitizedServerConfig } from '../../../shared/types';
 import { AppIcon, BrandMark } from './AppIcon';
-import { RadialGauge } from './ChartPrimitives';
 import { DetailSideCard } from './DetailSideCard';
 import { HostDetailDrawer } from './HostDetailDrawer';
 import { formatGbUsage, formatImageUpdateLabel, formatMemoryMb, normalizeDisplayMountPath } from '../utils/format';
@@ -296,9 +295,9 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
             const routeBadge = formatConnectionPathLabel(telemetry?.connectionPath, srv.sshJumpHost);
             const lastSeenRel = !telemetry?.online ? formatRelativeTimestamp(telemetry?.lastSeen) : null;
             const statusDot = hasLiveHostMetrics
-              ? 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.65)]'
+              ? 'bg-emerald-400'
               : telemetry?.online || tailnetUp
-                ? 'bg-amber-400 animate-pulse'
+                ? 'bg-amber-400'
                 : 'bg-rose-400';
             const statusLabel = hasLiveHostMetrics
               ? 'Online'
@@ -325,7 +324,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
               <article
                 key={srv.id}
                 onClick={() => onSelectHostFilter(isFiltered ? null : srv.id)}
-                className={`glass-tile brand-wash group relative cursor-pointer rounded-[24px] p-4 sm:p-5 motion-safe:transition-[border-color,background-color,transform] motion-safe:duration-200 ${
+                className={`glass-tile group relative cursor-pointer rounded-2xl p-4 sm:p-5 motion-safe:transition-colors ${
                   isFiltered ? 'is-filtered ring-1 ring-[#7c9fe0]/70' : 'card-interactive'
                 }`}
                 style={{ ['--brand-tint' as string]: '#6b9bd2' }}
@@ -431,15 +430,16 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                     >
                       <FolderOpen className="h-3 w-3 ink-2 shrink-0" aria-hidden="true" /> Files
                     </button>
-                    {srv.sshEnabled && !readOnly && (
+                    {srv.sshEnabled && (
                       <button
                         type="button"
+                        disabled={readOnly}
                         onClick={(e) => {
                           e.stopPropagation();
                           onOpenTerminal(srv);
                         }}
-                        className="liquid-pill inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer whitespace-nowrap"
-                        title={`SSH into ${hostName}`}
+                        className="liquid-pill inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+                        title={readOnly ? 'Disabled in READ_ONLY mode' : `SSH into ${hostName}`}
                       >
                         <Terminal className="h-3 w-3 ink-2 shrink-0" aria-hidden="true" /> SSH
                       </button>
@@ -447,112 +447,122 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                   </div>
                 </div>
 
-                {/* Live telemetry: single-source rings, zero repeated numbers */}
-                <div className="relative mt-4 grid grid-cols-2 gap-2.5 @lg:grid-cols-4">
-                  <div className="surface-chip flex items-center gap-3 rounded-2xl px-3.5 py-2.5">
-                    <RadialGauge
-                      percent={cpuPercent}
-                      stroke={cpuStroke}
-                      size={48}
-                      valueLabel={cpuPercent === null ? '—' : `${Math.round(cpuPercent)}%`}
-                    />
-                    <div className="min-w-0">
-                      <p className="data-label">CPU</p>
-                      <p className="data-value text-[13px] ink-1">{srv.specs.cores} cores</p>
-                      <p className="mt-0.5 truncate font-mono text-[11px] ink-3">
-                        load{' '}
-                        {(() => {
-                          const raw = telemetry?.loadAvg as unknown;
-                          if (Array.isArray(raw) && raw.length > 0 && Number.isFinite(Number(raw[0]))) {
-                            return Number(raw[0]).toFixed(2);
-                          }
-                          if (typeof raw === 'number' && Number.isFinite(raw)) return raw.toFixed(2);
-                          if (typeof raw === 'string' && raw.trim()) {
-                            const first = raw.trim().split(/[,\s]+/)[0];
-                            const n = Number(first);
-                            return Number.isFinite(n) ? n.toFixed(2) : first;
-                          }
-                          return '—';
-                        })()}
-                      </p>
+                {/* Flat 4-column hairline telemetry row */}
+                <div className="mt-4 grid grid-cols-2 @lg:grid-cols-4 border-y border-[var(--surface-border)] divide-y @lg:divide-y-0 divide-[var(--surface-border)]">
+                  <div className="py-3 pr-3 @lg:border-r border-[var(--surface-border)] space-y-1.5 min-w-0">
+                    <div className="flex items-baseline justify-between gap-2 text-xs">
+                      <span className="ink-3 font-medium">CPU</span>
+                      <span className="font-mono font-semibold ink-1 tabular-nums">
+                        {cpuPercent === null ? '—' : `${Math.round(cpuPercent)}%`}
+                      </span>
                     </div>
-                  </div>
-
-                  <div className="surface-chip flex items-center gap-3 rounded-2xl px-3.5 py-2.5">
-                    <RadialGauge
-                      percent={memPercent}
-                      stroke={memStroke}
-                      size={48}
-                      valueLabel={memPercent === null ? '—' : `${Math.round(memPercent)}%`}
-                    />
-                    <div className="min-w-0">
-                      <p className="data-label">Memory</p>
-                      <p className="data-value text-[13px] ink-1">
-                        {hasLiveHostMetrics && telemetry ? formatGbUsage(telemetry.memoryUsedGb, telemetry.memoryTotalGb) : '—'}
-                      </p>
-                      <p className="mt-0.5 truncate font-mono text-[11px] ink-3">
-                        {telemetry?.swapTotalGb
-                          ? `swap ${telemetry.swapUsedGb?.toFixed(1) ?? '0'}/${telemetry.swapTotalGb}G`
-                          : 'RAM'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="surface-chip flex items-center gap-3 rounded-2xl px-3.5 py-2.5">
-                    <RadialGauge
-                      percent={diskPercent}
-                      stroke={diskStroke}
-                      size={48}
-                      valueLabel={diskPercent === null ? '—' : `${Math.round(diskPercent)}%`}
-                    />
-                    <div className="min-w-0">
-                      <p className="data-label">Storage</p>
-                      <p className="data-value text-[13px] ink-1">
-                        {smartSummary === 'FAILED'
-                          ? 'SMART FAIL'
-                          : smartSummary === 'WARN'
-                            ? 'SMART WARN'
-                            : smartSummary === 'PASSED'
-                              ? 'SMART OK'
-                              : totalLocalCap > 0
-                                ? formatGbUsage(totalLocalUsed, totalLocalCap, ' GB')
-                                : `${disks.length} mounts`}
-                      </p>
-                      <p className="mt-0.5 truncate font-mono text-[11px] ink-3">
-                        {disks.length} {disks.length === 1 ? 'mount' : 'mounts'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="surface-chip flex items-center gap-3 rounded-2xl px-3.5 py-2.5">
-                    <div className="relative flex h-[48px] w-[48px] shrink-0 items-center justify-center">
+                    <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
                       <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-full border ${
-                          telemetry?.temperatureC === undefined
-                            ? 'surface-chip ink-3'
-                            : telemetry.temperatureC >= 80
-                              ? 'border-rose-400/40 bg-rose-400/10 text-rose-300'
-                              : telemetry.temperatureC >= 65
-                                ? 'border-amber-400/40 bg-amber-400/10 text-amber-300'
-                                : 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300'
-                        }`}
-                      >
-                        <Thermometer className="h-4 w-4" aria-hidden="true" />
-                      </div>
+                        className="h-full w-full origin-left rounded-full"
+                        style={{ transform: `scaleX(${Math.max(0, Math.min(1, (cpuPercent ?? 0) / 100))})`, backgroundColor: cpuStroke }}
+                      />
                     </div>
-                    <div className="min-w-0">
-                      <p className="data-label">Thermal</p>
-                      <p className="data-value text-[13px] ink-1">
+                    <p className="truncate font-mono text-[11px] ink-3">
+                      {srv.specs.cores}c · load{' '}
+                      {(() => {
+                        const raw = telemetry?.loadAvg as unknown;
+                        if (Array.isArray(raw) && raw.length > 0 && Number.isFinite(Number(raw[0]))) {
+                          return Number(raw[0]).toFixed(2);
+                        }
+                        if (typeof raw === 'number' && Number.isFinite(raw)) return raw.toFixed(2);
+                        if (typeof raw === 'string' && raw.trim()) {
+                          const first = raw.trim().split(/[,\s]+/)[0];
+                          const n = Number(first);
+                          return Number.isFinite(n) ? n.toFixed(2) : first;
+                        }
+                        return '—';
+                      })()}
+                    </p>
+                  </div>
+
+                  <div className="py-3 pl-3 @lg:px-4 @lg:border-r border-[var(--surface-border)] space-y-1.5 min-w-0">
+                    <div className="flex items-baseline justify-between gap-2 text-xs">
+                      <span className="ink-3 font-medium">Memory</span>
+                      <span className="font-mono font-semibold ink-1 tabular-nums">
+                        {memPercent === null ? '—' : `${Math.round(memPercent)}%`}
+                      </span>
+                    </div>
+                    <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
+                      <div
+                        className="h-full w-full origin-left rounded-full"
+                        style={{ transform: `scaleX(${Math.max(0, Math.min(1, (memPercent ?? 0) / 100))})`, backgroundColor: memStroke }}
+                      />
+                    </div>
+                    <p className="truncate font-mono text-[11px] ink-3">
+                      {hasLiveHostMetrics && telemetry ? formatGbUsage(telemetry.memoryUsedGb, telemetry.memoryTotalGb) : '—'}
+                      {telemetry?.swapTotalGb ? ` · swap ${telemetry.swapUsedGb?.toFixed(1) ?? '0'}G` : ''}
+                    </p>
+                  </div>
+
+                  <div className="py-3 pr-3 @lg:px-4 @lg:border-r border-[var(--surface-border)] space-y-1.5 min-w-0">
+                    <div className="flex items-baseline justify-between gap-2 text-xs">
+                      <span className="ink-3 font-medium">Storage</span>
+                      <span className="font-mono font-semibold ink-1 tabular-nums">
+                        {diskPercent === null ? '—' : `${Math.round(diskPercent)}%`}
+                      </span>
+                    </div>
+                    <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
+                      <div
+                        className="h-full w-full origin-left rounded-full"
+                        style={{ transform: `scaleX(${Math.max(0, Math.min(1, (diskPercent ?? 0) / 100))})`, backgroundColor: diskStroke }}
+                      />
+                    </div>
+                    <p className="truncate font-mono text-[11px] ink-3">
+                      {smartSummary === 'FAILED'
+                        ? 'SMART FAIL'
+                        : smartSummary === 'WARN'
+                          ? 'SMART WARN'
+                          : smartSummary === 'PASSED'
+                            ? 'SMART OK'
+                            : totalLocalCap > 0
+                              ? formatGbUsage(totalLocalUsed, totalLocalCap, ' GB')
+                              : `${disks.length} mounts`}
+                      {` · ${disks.length} ${disks.length === 1 ? 'mount' : 'mounts'}`}
+                    </p>
+                  </div>
+
+                  <div className="py-3 pl-3 @lg:pl-4 space-y-1.5 min-w-0">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="ink-3 font-medium inline-flex items-center gap-1">
+                        <Thermometer className="h-3.5 w-3.5" aria-hidden="true" />
+                        Thermal
+                      </span>
+                      <span className="font-mono font-semibold ink-1 tabular-nums">
                         {telemetry?.temperatureC !== undefined ? `${telemetry.temperatureC}°C` : 'N/A'}
-                      </p>
-                      <p className="mt-0.5 truncate font-mono text-[11px] ink-3">
-                        {srv.dockerEnabled
-                          ? `${telemetry?.containersRunning ?? 0}/${telemetry?.containersTotal ?? 0} containers`
-                          : telemetry?.batteryPercent !== undefined
-                            ? `Battery ${telemetry.batteryPercent}%`
-                            : 'Bare metal'}
-                      </p>
+                      </span>
                     </div>
+                    <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
+                      <div
+                        className="h-full w-full origin-left rounded-full"
+                        style={{
+                          transform: `scaleX(${
+                            telemetry?.temperatureC !== undefined
+                              ? Math.max(0.06, Math.min(1, telemetry.temperatureC / 100))
+                              : 0
+                          })`,
+                          backgroundColor:
+                            telemetry?.temperatureC === undefined
+                              ? 'transparent'
+                              : telemetry.temperatureC >= 80
+                                ? '#fb7185'
+                                : telemetry.temperatureC >= 65
+                                  ? '#fbbf24'
+                                  : '#34d399',
+                        }}
+                      />
+                    </div>
+                    <p className="truncate font-mono text-[11px] ink-3">
+                      {srv.dockerEnabled
+                        ? `${telemetry?.containersRunning ?? 0}/${telemetry?.containersTotal ?? 0} containers`
+                        : telemetry?.batteryPercent !== undefined
+                          ? `Battery ${telemetry.batteryPercent}%`
+                          : 'Bare metal'}
+                    </p>
                   </div>
                 </div>
 
@@ -585,7 +595,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                         title={privacy.redactText(hc.summary)}
                         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-medium ${
                           hc.status === 'healthy'
-                            ? 'pill-ok'
+                            ? 'surface-chip ink-2'
                             : hc.status === 'degraded'
                               ? 'pill-warn'
                               : hc.status === 'offline'
@@ -724,7 +734,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
 
       {/* SUB-TAB 2: CONTAINERS & UPDATES */}
       {activeTab === 'containers' && (
-        <section key="containers" className="@container liquid-glass animate-panel-in rounded-3xl p-4 sm:p-5 space-y-4">
+        <section key="containers" className="@container liquid-glass animate-panel-in rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex flex-col gap-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="surface-chip flex flex-nowrap items-center gap-1 rounded-2xl p-1 max-w-full overflow-x-auto scrollbar-none">
@@ -870,27 +880,9 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                       </div>
                       <p className="text-[11px] ink-3">
                         {st.killed
-                          ? 'Jellyfin, *arr services, qBittorrent, Seerr, and WARP are stopped (0 CPU/RAM).'
-                          : 'Stops Jellyfin, Radarr, Sonarr, Prowlarr, qBittorrent, Seerr & WARP without losing config.'}
+                          ? 'Stopped to save resources — config preserved.'
+                          : 'Stops the media stack & WARP without losing config.'}
                       </p>
-                      <div className="flex flex-wrap gap-1 pt-0.5">
-                        {containers
-                          .filter((c) => c.serverId === st.serverId && c.project === st.stack)
-                          .sort((a, b) => a.name.localeCompare(b.name))
-                          .map((c) => (
-                            <span
-                              key={`ks-svc-${c.id}`}
-                              className="liquid-glass-subtle inline-flex items-center gap-1 rounded-lg border border-white/[0.06] px-2 py-0.5 font-mono text-[10.5px] ink-2"
-                            >
-                              <span
-                                className={`h-1.5 w-1.5 rounded-full ${
-                                  c.state === 'running' ? 'bg-emerald-400' : 'bg-zinc-500'
-                                }`}
-                              />
-                              {c.name === 'warp' ? 'WARP' : c.name}
-                            </span>
-                          ))}
-                      </div>
                     </div>
                     <button
                       type="button"
@@ -1170,17 +1162,17 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                             </div>
 
                             <div className="flex items-center gap-1 shrink-0">
-                              {onControlContainers && !readOnly && (
+                              {onControlContainers && (
                                 <button
                                   type="button"
-                                  disabled={busyContainerKey === `${c.serverId}:${c.name}`}
+                                  disabled={readOnly || busyContainerKey === `${c.serverId}:${c.name}`}
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     void handleControlContainer(c, running ? 'stop' : 'start');
                                   }}
-                                  title={running ? `Stop ${c.name}` : `Start ${c.name}`}
+                                  title={readOnly ? 'Disabled in READ_ONLY mode' : running ? `Stop ${c.name}` : `Start ${c.name}`}
                                   aria-label={running ? `Stop ${c.name}` : `Start ${c.name}`}
-                                  className={`surface-chip inline-flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer disabled:opacity-50 ${
+                                  className={`surface-chip inline-flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                                     running
                                       ? 'ink-2 hover:bg-rose-500/15 hover:text-rose-400'
                                       : 'ink-2 hover:bg-emerald-500/15 hover:text-emerald-400'

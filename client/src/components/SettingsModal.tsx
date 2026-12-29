@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
+  ArrowRight,
+  Bell,
   Bot,
   Check,
   Eye,
@@ -68,6 +70,7 @@ export interface SettingsModalProps {
   onChangeAppearance: (next: AppearanceSettings) => void;
   onResetAppearance: () => void;
   onSaveSecrets: (updates: Record<string, string>) => Promise<SaveSecretsResult>;
+  onOpenNotifications?: () => void;
   onClose: () => void;
 }
 
@@ -261,6 +264,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onChangeAppearance,
   onResetAppearance,
   onSaveSecrets,
+  onOpenNotifications,
   onClose,
 }) => {
   const resolvedInitialTab: SettingsTab =
@@ -736,7 +740,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       aria-labelledby="settings-modal-title"
     >
       <div
-        className="liquid-glass animate-sheet-in sm:animate-modal-in flex w-full max-w-2xl max-h-[90dvh] sm:max-h-[88dvh] flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl shadow-2xl"
+        className="liquid-glass animate-sheet-in sm:animate-modal-in flex w-full max-w-2xl max-h-[90dvh] sm:max-h-[88dvh] flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-black/50"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -944,6 +948,71 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 />
               </section>
 
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      const payload = {
+                        appearance: settings,
+                        widgets: JSON.parse(localStorage.getItem('homelab_widgets_v3') || '[]'),
+                        savedLayouts: JSON.parse(localStorage.getItem('homelab_widget_layouts_v1') || '[]'),
+                        favorites: JSON.parse(localStorage.getItem('homelab_favorites_v1') || '[]'),
+                      };
+                      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'porchlight-workspace.json';
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    } catch {
+                      // ignore
+                    }
+                  }}
+                  className="rounded-2xl surface-chip py-2.5 text-xs font-medium ink-1 transition cursor-pointer"
+                >
+                  Export Backup
+                </button>
+                <label className="rounded-2xl surface-chip py-2.5 text-center text-xs font-medium ink-1 transition cursor-pointer">
+                  Import Backup
+                  <input
+                    type="file"
+                    accept="application/json"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      void file.text().then((raw) => {
+                        try {
+                          const data = JSON.parse(raw) as {
+                            appearance?: Partial<AppearanceSettings>;
+                            widgets?: unknown;
+                            savedLayouts?: unknown;
+                            favorites?: unknown;
+                          };
+                          if (data.appearance) {
+                            onChangeAppearance({ ...settings, ...data.appearance });
+                          }
+                          if (Array.isArray(data.widgets)) {
+                            localStorage.setItem('homelab_widgets_v3', JSON.stringify(data.widgets));
+                          }
+                          if (Array.isArray(data.savedLayouts)) {
+                            localStorage.setItem('homelab_widget_layouts_v1', JSON.stringify(data.savedLayouts));
+                          }
+                          if (Array.isArray(data.favorites)) {
+                            localStorage.setItem('homelab_favorites_v1', JSON.stringify(data.favorites));
+                          }
+                        } catch {
+                          // ignore invalid JSON
+                        }
+                      });
+                    }}
+                  />
+                </label>
+              </div>
+
               <button
                 type="button"
                 onClick={onResetAppearance}
@@ -961,6 +1030,32 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               aria-labelledby="settings-tab-integrations"
               className="space-y-4"
             >
+              {onOpenNotifications && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenNotifications();
+                  }}
+                  className="liquid-glass-subtle flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left hover:bg-white/[0.045] transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="surface-chip flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ink-1">
+                      <Bell className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block text-xs font-semibold ink-1">
+                        Notification Control Center
+                      </span>
+                      <span className="block text-[11px] ink-3 truncate">
+                        ntfy, Telegram, Discord, Gotify, webhooks, rules & quiet hours
+                      </span>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 ink-3 shrink-0" />
+                </button>
+              )}
+
               {/* Mode Guidance Banner */}
               {config.readOnly ? (
                 <div className="pill-warn flex items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs">

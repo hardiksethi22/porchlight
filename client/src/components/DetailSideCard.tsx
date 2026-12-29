@@ -219,7 +219,7 @@ export const DetailSideCard: React.FC<DetailSideCardProps> = ({
         onAnimationEnd={(e) => {
           if (e.target === sheetRef.current) setEntered(true);
         }}
-        className={`pointer-events-auto glass-rail ${entered ? '' : 'animate-sheet-in sm:animate-drawer-in'} flex max-h-[90dvh] sm:max-h-none sm:h-dvh w-full ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'} flex-col rounded-t-3xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-white/[0.12] shadow-2xl shadow-black/70 overflow-hidden`}
+        className={`pointer-events-auto glass-rail ${entered ? '' : 'animate-sheet-in sm:animate-drawer-in'} flex max-h-[90dvh] sm:max-h-none sm:h-dvh w-full ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'} flex-col rounded-t-3xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-[var(--surface-border)] shadow-2xl shadow-black/50 overflow-hidden`}
       >
         <div
           onPointerDown={handleDragStart}

@@ -1,6 +1,15 @@
-import type { OverviewPayload } from '../shared/types.js';
+import type { AuditRunResult, JobsSnapshot, OverviewPayload, TailmeshSnapshot } from '../shared/types.js';
+import {
+  mapNotificationKeyToRuleKey,
+  type NotificationAlertSource,
+  type NotificationRuleKey,
+  type NotificationRulesConfig,
+  type NotificationSeverity,
+} from '../shared/notifications.js';
 import { isReadOnlyMode } from './auth.js';
 import { logger } from './logger.js';
+import { checkNotificationEscalations, dispatchNotification } from './notifications/dispatch.js';
+import { getResolvedChannels, loadNotificationState } from './notifications/store.js';
 
 export interface NtfyAlertConfig {
   url: string;
@@ -16,14 +25,24 @@ export interface AlertEvent {
   message: string;
   priority: 'low' | 'default' | 'high';
   tags: string;
+  ruleKey?: NotificationRuleKey;
+  source?: NotificationAlertSource;
+}
+
+export interface ExtraAlertSources {
+  tailmesh?: TailmeshSnapshot | null;
+  audit?: AuditRunResult | null;
+  jobs?: JobsSnapshot | null;
 }
 
 interface ConditionReading {
   key: string;
+  ruleKey: NotificationRuleKey;
   active: boolean;
   immediate?: boolean;
-  alert: Omit<AlertEvent, 'key'>;
-  recovery: Omit<AlertEvent, 'key'>;
+  source?: NotificationAlertSource;
+  alert: Omit<AlertEvent, 'key' | 'ruleKey' | 'source'>;
+  recovery: Omit<AlertEvent, 'key' | 'ruleKey' | 'source'>;
 }
 
 const DEFAULT_TOPIC = 'homelab-alerts';
@@ -71,17 +90,29 @@ export function resolveNtfyAlertConfig(env: NodeJS.ProcessEnv = process.env): Nt
   };
 }
 
-function collectConditions(
+export function collectAlertCandidates(
   snapshot: OverviewPayload,
-  batteryLowPct: number,
+  thresholds: {
+    batteryLowPct: number;
+    diskHighPct?: number;
+    tempHighC?: number;
+    keyExpiryWarnDays?: number;
+  },
   configuredAppIds: ReadonlySet<string>,
+  extras: ExtraAlertSources = {},
 ): ConditionReading[] {
   const out: ConditionReading[] = [];
+  const diskHighPct = thresholds.diskHighPct ?? 85;
+  const tempHighC = thresholds.tempHighC ?? 80;
+  const keyExpiryWarnDays = thresholds.keyExpiryWarnDays ?? 14;
 
   for (const [serverId, host] of Object.entries(snapshot.hosts)) {
+    const srvSource: NotificationAlertSource = { kind: 'server', id: serverId, serverId, label: serverId };
     out.push({
       key: `host-offline:${serverId}`,
+      ruleKey: 'hostOffline',
       active: !host.online,
+      source: srvSource,
       alert: {
         title: `Host offline: ${serverId}`,
         message: host.error || `${serverId} stopped responding to telemetry probes.`,
@@ -102,8 +133,10 @@ function collectConditions(
         if (disk.smartStatus === 'FAILED') {
           out.push({
             key: `disk-smart-fail:${serverId}:${disk.mountpoint}`,
+            ruleKey: 'diskSmartFailure',
             active: true,
             immediate: true,
+            source: srvSource,
             alert: {
               title: `SMART FAILED: ${serverId} ${disk.mountpoint}`,
               message: `${disk.filesystem} reported SMART overall-health FAILED.`,
@@ -120,8 +153,10 @@ function collectConditions(
         } else if ((disk.smartReallocatedSectors ?? 0) > 0 || (disk.smartPendingSectors ?? 0) > 0) {
           out.push({
             key: `disk-sectors:${serverId}:${disk.mountpoint}`,
+            ruleKey: 'diskBadSectors',
             active: true,
             immediate: true,
+            source: srvSource,
             alert: {
               title: `Disk sectors warning: ${serverId} ${disk.mountpoint}`,
               message: `${disk.smartReallocatedSectors ?? 0} reallocated, ${disk.smartPendingSectors ?? 0} pending sectors.`,
@@ -138,7 +173,9 @@ function collectConditions(
         } else {
           out.push({
             key: `disk-smart-fail:${serverId}:${disk.mountpoint}`,
+            ruleKey: 'diskSmartFailure',
             active: false,
+            source: srvSource,
             alert: {
               title: `SMART FAILED: ${serverId} ${disk.mountpoint}`,
               message: `${disk.filesystem} reported SMART overall-health FAILED.`,
@@ -154,7 +191,9 @@ function collectConditions(
           });
           out.push({
             key: `disk-sectors:${serverId}:${disk.mountpoint}`,
+            ruleKey: 'diskBadSectors',
             active: false,
+            source: srvSource,
             alert: {
               title: `Disk sectors warning: ${serverId} ${disk.mountpoint}`,
               message: 'Reallocated or pending sectors detected.',
@@ -169,15 +208,57 @@ function collectConditions(
             },
           });
         }
+
+        out.push({
+          key: `disk-high:${serverId}:${disk.mountpoint}`,
+          ruleKey: 'diskHighUsage',
+          active: disk.usedPercent >= diskHighPct,
+          source: srvSource,
+          alert: {
+            title: `High disk usage: ${serverId} ${disk.mountpoint} (${Math.round(disk.usedPercent)}%)`,
+            message: `${disk.mountpoint} is at ${Math.round(disk.usedPercent)}% (${Math.round(disk.usedGb)}/${Math.round(disk.totalGb)} GB), threshold ${diskHighPct}%.`,
+            priority: disk.usedPercent >= 95 ? 'high' : 'default',
+            tags: 'floppy_disk,warning',
+          },
+          recovery: {
+            title: `Disk usage recovered: ${serverId} ${disk.mountpoint}`,
+            message: `${disk.mountpoint} dropped back to ${Math.round(disk.usedPercent)}%.`,
+            priority: 'default',
+            tags: 'white_check_mark,floppy_disk',
+          },
+        });
+      }
+
+      if (host.temperatureC !== undefined) {
+        out.push({
+          key: `temp-high:${serverId}`,
+          ruleKey: 'highTemp',
+          active: host.temperatureC >= tempHighC,
+          source: srvSource,
+          alert: {
+            title: `High temperature on ${serverId}: ${host.temperatureC.toFixed(1)}°C`,
+            message: `Sensor temperature reached ${host.temperatureC.toFixed(1)}°C (threshold ${tempHighC}°C).`,
+            priority: 'high',
+            tags: 'thermometer,warning',
+          },
+          recovery: {
+            title: `Temperature recovered on ${serverId}`,
+            message: `Temperature is now ${host.temperatureC.toFixed(1)}°C.`,
+            priority: 'default',
+            tags: 'white_check_mark,thermometer',
+          },
+        });
       }
 
       const isDischarging = /discharg/i.test(host.batteryStatus || '');
       const lowBattery =
-        host.batteryPercent !== undefined && host.batteryPercent <= batteryLowPct && isDischarging;
+        host.batteryPercent !== undefined && host.batteryPercent <= thresholds.batteryLowPct && isDischarging;
       out.push({
         key: `battery-low:${serverId}`,
+        ruleKey: 'lowBattery',
         active: lowBattery,
         immediate: true,
+        source: srvSource,
         alert: {
           title: `Low battery on ${serverId}: ${host.batteryPercent ?? '?'}%`,
           message: `Battery is discharging (${host.batteryStatus || 'unknown'}) at ${host.batteryPercent ?? '?'}%.`,
@@ -194,12 +275,62 @@ function collectConditions(
     }
   }
 
+  for (const c of snapshot.containers || []) {
+    out.push({
+      key: `container-unhealthy:${c.serverId}:${c.name}`,
+      ruleKey: 'containerUnhealthy',
+      active: c.health === 'unhealthy' || c.state === 'restarting',
+      source: { kind: 'container', id: c.name, serverId: c.serverId, label: c.name },
+      alert: {
+        title: `Container unhealthy: ${c.name} (${c.serverId})`,
+        message: `${c.name} is ${c.state} / health=${c.health} (${c.status}).`,
+        priority: 'high',
+        tags: 'whale,warning',
+      },
+      recovery: {
+        title: `Container recovered: ${c.name} (${c.serverId})`,
+        message: `${c.name} is back to ${c.state} (${c.health}).`,
+        priority: 'default',
+        tags: 'white_check_mark,whale',
+      },
+    });
+  }
+
+  const updateContainers = (snapshot.containers || []).filter(
+    (c) => c.imageUpdate?.status === 'update-available',
+  );
+  if (updateContainers.length > 0) {
+    out.push({
+      key: 'container-updates:fleet',
+      ruleKey: 'containerUpdatesDigest',
+      active: true,
+      source: { kind: 'server', label: 'Containers' },
+      alert: {
+        title: `${updateContainers.length} container update${updateContainers.length === 1 ? '' : 's'} available`,
+        message: updateContainers
+          .slice(0, 6)
+          .map((c) => `${c.name} (${c.imageUpdate?.latestTag || 'new tag'})`)
+          .join(', '),
+        priority: 'low',
+        tags: 'package,arrow_up',
+      },
+      recovery: {
+        title: 'Container updates cleared',
+        message: 'All tracked containers are up to date.',
+        priority: 'low',
+        tags: 'white_check_mark,package',
+      },
+    });
+  }
+
   for (const [appId, insight] of Object.entries(snapshot.appInsights || {})) {
     if (!/frigate/i.test(appId) || /notify/i.test(appId)) continue;
     const isDegraded = insight.status === 'degraded' || insight.status === 'offline';
     out.push({
       key: `frigate-degraded:${appId}`,
+      ruleKey: 'frigateDegraded',
       active: isDegraded,
+      source: { kind: 'app', id: appId, label: appId },
       alert: {
         title: `Frigate degraded (${appId})`,
         message: insight.summary,
@@ -220,7 +351,9 @@ function collectConditions(
     const isDown = health.state === 'unreachable' || health.state === 'offline';
     out.push({
       key: `app-down:${appId}`,
+      ruleKey: 'appDown',
       active: isDown,
+      source: { kind: 'app', id: appId, label: appId },
       alert: {
         title: `Service unreachable: ${appId}`,
         message: health.reason || `${appId} is ${health.state}.`,
@@ -232,6 +365,111 @@ function collectConditions(
         message: `${appId} is ${health.state} again.`,
         priority: 'default',
         tags: 'white_check_mark,globe_with_meridians',
+      },
+    });
+  }
+
+  // Tailscale key expiry (from overview peers or tailmesh snapshot)
+  const tsPeers = extras.tailmesh?.peers ?? snapshot.tailscalePeers ?? [];
+  const warnMs = keyExpiryWarnDays * 86_400_000;
+  const nowMs = Date.now();
+  for (const peer of tsPeers) {
+    if (peer.expiryDisabled || !peer.keyExpiry) continue;
+    const expMs = Date.parse(peer.keyExpiry);
+    if (Number.isNaN(expMs) || expMs <= 0 || expMs < Date.UTC(2000, 0, 1)) continue;
+    const remainingMs = expMs - nowMs;
+    const label = peer.hostName || peer.tailscaleIp;
+    out.push({
+      key: `ts-key-expiry:${label}`,
+      ruleKey: 'tailscaleKeyExpiry',
+      active: remainingMs <= warnMs,
+      source: { kind: 'tailmesh', label },
+      alert: {
+        title: `Tailscale key expiring: ${label}`,
+        message:
+          remainingMs <= 0
+            ? `${label}'s node key has expired.`
+            : `${label}'s node key expires in ${Math.max(1, Math.ceil(remainingMs / 86_400_000))}d.`,
+        priority: remainingMs <= 3 * 86_400_000 ? 'high' : 'default',
+        tags: 'key,warning',
+      },
+      recovery: {
+        title: `Tailscale key renewed: ${label}`,
+        message: `${label}'s key expiry warning cleared.`,
+        priority: 'default',
+        tags: 'white_check_mark,key',
+      },
+    });
+  }
+
+  // PacketFilter drift (when tailmesh snapshot is provided)
+  if (extras.tailmesh) {
+    const driftedCells = extras.tailmesh.reachabilityMatrix.cells.flat().filter((c) => Boolean(c.drift));
+    out.push({
+      key: 'pf-drift:tailmesh',
+      ruleKey: 'packetFilterDrift',
+      active: driftedCells.length > 0,
+      source: { kind: 'tailmesh', label: 'PacketFilter' },
+      alert: {
+        title: `Tailscale PacketFilter drift (${driftedCells.length} path${driftedCells.length === 1 ? '' : 's'})`,
+        message: driftedCells[0]?.drift || 'Enforced PacketFilter differs from HuJSON policy evaluation.',
+        priority: 'default',
+        tags: 'shield,warning',
+      },
+      recovery: {
+        title: 'Tailscale PacketFilter drift cleared',
+        message: 'Enforced PacketFilter matches policy expectations.',
+        priority: 'default',
+        tags: 'white_check_mark,shield',
+      },
+    });
+  }
+
+  // Failed scheduled jobs
+  if (extras.jobs) {
+    for (const job of extras.jobs.jobs) {
+      if (job.isSystem) continue;
+      out.push({
+        key: `job-failed:${job.serverId}:${job.name}`,
+        ruleKey: 'failedJobs',
+        active: job.status === 'failed',
+        source: { kind: 'jobs', id: job.id, serverId: job.serverId, label: job.name },
+        alert: {
+          title: `Scheduled job failed: ${job.name} (${job.serverName})`,
+          message: `Exit status ${job.lastExitCode ?? job.lastResult ?? 'failed'} on ${job.serverName}.`,
+          priority: 'default',
+          tags: 'alarm_clock,warning',
+        },
+        recovery: {
+          title: `Scheduled job recovered: ${job.name}`,
+          message: `${job.name} is back to ${job.status}.`,
+          priority: 'default',
+          tags: 'white_check_mark,alarm_clock',
+        },
+      });
+    }
+  }
+
+  // Security Audit critical findings
+  if (extras.audit) {
+    const criticals = extras.audit.findings.filter((f) => f.severity === 'crit' && !f.acceptedRisk);
+    out.push({
+      key: 'audit-critical:fleet',
+      ruleKey: 'auditCritical',
+      active: criticals.length > 0,
+      immediate: true,
+      source: { kind: 'audit', label: 'Security Audit' },
+      alert: {
+        title: `${criticals.length} critical audit finding${criticals.length === 1 ? '' : 's'}`,
+        message: criticals.slice(0, 3).map((f) => `${f.nodeLabel}: ${f.title}`).join('; '),
+        priority: 'high',
+        tags: 'shield,rotating_light',
+      },
+      recovery: {
+        title: 'Critical audit findings cleared',
+        message: 'No unacknowledged critical findings remain.',
+        priority: 'default',
+        tags: 'white_check_mark,shield',
       },
     });
   }
@@ -251,11 +489,32 @@ export class AlertTracker {
 
   evaluate(
     snapshot: OverviewPayload,
-    options: { batteryLowPct: number; cooldownMs: number; configuredAppIds: ReadonlySet<string>; now?: number },
+    options: {
+      batteryLowPct: number;
+      diskHighPct?: number;
+      tempHighC?: number;
+      keyExpiryWarnDays?: number;
+      cooldownMs: number;
+      configuredAppIds: ReadonlySet<string>;
+      debouncePolls?: number;
+      now?: number;
+      extras?: ExtraAlertSources;
+    },
   ): AlertEvent[] {
     if (snapshot.mode === 'demo') return [];
     const now = options.now ?? Date.now();
-    const readings = collectConditions(snapshot, options.batteryLowPct, options.configuredAppIds);
+    const requiredPolls = Math.max(1, Math.min(5, Math.round(options.debouncePolls ?? DEBOUNCE_POLLS)));
+    const readings = collectAlertCandidates(
+      snapshot,
+      {
+        batteryLowPct: options.batteryLowPct,
+        diskHighPct: options.diskHighPct,
+        tempHighC: options.tempHighC,
+        keyExpiryWarnDays: options.keyExpiryWarnDays,
+      },
+      options.configuredAppIds,
+      options.extras,
+    );
 
     if (!this.initialized) {
       for (const r of readings) {
@@ -276,18 +535,18 @@ export class AlertTracker {
       if (r.active) {
         const count = (this.pendingCounts.get(r.key) ?? 0) + 1;
         this.pendingCounts.set(r.key, count);
-        if (!r.immediate && count < DEBOUNCE_POLLS) continue;
+        if (!r.immediate && count < requiredPolls) continue;
         this.pendingCounts.delete(r.key);
         this.activeStates.set(r.key, true);
         const last = this.lastSentAt.get(r.key);
         if (last === undefined || now - last >= options.cooldownMs) {
           this.lastSentAt.set(r.key, now);
-          events.push({ key: r.key, ...r.alert });
+          events.push({ key: r.key, ruleKey: r.ruleKey, source: r.source, ...r.alert });
         }
       } else {
         this.pendingCounts.delete(r.key);
         this.activeStates.set(r.key, false);
-        events.push({ key: r.key, ...r.recovery });
+        events.push({ key: r.key, ruleKey: r.ruleKey, source: r.source, ...r.recovery });
       }
     }
     return events;
@@ -343,19 +602,51 @@ export function resetAlertTracker(): void {
   defaultTracker.reset();
 }
 
+function mapAlertSeverity(event: AlertEvent): NotificationSeverity {
+  if (/recover|cleared/i.test(event.title)) return 'recovery';
+  if (event.priority === 'high') return 'critical';
+  if (event.priority === 'low') return 'info';
+  return 'warning';
+}
+
+function isRuleEnabled(event: AlertEvent, rules: NotificationRulesConfig): boolean {
+  const rk = event.ruleKey ?? mapNotificationKeyToRuleKey(event.key);
+  if (!rk) return true;
+  return Boolean(rules[rk]);
+}
+
 export function processAlertTransitions(
   snapshot: OverviewPayload,
   configuredAppIds: ReadonlySet<string>,
+  extras: ExtraAlertSources = {},
 ): void {
   if (snapshot.mode === 'demo' || isReadOnlyMode()) return;
-  const config = resolveNtfyAlertConfig();
-  if (!config) return;
+  const state = loadNotificationState();
+  if (!state.enabled) return;
+  const { channels } = getResolvedChannels();
+  if (!channels.some((c) => c.enabled)) return;
+
   const events = defaultTracker.evaluate(snapshot, {
-    batteryLowPct: config.batteryLowPct,
-    cooldownMs: config.cooldownMs,
+    batteryLowPct: state.rules.batteryLowPct,
+    diskHighPct: state.rules.diskHighPct,
+    tempHighC: state.rules.tempHighC,
+    keyExpiryWarnDays: state.rules.keyExpiryWarnDays,
+    cooldownMs: state.rules.cooldownMs,
+    debouncePolls: state.rules.debouncePolls,
     configuredAppIds,
+    extras,
   });
   for (const event of events) {
-    void sendNtfyAlert(config, event);
+    if (!isRuleEnabled(event, state.rules)) continue;
+    void dispatchNotification({
+      key: event.key,
+      ruleKey: event.ruleKey,
+      title: event.title,
+      message: event.message,
+      severity: mapAlertSeverity(event),
+      tags: event.tags,
+      source: event.source,
+    });
   }
+  void checkNotificationEscalations();
 }
