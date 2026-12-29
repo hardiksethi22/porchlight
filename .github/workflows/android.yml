@@ -95,9 +95,11 @@ jobs:
           MINOR="${MINOR:-0}"
           PATCH="${PATCH:-0}"
           CODE="$((MAJOR * 10000 + MINOR * 100 + PATCH))"
-          echo "version_name=${VER}" >> "$GITHUB_OUTPUT"
-          echo "version_code=${CODE}" >> "$GITHUB_OUTPUT"
-          echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
+          {
+            echo "version_name=${VER}"
+            echo "version_code=${CODE}"
+            echo "release_tag=${TAG}"
+          } >> "$GITHUB_OUTPUT"
           echo "Version: ${VER} (code ${CODE}, tag ${TAG})"
 
       - name: Run Android unit tests and lint

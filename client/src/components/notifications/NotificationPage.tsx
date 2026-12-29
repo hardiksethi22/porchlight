@@ -272,7 +272,7 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
       {/* Toolbar: Segmented tabs + quick controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
-          className="surface-chip flex sm:inline-flex w-full sm:w-auto items-center gap-1 rounded-2xl p-1 overflow-x-auto scroll-pane"
+          className="surface-chip grid grid-cols-4 sm:inline-flex w-full sm:w-auto items-center gap-1 rounded-2xl p-1"
           role="tablist"
           aria-label="Notification center sections"
         >
@@ -291,11 +291,11 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(item.id)}
-                className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium transition cursor-pointer ${
                   active ? 'liquid-pill ink-1' : 'ink-2 hover:ink-1'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <Icon className="hidden sm:block w-3.5 h-3.5 shrink-0" />
                 <span>{item.label}</span>
                 {item.badge > 0 && (
                   <span className="rounded-full bg-rose-500/20 text-rose-300 px-1.5 py-0.5 font-mono text-[10px] leading-none tabular-nums">
