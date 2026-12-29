@@ -209,8 +209,8 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
   return (
     <div className="space-y-5">
       {/* Open 4-column summary ledger */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 border-y border-[var(--surface-border)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--surface-border)]">
-        <div className="px-4 py-3.5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 border-y border-[var(--surface-border)]">
+        <div className="px-4 py-3.5 border-b border-r lg:border-b-0 border-[var(--surface-border)]">
           <div className="flex items-center justify-between text-[11px] ink-3">
             <span className="inline-flex items-center gap-1.5">
               <Send className="w-3.5 h-3.5" /> Channels
@@ -223,7 +223,7 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
           </div>
         </div>
 
-        <div className="px-4 py-3.5">
+        <div className="px-4 py-3.5 border-b lg:border-b-0 lg:border-r border-[var(--surface-border)]">
           <div className="flex items-center justify-between text-[11px] ink-3">
             <span className="inline-flex items-center gap-1.5">
               <Bell className="w-3.5 h-3.5" /> Unread
@@ -236,7 +236,7 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
           </div>
         </div>
 
-        <div className="px-4 py-3.5">
+        <div className="px-4 py-3.5 border-r border-[var(--surface-border)]">
           <div className="flex items-center justify-between text-[11px] ink-3">
             <span>Delivery rate</span>
             <span className="font-mono tabular-nums text-rose-400">
@@ -272,15 +272,15 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
       {/* Toolbar: Segmented tabs + quick controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
-          className="surface-chip inline-flex flex-wrap items-center gap-1 rounded-2xl p-1"
+          className="surface-chip flex sm:inline-flex w-full sm:w-auto items-center gap-1 rounded-2xl p-1 overflow-x-auto scroll-pane"
           role="tablist"
           aria-label="Notification center sections"
         >
           {([
-            { id: 'inbox', label: 'Inbox & Log', icon: Bell, badge: snapshot?.unreadCount || 0 },
+            { id: 'inbox', label: 'Inbox', icon: Bell, badge: snapshot?.unreadCount || 0 },
             { id: 'channels', label: 'Channels', icon: Send, badge: 0 },
-            { id: 'routing', label: 'Routing Matrix', icon: SlidersHorizontal, badge: 0 },
-            { id: 'schedules', label: 'Schedules & Preview', icon: Clock, badge: 0 },
+            { id: 'routing', label: 'Routing', icon: SlidersHorizontal, badge: 0 },
+            { id: 'schedules', label: 'Schedules', icon: Clock, badge: 0 },
           ] as const).map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;

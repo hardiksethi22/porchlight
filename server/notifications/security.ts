@@ -183,9 +183,12 @@ export function validateTelegramConfig(
 }
 
 export function sanitizeNotificationHeader(value: string, maxLen = 120): string {
+  const safeMax = Math.max(0, Math.min(maxLen, 2048));
+  const scanLimit = Math.min(value.length, Math.max(safeMax * 4, 256));
   let out = '';
   let lastWasSpace = false;
-  for (let i = 0; i < value.length; i++) {
+  for (let i = 0; i < scanLimit; i++) {
+    if (out.length >= safeMax) break;
     const code = value.charCodeAt(i);
     if (code <= 0x1f || code === 0x7f) {
       if (!lastWasSpace && out.length > 0) {
@@ -205,7 +208,7 @@ export function sanitizeNotificationHeader(value: string, maxLen = 120): string 
       lastWasSpace = false;
     }
   }
-  return out.trim().slice(0, maxLen);
+  return out.trim().slice(0, safeMax);
 }
 
 export function redactNotificationSecret(text: string, secrets: ReadonlyArray<string | undefined>): string {
