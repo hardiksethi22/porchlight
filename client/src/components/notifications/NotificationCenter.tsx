@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Bell,
@@ -199,36 +199,46 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
 
   const isDemo = staticDemo || demoMode;
   const qs = demoMode ? '?demo=1' : '';
+  const snapshotSeqRef = useRef(0);
 
   const applySnapshot = useCallback(
     (next: NotificationsSnapshot) => {
+      snapshotSeqRef.current += 1;
       setSnapshot(next);
       onUnreadChange?.(next.unreadCount);
     },
     [onUnreadChange],
   );
 
-  const loadSnapshot = useCallback(async () => {
-    if (staticDemo) {
-      setSnapshot((prev) => {
-        const next = prev ?? buildStaticDemoNotificationsSnapshot();
-        onUnreadChange?.(next.unreadCount);
-        return next;
-      });
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/notifications${qs}`);
-      if (!res.ok) throw new Error(`Failed to load notifications (${res.status})`);
-      const data = (await res.json()) as NotificationsSnapshot;
-      applySnapshot(data);
-    } catch (err) {
-      setFeedback({ tone: 'err', text: err instanceof Error ? err.message : String(err) });
-    } finally {
-      setLoading(false);
-    }
-  }, [applySnapshot, onUnreadChange, qs, staticDemo]);
+  const loadSnapshot = useCallback(
+    async (opts?: { silent?: boolean }) => {
+      if (staticDemo) {
+        setSnapshot((prev) => {
+          const next = prev ?? buildStaticDemoNotificationsSnapshot();
+          onUnreadChange?.(next.unreadCount);
+          return next;
+        });
+        return;
+      }
+      const seq = ++snapshotSeqRef.current;
+      if (!opts?.silent) setLoading(true);
+      try {
+        const res = await fetch(`/api/notifications${qs}`);
+        if (!res.ok) throw new Error(`Failed to load notifications (${res.status})`);
+        const data = (await res.json()) as NotificationsSnapshot;
+        if (seq === snapshotSeqRef.current) {
+          applySnapshot(data);
+        }
+      } catch (err) {
+        if (!opts?.silent) {
+          setFeedback({ tone: 'err', text: err instanceof Error ? err.message : String(err) });
+        }
+      } finally {
+        if (!opts?.silent) setLoading(false);
+      }
+    },
+    [applySnapshot, onUnreadChange, qs, staticDemo],
+  );
 
   useEffect(() => {
     if (open) {
@@ -236,7 +246,13 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
       setFeedback(null);
       void loadSnapshot();
     }
-  }, [open, initialTab, loadSnapshot, liveVersion]);
+  }, [open, initialTab, loadSnapshot]);
+
+  useEffect(() => {
+    if (open && liveVersion > 0) {
+      void loadSnapshot({ silent: true });
+    }
+  }, [open, liveVersion, loadSnapshot]);
 
   const effectiveReadOnly = readOnly || Boolean(snapshot?.readOnly);
 
