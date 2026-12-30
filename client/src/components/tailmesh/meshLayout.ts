@@ -18,22 +18,24 @@ import type {
 import { compactEdgeLabel, edgeLabelHalfWidth, emptyBounds, includeRect, type GraphBounds } from './graphLayout';
 
 export const CARD_W = 224;
-export const CARD_H = 112;
-export const HEADER_H = 24;
-export const COL_GAP = 224;
-export const ROW_GAP = 88;
-export const V_ROW_GAP = 48;
-export const V_BAND_GAP = 48;
-const HEADER_GAP = 16;
-const LABEL_HALF_H = 12;
-const LANE = 14;
-const GUTTER_BASE = 20;
-const SIDE_PORT_STEP = 18;
-const SIDE_PORT_INSET = 22;
-const END_PORT_STEP = 24;
+export const CARD_H = 108;
+export const HEADER_H = 26;
+export const COL_GAP = 148;
+export const SUB_COL_GAP = 40;
+export const ROW_GAP = 44;
+export const V_ROW_GAP = 40;
+export const V_BAND_GAP = 40;
+const HEADER_GAP = 14;
+const LABEL_HALF_H = 11;
+const LANE = 9;
+const GUTTER_BASE = 14;
+const SIDE_PORT_STEP = 13;
+const SIDE_PORT_INSET = 18;
+const END_PORT_STEP = 44;
 const CARD_MARGIN = 6;
 const LABEL_MARGIN = 4;
 const LABEL_NUDGE = 14;
+const TWO_COL_THRESHOLD = 5;
 
 const ZONE_ORDER: TailmeshZone[] = ['admin', 'cloud-edge', 'homeserver'];
 
@@ -56,11 +58,13 @@ export interface Rect {
 export interface MeshCard {
   id: string;
   kind: 'peer' | 'subnet';
+  zone: TailmeshZone;
   x: number;
   y: number;
-  /** Zone column (horizontal) or band (vertical). */
+  /** Visual sub-column (horizontal) or band (vertical). */
   col: number;
   row: number;
+  subCol: number;
   /** Position in reading order, top to bottom. */
   seq: number;
   peer?: TailmeshPeer;
@@ -72,6 +76,7 @@ export interface MeshHeader {
   zone: TailmeshZone;
   x: number;
   y: number;
+  width: number;
   online: number;
   total: number;
 }
@@ -89,6 +94,8 @@ export interface MeshEdgeLayout {
   id: string;
   edge: TailmeshEdge;
   route: MeshRoute;
+  intraZone: boolean;
+  focused: boolean;
   segments: PathSegment[];
   path: string;
   label?: MeshEdgeLabel;
@@ -115,6 +122,7 @@ export interface MeshLayoutInput {
   showSubnetZones: boolean;
   showAclPorts: boolean;
   showBlocked: boolean;
+  showAllEdges?: boolean;
   focusPeerId?: string | null;
   focusEdgeId?: string | null;
 }
@@ -246,8 +254,10 @@ export function layoutMesh(input: MeshLayoutInput): MeshLayout {
   const headers: MeshHeader[] = [];
   const cardById = new Map<string, MeshCard>();
   let seq = 0;
-  let col = 0;
+  let globalCol = 0;
+  let cursorX = 0;
   let cursorY = 0;
+  const headerRects: Rect[] = [];
   for (const zone of ZONE_ORDER) {
     const list = byZone.get(zone) ?? [];
     if (list.length === 0) continue;
@@ -264,26 +274,37 @@ export function layoutMesh(input: MeshLayoutInput): MeshLayout {
       ...list.map((peer) => ({ peer })),
       ...subnets.map((subnet) => ({ subnet })),
     ];
-    const x = vertical ? 0 : col * (CARD_W + COL_GAP);
+    const subCols = !vertical && members.length >= TWO_COL_THRESHOLD ? 2 : 1;
+    const zoneWidth = vertical ? CARD_W : subCols * CARD_W + (subCols - 1) * SUB_COL_GAP;
+    const x0 = vertical ? 0 : cursorX;
     const headerY = vertical ? cursorY : -(HEADER_GAP + HEADER_H);
     headers.push({
       id: `header-${zone}`,
       zone,
-      x,
+      x: x0,
       y: headerY,
+      width: zoneWidth,
       online: list.filter((p) => p.online).length,
       total: list.length,
     });
+    headerRects.push({ x0, y0: headerY, x1: x0 + zoneWidth, y1: headerY + HEADER_H });
+
     const top = vertical ? cursorY + HEADER_H + HEADER_GAP : 0;
     const rowStep = CARD_H + (vertical ? V_ROW_GAP : ROW_GAP);
-    members.forEach((m, row) => {
+    const rowsInZone = Math.ceil(members.length / subCols);
+    members.forEach((m, idx) => {
+      const subCol = subCols === 1 ? 0 : idx % subCols;
+      const row = subCols === 1 ? idx : Math.floor(idx / subCols);
+      const cardX = vertical ? 0 : x0 + subCol * (CARD_W + SUB_COL_GAP);
       const card: MeshCard = {
         id: m.peer ? m.peer.id : m.subnet!.id,
         kind: m.peer ? 'peer' : 'subnet',
-        x,
+        zone,
+        x: cardX,
         y: top + row * rowStep,
-        col,
+        col: globalCol + subCol,
         row,
+        subCol,
         seq: seq++,
         peer: m.peer,
         subnet: m.subnet,
@@ -291,10 +312,11 @@ export function layoutMesh(input: MeshLayoutInput): MeshLayout {
       cards.push(card);
       cardById.set(card.id, card);
     });
-    if (vertical) cursorY = top + members.length * rowStep - V_ROW_GAP + V_BAND_GAP;
-    col += 1;
+    if (vertical) cursorY = top + rowsInZone * rowStep - V_ROW_GAP + V_BAND_GAP;
+    else cursorX += zoneWidth + COL_GAP;
+    globalCol += subCols;
   }
-  const lastCol = col - 1;
+  const lastCol = globalCol - 1;
 
   const visibleEdges = input.edges.filter((e) => {
     if (e.kind === 'isolation-blocked' && !input.showBlocked) return false;
@@ -479,7 +501,7 @@ export function layoutMesh(input: MeshLayoutInput): MeshLayout {
       const dy = (b.y - a.y) / 2;
       const seg: PathSegment = { kind: 'cubic', from: a, c1: { x: a.x, y: a.y + dy }, c2: { x: b.x, y: b.y - dy }, to: b };
       w.segments = [seg];
-      w.labelSpots = [0.5, 0.35, 0.65].map((t) => pointOnSegment(seg, t));
+      w.labelSpots = (b.y > a.y ? [0.35, 0.5, 0.65] : [0.65, 0.5, 0.35]).map((t) => pointOnSegment(seg, t));
     } else if (w.route === 'adjacent') {
       const half = (b.x - a.x) / 2;
       const seg: PathSegment = { kind: 'cubic', from: a, c1: { x: a.x + half, y: a.y }, c2: { x: b.x - half, y: b.y }, to: b };
@@ -495,13 +517,25 @@ export function layoutMesh(input: MeshLayoutInput): MeshLayout {
       ];
     } else if (w.route === 'channel') {
       const dir = b.x > a.x ? 1 : -1;
-      const run = COL_GAP * 0.62;
+      const gapNextTo = (card: MeshCard, sideDir: number): number => {
+        const edgeX = sideDir > 0 ? card.x + CARD_W : card.x;
+        let minGap = COL_GAP;
+        for (const other of cards) {
+          if (other.col !== card.col + sideDir) continue;
+          const otherEdgeX = sideDir > 0 ? other.x : other.x + CARD_W;
+          const d = Math.abs(otherEdgeX - edgeX);
+          if (d < minGap) minGap = d;
+        }
+        return minGap;
+      };
+      const sRun = gapNextTo(w.s, dir) * 0.92;
+      const tRun = gapNextTo(w.t, -dir) * 0.92;
       const cy = w.channelY;
-      const p1 = { x: a.x + dir * run, y: cy };
-      const p2 = { x: b.x - dir * run, y: cy };
-      const s1: PathSegment = { kind: 'cubic', from: a, c1: { x: a.x + (dir * run) / 2, y: a.y }, c2: { x: a.x + (dir * run) / 2, y: cy }, to: p1 };
+      const p1 = { x: a.x + dir * sRun, y: cy };
+      const p2 = { x: b.x - dir * tRun, y: cy };
+      const s1: PathSegment = { kind: 'cubic', from: a, c1: { x: a.x + dir * sRun * 0.65, y: a.y }, c2: { x: a.x + dir * sRun * 0.65, y: cy }, to: p1 };
       const s2: PathSegment = { kind: 'line', from: p1, to: p2 };
-      const s3: PathSegment = { kind: 'cubic', from: p2, c1: { x: b.x - (dir * run) / 2, y: cy }, c2: { x: b.x - (dir * run) / 2, y: b.y }, to: b };
+      const s3: PathSegment = { kind: 'cubic', from: p2, c1: { x: b.x - dir * tRun * 0.65, y: cy }, c2: { x: b.x - dir * tRun * 0.65, y: b.y }, to: b };
       w.segments = [s1, s2, s3];
       const midX = (p1.x + p2.x) / 2;
       const spots: Point[] = [];
@@ -559,7 +593,7 @@ export function layoutMesh(input: MeshLayoutInput): MeshLayout {
   // 8. Chips.
   const blockers: Rect[] = [
     ...cards.map((c) => cardRect(c, CARD_MARGIN)),
-    ...headers.map((h) => ({ x0: h.x, y0: h.y, x1: h.x + CARD_W, y1: h.y + HEADER_H })),
+    ...headerRects,
   ];
   // Vertical links between stacked cards cross the row gaps where channel chips sit.
   const stackLines = work
@@ -584,11 +618,15 @@ export function layoutMesh(input: MeshLayoutInput): MeshLayout {
       if (withFocus && hasFocus && !lit) continue;
       // Phone gutters are too narrow for chips; there only focused links get one.
       if (vertical && !lit && w.route !== 'stack') continue;
-      if (e.kind === 'isolation-blocked') wanted.push({ w, forced: lit, rank: lit ? 0 : 1 });
+      if (e.kind === 'isolation-blocked') wanted.push({ w, forced: lit || !withFocus, rank: lit ? 0 : 1 });
       else if (e.kind === 'subnet') {
         if (lit) wanted.push({ w, forced: true, rank: 0 });
-      } else if (input.showAclPorts && (lit || !isWildcardEdge(e))) {
-        wanted.push({ w, forced: lit, rank: lit ? 0 : 2 });
+      } else if (lit) {
+        if (input.showAclPorts || !isWildcardEdge(e)) {
+          wanted.push({ w, forced: true, rank: 0 });
+        }
+      } else if (input.showAllEdges && input.showAclPorts && !isWildcardEdge(e)) {
+        wanted.push({ w, forced: false, rank: 2 });
       }
     }
     wanted.sort((a, b) => a.rank - b.rank || a.w.idx - b.w.idx);
@@ -639,7 +677,7 @@ export function layoutMesh(input: MeshLayoutInput): MeshLayout {
   // 9. Extent, independent of focus so selecting a device never moves the canvas.
   const bounds = emptyBounds();
   for (const c of cards) includeRect(bounds, c.x, c.y, CARD_W, CARD_H);
-  for (const h of headers) includeRect(bounds, h.x, h.y, CARD_W, HEADER_H);
+  for (const h of headers) includeRect(bounds, h.x, h.y, h.width, HEADER_H);
   for (const w of work) {
     for (const seg of w.segments) {
       includeRect(bounds, seg.from.x, seg.from.y);
@@ -658,6 +696,8 @@ export function layoutMesh(input: MeshLayoutInput): MeshLayout {
     id: w.edge.id,
     edge: w.edge,
     route: w.route,
+    intraZone: w.s.zone === w.t.zone,
+    focused: hasFocus && isLit(w.edge),
     segments: w.segments,
     path: segmentsToPath(w.segments),
     label: labels.get(w.idx),

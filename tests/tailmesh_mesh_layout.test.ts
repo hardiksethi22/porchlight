@@ -6,9 +6,8 @@ import { buildDemoTailmeshSnapshot } from '../server/collectors/tailmesh/demo.js
 import {
   CARD_H,
   CARD_W,
-  COL_GAP,
   HEADER_H,
-  ROW_GAP,
+  SUB_COL_GAP,
   edgeChipText,
   isWildcardEdge,
   layoutMesh,
@@ -72,7 +71,7 @@ function expectChipsClear(layout: MeshLayout) {
       expect(overlaps(box, cardBox(card)), `chip ${id} covers ${card.id}`).toBe(false);
     }
     for (const h of layout.headers) {
-      const hb = { x0: h.x, y0: h.y, x1: h.x + CARD_W, y1: h.y + HEADER_H };
+      const hb = { x0: h.x, y0: h.y, x1: h.x + h.width, y1: h.y + HEADER_H };
       expect(overlaps(box, hb), `chip ${id} covers header ${h.id}`).toBe(false);
     }
   }
@@ -103,6 +102,7 @@ function demoInput(overrides: Partial<MeshLayoutInput> = {}): MeshLayoutInput {
     showSubnetZones: true,
     showAclPorts: true,
     showBlocked: true,
+    showAllEdges: true,
     ...overrides,
   };
 }
@@ -119,15 +119,9 @@ beforeAll(() => {
 });
 
 describe('Tailmesh mesh layout', () => {
-  it('places every card on an even, top-aligned grid with subnets under their router', () => {
+  it('places every card without overlap and packs large zones into two sub-columns', () => {
     const layout = layoutMesh(demoInput());
-    const colStep = CARD_W + COL_GAP;
-    const rowStep = CARD_H + ROW_GAP;
     expect(layout.cards.length).toBe(demo.peers.length + demo.subnetZones.length);
-    for (const c of layout.cards) {
-      expect(c.x).toBe(c.col * colStep);
-      expect(c.y).toBe(c.row * rowStep);
-    }
     for (let i = 0; i < layout.cards.length; i++) {
       for (let j = i + 1; j < layout.cards.length; j++) {
         expect(overlaps(cardBox(layout.cards[i]), cardBox(layout.cards[j]))).toBe(false);
@@ -136,12 +130,16 @@ describe('Tailmesh mesh layout', () => {
     for (const zone of demo.subnetZones) {
       const subnet = layout.cards.find((c) => c.subnet?.id === zone.id)!;
       const router = layout.cards.find((c) => c.id === zone.routerPeerId)!;
-      expect(subnet.col).toBe(router.col);
-      expect(subnet.row).toBeGreaterThan(router.row);
+      expect(subnet.zone).toBe(router.zone);
+      expect(subnet.seq).toBeGreaterThan(router.seq);
     }
-    // Headers sit above the first row of their column, never on a card.
+    // Headers sit above the first row of their zone, never on a card.
     for (const h of layout.headers) {
       expect(h.y + HEADER_H).toBeLessThanOrEqual(0);
+    }
+    const largeZone = layout.headers.find((h) => h.total >= 5);
+    if (largeZone) {
+      expect(largeZone.width).toBe(2 * CARD_W + SUB_COL_GAP);
     }
   });
 
@@ -279,6 +277,7 @@ describe('Tailmesh mesh layout', () => {
       showSubnetZones: true,
       showAclPorts: true,
       showBlocked: true,
+      showAllEdges: true,
     };
     for (const vertical of [false, true]) {
       const layout = layoutMesh({ ...input, vertical });

@@ -51,6 +51,7 @@ interface PeerNodeData extends Record<string, unknown> {
   isSelected: boolean;
   dimmed: boolean;
   onSelect: (peer: TailmeshPeer) => void;
+  onHoverChange?: (peerId: string | null) => void;
 }
 
 interface SubnetNodeData extends Record<string, unknown> {
@@ -60,6 +61,7 @@ interface SubnetNodeData extends Record<string, unknown> {
 
 interface ZoneHeaderData extends Record<string, unknown> {
   title: string;
+  width: number;
   online: number;
   total: number;
   toneClass: string;
@@ -69,6 +71,9 @@ interface MeshEdgeData extends Record<string, unknown> {
   meshEdge: TailmeshEdge;
   path: string;
   label?: MeshEdgeLabel;
+  intraZone?: boolean;
+  focused?: boolean;
+  quietMode?: boolean;
   moved?: boolean;
   dimmed: boolean;
   dragActive?: boolean;
@@ -87,13 +92,13 @@ function isKeyExpiringSoon(keyExpiry?: string): boolean {
 
 const ZoneHeaderNode: React.FC<NodeProps<Node<ZoneHeaderData>>> = ({ data }) => (
   <div
-    style={{ width: CARD_W, height: HEADER_H }}
-    className="pointer-events-none flex items-center justify-between gap-3 border-b border-white/[0.08] px-1 pb-1"
+    style={{ width: data.width, height: HEADER_H }}
+    className="pointer-events-none flex items-center justify-between gap-3 border-b border-white/[0.08] px-1 pb-1.5"
   >
-    <span className={`truncate text-[11px] font-semibold uppercase tracking-wide ${data.toneClass}`}>
+    <span className={`truncate text-[11px] font-semibold uppercase tracking-[0.06em] ${data.toneClass}`}>
       {data.title}
     </span>
-    <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] ink-3">
+    <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] tabular-nums ink-3">
       <span
         aria-hidden="true"
         className={`h-1.5 w-1.5 rounded-full ${data.online > 0 ? 'bg-emerald-400' : 'bg-zinc-600'}`}
@@ -106,7 +111,7 @@ const ZoneHeaderNode: React.FC<NodeProps<Node<ZoneHeaderData>>> = ({ data }) => 
 
 const TailmeshPeerNode: React.FC<NodeProps<Node<PeerNodeData>>> = ({ data, dragging }) => {
   const privacy = usePrivacy();
-  const { peer, isOrigin, isSelected, dimmed, onSelect } = data;
+  const { peer, isOrigin, isSelected, dimmed, onSelect, onHoverChange } = data;
   const dispName = privacy.redactHostName(peer.nodeId || peer.id, peer.hostName);
   const dispIp = privacy.redactIp(peer.tailscaleIp);
   const expiringSoon = !peer.expiryDisabled && isKeyExpiringSoon(peer.keyExpiry);
@@ -120,14 +125,13 @@ const TailmeshPeerNode: React.FC<NodeProps<Node<PeerNodeData>>> = ({ data, dragg
         : 'Direct';
 
   const transportClass = !peer.online
-    ? 'surface-chip ink-3'
+    ? 'text-zinc-500 border-white/[0.08] bg-white/[0.02]'
     : peer.connectionType === 'derp'
       ? 'pill-warn'
       : peer.connectionType === 'direct'
         ? 'pill-ok'
         : 'badge-sky';
 
-  const [firstTag, ...moreTags] = peer.tags;
   const routesSubnets = peer.approvedRoutes.length > 0;
 
   return (
@@ -136,6 +140,8 @@ const TailmeshPeerNode: React.FC<NodeProps<Node<PeerNodeData>>> = ({ data, dragg
       tabIndex={0}
       aria-pressed={isSelected}
       onClick={() => onSelect(peer)}
+      onMouseEnter={() => onHoverChange?.(peer.id)}
+      onMouseLeave={() => onHoverChange?.(null)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -143,83 +149,74 @@ const TailmeshPeerNode: React.FC<NodeProps<Node<PeerNodeData>>> = ({ data, dragg
         }
       }}
       style={{ width: CARD_W, height: CARD_H }}
-      className={`liquid-glass group relative flex select-none flex-col rounded-2xl p-3 transition-[opacity,border-color] duration-150 ease-[var(--ease-out)] ${
+      className={`liquid-glass group relative flex select-none flex-col justify-between rounded-xl px-3 py-2.5 transition-[opacity,border-color,transform] duration-150 ease-[var(--ease-out)] ${
         dragging
           ? 'cursor-grabbing'
           : 'cursor-grab [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--surface-border-strong)]'
       } ${
-        dimmed ? 'opacity-35' : ''
+        dimmed ? 'opacity-25' : !peer.online ? 'opacity-65' : ''
       } ${isSelected ? 'ring-2 ring-[var(--focus-ring)] border-[var(--surface-border-strong)]' : ''}`}
     >
       <Handle type="target" position={Position.Left} className={HIDDEN_HANDLE} />
       <Handle type="source" position={Position.Right} className={HIDDEN_HANDLE} />
 
-      <div className="flex min-w-0 items-center gap-1.5">
-        <span
-          aria-hidden="true"
-          className={`h-2 w-2 shrink-0 rounded-full ${peer.online ? 'bg-emerald-400' : 'bg-zinc-600'}`}
-        />
-        <span className="truncate text-[13px] font-semibold leading-[18px] ink-1" title={dispName}>
-          {dispName}
-        </span>
-        {peer.online && peer.connectionType !== 'self' && peer.latencyMs !== undefined && (
-          <span className="ml-auto shrink-0 font-mono text-[11px] tabular-nums ink-3">
-            {Math.round(peer.latencyMs)} ms
+      <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className={`h-2 w-2 shrink-0 rounded-full ${peer.online ? 'bg-emerald-400' : 'bg-zinc-600'}`}
+          />
+          <span className="truncate text-[13px] font-semibold leading-[18px] ink-1" title={dispName}>
+            {dispName}
           </span>
-        )}
-      </div>
-      <div className="mt-0.5 flex min-w-0 items-center gap-1.5 font-mono text-[11px] leading-4 ink-3">
-        <span className="truncate">{dispIp}</span>
-        <span aria-hidden="true">·</span>
-        <span className="shrink-0 uppercase">{peer.os}</span>
+          {peer.online && peer.connectionType !== 'self' && peer.latencyMs !== undefined && (
+            <span className="ml-auto shrink-0 font-mono text-[10.5px] tabular-nums ink-3">
+              {Math.round(peer.latencyMs)} ms
+            </span>
+          )}
+        </div>
+        <div className="mt-0.5 flex min-w-0 items-center gap-1.5 font-mono text-[10.5px] leading-4 ink-3">
+          <span className="truncate">{dispIp}</span>
+          <span aria-hidden="true">·</span>
+          <span className="shrink-0 uppercase">{peer.os}</span>
+        </div>
       </div>
 
-      <div className="mt-2 flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap">
-        <span className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[11px] font-medium ${transportClass}`}>
+      <div className="flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap">
+        <span className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-medium leading-none ${transportClass}`}>
           {transportLabel}
         </span>
-        {firstTag && (
-          <span className="badge-lavender min-w-0 truncate rounded-md border px-1.5 py-0.5 font-mono text-[11px]" title={peer.tags.join(', ')}>
-            {firstTag}
+        {peer.tags[0] && (
+          <span className="badge-lavender min-w-0 truncate rounded-md border px-1.5 py-0.5 font-mono text-[10px] leading-none" title={peer.tags.join(', ')}>
+            {peer.tags[0]}
           </span>
         )}
-        {moreTags.length > 0 && (
-          <span className="shrink-0 font-mono text-[11px] ink-3" title={moreTags.join(', ')}>
-            +{moreTags.length}
-          </span>
-        )}
-      </div>
-
-      <div className="mt-auto flex min-w-0 items-center gap-2.5 overflow-hidden whitespace-nowrap text-[11px] leading-4">
-        {isOrigin && (
-          <span className="inline-flex shrink-0 items-center gap-1 font-medium text-emerald-200">
-            <Compass aria-hidden="true" className="h-3 w-3" />
-            Origin
-          </span>
-        )}
-        {routesSubnets && (
-          <span className="inline-flex shrink-0 items-center gap-1 font-medium text-amber-200">
-            <Waypoints aria-hidden="true" className="h-3 w-3" />
-            Subnet router
-          </span>
-        )}
-        {peer.exitNodeOption && (
-          <span className="inline-flex shrink-0 items-center gap-1 font-medium text-sky-200">
-            <Globe aria-hidden="true" className="h-3 w-3" />
-            Exit node
-          </span>
-        )}
-        {expiringSoon ? (
-          <span className="inline-flex shrink-0 items-center gap-1 font-medium text-amber-300">
-            <KeyRound aria-hidden="true" className="h-3 w-3" />
-            Key expiring
-          </span>
-        ) : peer.expiryDisabled ? (
-          <span className="inline-flex shrink-0 items-center gap-1 ink-3">
-            <KeyRound aria-hidden="true" className="h-3 w-3" />
-            No expiry
-          </span>
-        ) : null}
+        <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[10.5px]">
+          {isOrigin && (
+            <span title="Local Tailscale node" className="text-emerald-300">
+              <Compass aria-hidden="true" className="h-3 w-3" />
+              <span className="sr-only">Origin</span>
+            </span>
+          )}
+          {routesSubnets && (
+            <span title="Subnet router" className="text-amber-300">
+              <Waypoints aria-hidden="true" className="h-3 w-3" />
+              <span className="sr-only">Subnet router</span>
+            </span>
+          )}
+          {peer.exitNodeOption && (
+            <span title="Exit node" className="text-sky-300">
+              <Globe aria-hidden="true" className="h-3 w-3" />
+              <span className="sr-only">Exit node</span>
+            </span>
+          )}
+          {expiringSoon && (
+            <span title="Key expiring within 14 days" className="text-amber-300">
+              <KeyRound aria-hidden="true" className="h-3 w-3" />
+              <span className="sr-only">Key expiring</span>
+            </span>
+          )}
+        </span>
       </div>
     </div>
   );
@@ -300,7 +297,10 @@ const TailmeshEdgeRenderer: React.FC<EdgeProps<Edge<MeshEdgeData>>> = ({
     labelY = liveY;
   }
 
-  const stroke = isBlocked ? '#fb7185' : isSubnet ? '#e5b95c' : isDerp ? '#fbbf24' : '#34d399';
+  const isFocused = Boolean(data.isSelected || data.dragActive || data.focused);
+  const isQuiet = Boolean(data.quietMode);
+  const isAmbient = Boolean(data.intraZone) && !isBlocked && !isSubnet;
+  const stroke = isBlocked ? '#f43f5e' : isSubnet ? '#d4a64a' : isDerp ? '#eab308' : '#34d399';
   const markerKey = isBlocked
     ? 'tm-arrow-blocked'
     : isSubnet
@@ -308,7 +308,39 @@ const TailmeshEdgeRenderer: React.FC<EdgeProps<Edge<MeshEdgeData>>> = ({
       : isDerp
         ? 'tm-arrow-derp'
         : 'tm-arrow-direct';
-  const dash = isBlocked ? '5 4' : isDerp ? '6 4' : isSubnet ? '3 4' : undefined;
+  const dash = isBlocked ? '5 4' : isDerp ? '5 4' : isSubnet ? '3 4' : undefined;
+
+  let opacity = 0.65;
+  let strokeWidth = 1.4;
+  let showArrow = true;
+  if (isFocused) {
+    opacity = 0.96;
+    strokeWidth = 2.2;
+    showArrow = true;
+  } else if (data.dimmed) {
+    opacity = 0.06;
+    strokeWidth = 1;
+    showArrow = false;
+  } else if (isBlocked) {
+    opacity = 0.88;
+    strokeWidth = 1.8;
+    showArrow = true;
+  } else if (isQuiet) {
+    if (isAmbient) {
+      opacity = 0.07;
+      strokeWidth = 1;
+      showArrow = false;
+    } else if (isSubnet) {
+      opacity = 0.52;
+      strokeWidth = 1.4;
+      showArrow = false;
+    } else {
+      opacity = 0.28;
+      strokeWidth = 1.25;
+      showArrow = false;
+    }
+  }
+
   const fullLabel = privacy.redactText(meshEdge.label);
   const chipText = label ? privacy.redactText(label.text) : '';
   // The accessible name must contain the visible (possibly shortened) chip text.
@@ -319,14 +351,14 @@ const TailmeshEdgeRenderer: React.FC<EdgeProps<Edge<MeshEdgeData>>> = ({
       <BaseEdge
         id={id}
         path={renderPath}
-        markerEnd={`url(#${markerKey})`}
+        markerEnd={showArrow ? `url(#${markerKey})` : undefined}
         interactionWidth={14}
         style={{
           stroke,
-          strokeWidth: data.isSelected || data.dragActive ? 3 : 2,
+          strokeWidth,
           strokeDasharray: dash,
-          opacity: data.dimmed ? 0.14 : data.isSelected || data.dragActive ? 1 : 0.85,
-          transition: 'opacity 140ms var(--ease-out)',
+          opacity,
+          transition: 'opacity 150ms var(--ease-out), stroke-width 150ms var(--ease-out)',
         }}
       />
       {label && (
@@ -529,6 +561,8 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
   );
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [springEnabled, setSpringEnabled] = useState(true);
+  const [showAllEdges, setShowAllEdges] = useState(false);
+  const [hoveredPeerId, setHoveredPeerId] = useState<string | null>(null);
   const flowContainerRef = useRef<HTMLDivElement | null>(null);
   const fsHistoryRef = useRef(false);
 
@@ -574,6 +608,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
   }, [isFullscreen]);
 
   const verticalLayout = isNarrow;
+  const activeFocusPeerId = selectedPeerId ?? hoveredPeerId;
 
   const layout = useMemo(
     () =>
@@ -586,7 +621,8 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
         showSubnetZones,
         showAclPorts,
         showBlocked: showBlockedBoundaries,
-        focusPeerId: selectedPeerId,
+        showAllEdges,
+        focusPeerId: activeFocusPeerId,
         focusEdgeId: selectedEdgeId,
       }),
     [
@@ -598,7 +634,8 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
       showSubnetZones,
       showAclPorts,
       showBlockedBoundaries,
-      selectedPeerId,
+      showAllEdges,
+      activeFocusPeerId,
       selectedEdgeId,
     ],
   );
@@ -674,11 +711,11 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
         id: h.id,
         type: 'tailmeshZoneHeader',
         position: { x: h.x, y: h.y },
-        measured: HEADER_SIZE,
+        measured: { width: h.width, height: HEADER_SIZE.height },
         draggable: false,
         selectable: false,
         focusable: false,
-        data: { title: ZONE_META[h.zone].title, online: h.online, total: h.total, toneClass: ZONE_META[h.zone].toneClass },
+        data: { title: ZONE_META[h.zone].title, width: h.width, online: h.online, total: h.total, toneClass: ZONE_META[h.zone].toneClass },
       });
     }
     for (const c of layout.cards) {
@@ -701,6 +738,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
               if (wasJustDragged()) return;
               onSelectPeer(peer);
             },
+            onHoverChange: setHoveredPeerId,
           },
         });
       } else if (c.subnet) {
@@ -759,16 +797,20 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
       const isDragConnected =
         Boolean(draggingId) && (e.edge.sourcePeerId === draggingId || e.edge.targetPeerId === draggingId);
       const dimmed = draggingId ? !isDragConnected : e.dimmed;
+      const focused = selectedEdgeId === e.id || isDragConnected || e.focused;
       return {
         id: e.id,
         source: e.edge.sourcePeerId,
         target: e.edge.targetPeerId,
         type: 'tailmeshEdge',
-        zIndex: selectedEdgeId === e.id || isDragConnected ? 2 : dimmed ? 0 : 1,
+        zIndex: focused ? 2 : dimmed ? 0 : e.intraZone ? 0 : 1,
         data: {
           meshEdge: e.edge,
           path: e.path,
           label: e.label,
+          intraZone: e.intraZone,
+          focused,
+          quietMode: !showAllEdges,
           moved:
             isDragConnected ||
             movedIds.has(e.edge.sourcePeerId) ||
@@ -782,7 +824,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
     });
     // Faded lines first so lit ones are drawn on top.
     return rfEdges.sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
-  }, [layout, selectedEdgeId, onSelectEdge, movedIds, draggingId]);
+  }, [layout, selectedEdgeId, showAllEdges, onSelectEdge, movedIds, draggingId]);
 
   const handleEdgeClick = useCallback<EdgeMouseHandler<Edge<MeshEdgeData>>>(
     (_event, edge) => {
@@ -1115,11 +1157,23 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
           <div className="flex items-center gap-1.5 shrink-0">
             <span className="hidden text-xs ink-3 xl:inline mr-1">
               {selectedPeerId || selectedEdgeId
-                ? 'Showing the selected links · click empty space or Esc for all'
-                : 'Drag nodes freely or click to trace links'}
+                ? 'Showing selected links · click empty space or Esc to reset'
+                : 'Hover or click a node to trace links'}
             </span>
             {!staticCanvas && (
               <>
+                <button
+                  type="button"
+                  aria-pressed={showAllEdges}
+                  onClick={() => setShowAllEdges((v) => !v)}
+                  title="Toggle between calm view (cross-zone & issues) and all peer-to-peer links"
+                  className={`inline-flex min-h-[40px] sm:min-h-[30px] items-center gap-1.5 rounded-full px-3.5 sm:px-3 py-1 text-xs font-medium cursor-pointer shrink-0 transition ${
+                    showAllEdges ? 'liquid-pill ink-1' : 'surface-chip ink-3 hover:ink-1'
+                  }`}
+                >
+                  <Network className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                  <span>{showAllEdges ? 'All links' : 'Key links'}</span>
+                </button>
                 <button
                   type="button"
                   aria-pressed={springEnabled}
@@ -1221,9 +1275,9 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
           <defs>
             {[
               { id: 'tm-arrow-direct', fill: '#34d399' },
-              { id: 'tm-arrow-derp', fill: '#fbbf24' },
-              { id: 'tm-arrow-blocked', fill: '#fb7185' },
-              { id: 'tm-arrow-subnet', fill: '#e5b95c' },
+              { id: 'tm-arrow-derp', fill: '#eab308' },
+              { id: 'tm-arrow-blocked', fill: '#f43f5e' },
+              { id: 'tm-arrow-subnet', fill: '#d4a64a' },
             ].map((m) => (
               <marker
                 key={m.id}
@@ -1231,11 +1285,11 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                 viewBox="0 0 10 10"
                 refX="8.5"
                 refY="5"
-                markerWidth="7"
-                markerHeight="7"
+                markerWidth="5.5"
+                markerHeight="5.5"
                 orient="auto"
               >
-                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill={m.fill} />
+                <path d="M 1.5 2 L 8.5 5 L 1.5 8 z" fill={m.fill} />
               </marker>
             ))}
           </defs>
@@ -1276,7 +1330,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
             panToFocus={!staticCanvas}
             containerRef={flowContainerRef}
           />
-          <Background color="rgba(255,255,255,0.06)" gap={24} size={1} />
+          <Background color="rgba(255,255,255,0.045)" gap={28} size={1} />
           {!staticCanvas && <Controls showInteractive={false} />}
         </ReactFlow>
       </div>
