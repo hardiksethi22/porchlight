@@ -49,12 +49,16 @@ test.describe('desktop journeys', () => {
     const graph = page.locator('.tailmesh-flow');
     const card = (name: string) => graph.getByRole('button', { name: new RegExp(`^${escapeRegExp(name)}\\b`) });
 
+    // Switch from calm Key links mode to All links to expose non-issue port chips.
+    await page.getByRole('button', { name: 'Key links' }).click();
+    await expect(page.getByRole('button', { name: 'All links' })).toHaveAttribute('aria-pressed', 'true');
+
     // Selecting one link lights only its two ends; everything else fades.
     await graph.getByRole('button', { name: /^tcp:22000\b.*conditional/ }).click();
     const linkPanel = page.getByRole('dialog', { name: 'tcp:22000' });
     await expect(linkPanel).toHaveAttribute('aria-modal', 'false');
-    await expect(card(VISIBLE_HOST)).not.toHaveClass(/opacity-35/);
-    await expect(card('workstation')).toHaveClass(/opacity-35/);
+    await expect(card(VISIBLE_HOST)).not.toHaveClass(/opacity-25/);
+    await expect(card('workstation')).toHaveClass(/opacity-25/);
 
     // The graph stays interactive behind the panel, including from the keyboard.
     await card('workstation').focus();
@@ -65,7 +69,7 @@ test.describe('desktop journeys', () => {
     // Clicking empty canvas clears the trace.
     await graph.locator('.react-flow__pane').click({ position: { x: 8, y: 8 } });
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(graph.locator('.opacity-35')).toHaveCount(0);
+    await expect(graph.locator('.opacity-25, .opacity-35')).toHaveCount(0);
     await expectViewSettled(page);
   });
 
