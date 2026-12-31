@@ -75,7 +75,7 @@ services:
   # Enable with: docker compose --profile docker-proxy up -d
   # and set DOCKER_HOST=tcp://127.0.0.1:2375 (or dockerEndpoint: tcp://127.0.0.1:2375 in config.yaml).
   docker-socket-proxy:
-    image: lscr.io/linuxserver/socket-proxy:3.4.10
+    image: lscr.io/linuxserver/socket-proxy:3.4.11
     container_name: porchlight-docker-proxy
     profiles: ["docker-proxy"]
     restart: unless-stopped
