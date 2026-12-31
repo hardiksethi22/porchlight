@@ -1527,6 +1527,8 @@ export default function OldHouse({
                   p.hostName.toLowerCase() === enteredHouse.server.name.toLowerCase() ||
                   p.hostName.toLowerCase() === enteredHouse.server.id.toLowerCase(),
                 )}
+                demoMode={demoMode}
+                staticMode={staticMode}
                 activeRoom={activeRoom3D}
                 onSelectRoom={handleSelectRoom3D}
                 onBackToVillage={() => {
@@ -1772,7 +1774,8 @@ export default function OldHouse({
         </div>
       )}
 
-      {/* Entered building view: either a Homestead cutaway room or a Civic landmark interior */}
+      {/* Entered building view: when inside the 3D house, all stats/objects live directly inside the 3D map */}
+      {!enteredHouse && (
       <div className="house-interior-anchor">
       {effectiveStop?.kind === 'civic' ? (
         renderCivicInterior(effectiveStop.id)
@@ -1898,6 +1901,7 @@ export default function OldHouse({
         </>
       )}
       </div>
+      )}
     </div>
   );
 }
