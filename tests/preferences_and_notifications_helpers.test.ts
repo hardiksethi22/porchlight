@@ -12,6 +12,11 @@ import {
   validateChannelDraft,
 } from '../client/src/utils/notifications.js';
 import {
+  copyToClipboard,
+  subscribeClipboardToasts,
+  type ClipboardToastEvent,
+} from '../client/src/utils/clipboard.js';
+import {
   loadUiPreferences,
   registerPreferencesRoutes,
   resolvePreferencesFilePath,
@@ -190,9 +195,56 @@ describe('ui preferences persistence', () => {
       const getLive = makeRes();
       handlers.get('GET /api/preferences')!({} as Request, getLive as unknown as Response);
       expect(getLive.body).toMatchObject({ preferences: { theme: 'old-house' } });
+
+      const putTooLarge = makeRes();
+      const oversized = {
+        savedLayouts: Array.from({ length: 12 }, (_, i) => ({
+          id: `l-${i}`,
+          name: `Layout ${i}`,
+          widgets: Array.from({ length: 24 }, (_, j) => ({
+            id: `w-${j}`,
+            kind: 'notes',
+            title: 'x'.repeat(60),
+            appId: 'a'.repeat(80),
+            serverId: 's'.repeat(80),
+          })),
+        })),
+      };
+      handlers.get('PUT /api/preferences')!({ body: oversized } as Request, putTooLarge as unknown as Response);
+      expect(putTooLarge.statusCode).toBe(400);
     } finally {
       if (prevRo === undefined) delete process.env.READ_ONLY;
       else process.env.READ_ONLY = prevRo;
     }
+  });
+});
+
+describe('clipboard helper', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('uses navigator.clipboard on secure contexts and emits toast events', async () => {
+    const events: ClipboardToastEvent[] = [];
+    const unsubscribe = subscribeClipboardToasts((e) => events.push(e));
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('window', { isSecureContext: true });
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+
+    expect(await copyToClipboard('hello', { toastLabel: 'Copied URL' })).toBe(true);
+    expect(writeText).toHaveBeenCalledWith('hello');
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ message: 'Copied URL', success: true });
+
+    writeText.mockRejectedValueOnce(new Error('denied'));
+    vi.stubGlobal('document', undefined);
+    expect(await copyToClipboard('nope')).toBe(false);
+    expect(events[1]).toMatchObject({ success: false });
+
+    expect(await copyToClipboard('quiet', { silent: true })).toBe(true);
+    expect(events).toHaveLength(2);
+    unsubscribe();
+    expect(await copyToClipboard('after-unsub')).toBe(true);
+    expect(events).toHaveLength(2);
   });
 });
