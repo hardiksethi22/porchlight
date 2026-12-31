@@ -90,14 +90,29 @@ try {
       // The rail with the stream indicator is hidden on phones.
       await page.locator('[data-stream-state="live"]').first().waitFor({ state: 'attached' });
       if (house && view === 'overview') {
-        const door = page.getByRole('button', { name: 'Front door' });
-        await door.waitFor();
-        if (mobile) await door.click();
+        await page.locator('.village-3d-canvas').waitFor({ timeout: 15_000 });
       }
       await page.waitForTimeout(SETTLE_MS);
       const file = path.join(OUT_DIR, `${mobile ? 'mobile-' : ''}${house ? 'old-house-' : ''}${view}.png`);
       await page.screenshot({ path: file });
       console.log(`captured ${file}`);
+      if (house && !mobile && view === 'overview') {
+        // Enter the 3D House Floor Plan and the 3D Village Library Hall.
+        await page.locator('.village-3d-pins').getByRole('button', { name: /HOME-NODE-01/i }).click();
+        await page.getByRole('button', { name: 'Village map' }).waitFor({ timeout: 15_000 });
+        await page.waitForTimeout(SETTLE_MS);
+        const houseFile = path.join(OUT_DIR, 'old-house-house.png');
+        await page.screenshot({ path: houseFile });
+        console.log(`captured ${houseFile}`);
+
+        await page.getByRole('button', { name: 'Village map' }).click();
+        await page.locator('.village-3d-pins').getByRole('button', { name: /LIBRARY/i }).click();
+        await page.getByRole('button', { name: 'Village map' }).waitFor({ timeout: 15_000 });
+        await page.waitForTimeout(SETTLE_MS);
+        const libFile = path.join(OUT_DIR, 'old-house-library.png');
+        await page.screenshot({ path: libFile });
+        console.log(`captured ${libFile}`);
+      }
     }
     await page.close();
   }

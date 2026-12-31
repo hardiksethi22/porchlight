@@ -14,6 +14,7 @@ import type {
 } from '../../../shared/types';
 import { usePrivacy } from '../utils/privacy';
 import { playHouseSound } from '../utils/oldHouseAudio';
+import { canCreateWebGLContext } from '../utils/webgl';
 import { buildPinHeaders } from './PinPromptModal';
 
 export type HouseRoomId = 'boiler' | 'parlor' | 'study' | 'attic';
@@ -485,6 +486,11 @@ export default function HouseInterior3D({
   useEffect(() => {
     const container = hostRef.current;
     if (!container) return;
+
+    if (!canCreateWebGLContext()) {
+      onUnavailableRef.current();
+      return;
+    }
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -1087,8 +1093,8 @@ export default function HouseInterior3D({
 
     let rafId = 0;
     const startMs = performance.now();
+    let timerId = 0;
     let lastMs = startMs;
-    let lastRenderMs = 0;
     let inView = true;
     let pageVisible = typeof document === 'undefined' ? true : !document.hidden;
     const minFrameGapMs = isSoftwareGl ? 250 : 0;
@@ -1097,18 +1103,31 @@ export default function HouseInterior3D({
       renderer.render(scene, camera);
       updatePins();
     };
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (timerId) {
+        window.clearTimeout(timerId);
+        timerId = 0;
+      }
+    };
     const scheduleNext = () => {
-      if (reducedMotion || !inView || !pageVisible) return;
-      rafId = window.requestAnimationFrame(animate);
+      if (reducedMotion || !inView || !pageVisible || rafId || timerId) return;
+      if (minFrameGapMs > 0) {
+        timerId = window.setTimeout(() => {
+          timerId = 0;
+          if (!inView || !pageVisible) return;
+          rafId = window.requestAnimationFrame(animate);
+        }, minFrameGapMs);
+      } else {
+        rafId = window.requestAnimationFrame(animate);
+      }
     };
     const animate = (nowMs: number) => {
       rafId = 0;
       if (!inView || !pageVisible) return;
-      if (minFrameGapMs > 0 && nowMs - lastRenderMs < minFrameGapMs) {
-        scheduleNext();
-        return;
-      }
-      lastRenderMs = nowMs;
       const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastMs) * 0.001));
       lastMs = nowMs;
       const t = Math.max(0, (nowMs - startMs) * 0.001);
@@ -1132,10 +1151,9 @@ export default function HouseInterior3D({
 
     const onVisibility = () => {
       pageVisible = !document.hidden;
-      if (!pageVisible && rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      } else if (pageVisible && inView && !reducedMotion && !rafId) {
+      if (!pageVisible) {
+        stopLoop();
+      } else if (inView && !reducedMotion) {
         lastMs = performance.now();
         scheduleNext();
       }
@@ -1145,10 +1163,9 @@ export default function HouseInterior3D({
     const io = typeof IntersectionObserver !== 'undefined'
       ? new IntersectionObserver((entries) => {
           inView = entries.some((e) => e.isIntersecting);
-          if (!inView && rafId) {
-            window.cancelAnimationFrame(rafId);
-            rafId = 0;
-          } else if (inView && pageVisible && !reducedMotion && !rafId) {
+          if (!inView) {
+            stopLoop();
+          } else if (pageVisible && !reducedMotion) {
             lastMs = performance.now();
             scheduleNext();
           }
@@ -1167,7 +1184,7 @@ export default function HouseInterior3D({
     ro.observe(container);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
       io?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       ro.disconnect();

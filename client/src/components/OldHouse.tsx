@@ -14,6 +14,7 @@ import type {
 import valley from '../assets/old-house/valley.svg';
 import { usePrivacy } from '../utils/privacy';
 import { playHouseSound, useHouseSound } from '../utils/oldHouseAudio';
+import { canCreateWebGLContext } from '../utils/webgl';
 import { ExchangeTelephone, HouseInstrument } from './OldHouseInstruments';
 import { buildPinHeaders } from './PinPromptModal';
 import type { HouseRoomId } from './HouseInterior3D';
@@ -1163,8 +1164,8 @@ export default function OldHouse({
   const [petted, setPetted] = useState(false);
   const [wound, setWound] = useState(0);
   const [activeStop, setActiveStop] = useState<ActiveStop | null>(null);
-  const [webglOk, setWebglOk] = useState(true);
-  const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
+  const [webglOk, setWebglOk] = useState(() => canCreateWebGLContext());
+  const [viewMode, setViewMode] = useState<'3d' | '2d'>(() => (canCreateWebGLContext() ? '3d' : '2d'));
   const [enteredHouseId, setEnteredHouseId] = useState<string | null>(null);
   const [enteredLibrary, setEnteredLibrary] = useState(false);
   const [activeShelf, setActiveShelf] = useState<AppCategory | 'all'>('all');

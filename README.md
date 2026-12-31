@@ -65,21 +65,30 @@ Across all views:
   tour (`?demo=1&tour=1`), and layouts that work from 320 px phones to wide desktops.
 
 <details>
-<summary>Old House: a fireside telephone exchange</summary>
+<summary>Old House: a 3D twilight village, house floor plans, and library hall</summary>
 
 Choose **Settings → Appearance → Old House** (on phones, start in **More**) or search
 for **Switch Theme: Old House** in the command palette. Graphite remains the default.
 
-On Overview, light the fire, open the door to see who's outside, or pick up the
-rotary phone to open Tailmesh. Select a peer to trace its wires across the valley.
-On phones, choose **Open Interactive Map** to see the wires. The lights, flames and
-signals stay still when your device requests reduced motion.
+On Overview, orbit the interactive **3D Twilight Village** diorama where a live locomotive
+runs around the loop whenever jobs are active, villagers stroll the brick walks, and copper
+telegraph wires pulse between nodes. Click any house to step inside its architectural
+**3D House Floor Plan** — thick cut-top plaster walls, recessed mullioned windows, and live
+status plaques mounted straight onto the CPU boiler, RAM icebox, disk tank, containers,
+departures board, rotary phone, and filing cabinet, with an in-map brass inspector drawer.
+Click the **Library** to browse apps across freestanding oak category bookshelves, or
+switch to the **2D Map** anytime (and automatically when WebGL is unavailable). Lights,
+smoke, and trains stay still when your device requests reduced motion.
 
-| Overview | Tailmesh |
+| Twilight Village (3D) | House Floor Plan (3D) |
 | :---: | :---: |
-| ![Old House with a lit hearth and rotary phone](docs/screenshots/old-house-overview.png) | ![Tailmesh telephone exchange](docs/screenshots/old-house-tailmesh.png) |
+| ![Old House 3D Twilight Village](docs/screenshots/old-house-overview.png) | ![Old House 3D House Floor Plan](docs/screenshots/old-house-house.png) |
 
-<img src="docs/screenshots/mobile-old-house-overview.png" alt="The front door open on a phone" width="260">
+| Village Library Hall (3D) | Tailmesh Telephone Exchange |
+| :---: | :---: |
+| ![Old House 3D Library Hall](docs/screenshots/old-house-library.png) | ![Tailmesh telephone exchange](docs/screenshots/old-house-tailmesh.png) |
+
+<img src="docs/screenshots/mobile-old-house-overview.png" alt="Old House 3D Twilight Village on a phone" width="260">
 
 </details>
 
