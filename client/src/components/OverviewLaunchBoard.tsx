@@ -164,7 +164,7 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
       </div>
 
       {stackError && <p role="alert" className="pill-err rounded-xl border p-3 text-sm">{privacy.redactText(stackError)}</p>}
-      <div className="glass-dock rounded-2xl p-1.5 grid gap-1 @max-[30rem]:grid-flow-col @max-[30rem]:auto-cols-[6.5rem] @max-[30rem]:overflow-x-auto @max-[30rem]:snap-x @max-[30rem]:snap-mandatory @[30rem]:grid-cols-3 @[55rem]:grid-cols-6">
+      <div className="glass-dock rounded-2xl p-1.5 grid gap-1 @max-[30rem]:grid-flow-col @max-[30rem]:auto-cols-[6.5rem] @max-[30rem]:overflow-x-auto @max-[30rem]:snap-x @max-[30rem]:snap-mandatory @max-[30rem]:scroll-px-2 @[30rem]:grid-cols-3 @[55rem]:grid-cols-6">
         {dockApps.map((app) => {
           const linked = app.containerName
             ? containerByKey.get(containerKey(app.serverId, app.containerName))

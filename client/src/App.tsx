@@ -981,7 +981,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         {/* Scrollable Workspace Content */}
         <main
           ref={mainRef}
-          className={`relative scroll-pane flex-1 min-h-0 overflow-y-auto overflow-x-clip px-3 sm:px-5 xl:px-7 ${
+          className={`relative scroll-pane flex-1 min-h-0 overflow-y-auto overflow-x-clip px-3 sm:px-5 xl:px-7 scroll-pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:scroll-pb-4 ${
             page === 'terminals'
               ? 'pt-3 sm:pt-5 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-4'
               : `pt-3.5 sm:pt-6 ${bottomPaddingClass}`
