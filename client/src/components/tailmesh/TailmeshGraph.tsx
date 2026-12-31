@@ -44,12 +44,22 @@ import { usePrivacy } from '../../utils/privacy';
 import { useSpringGraph } from '../../hooks/useSpringGraph';
 import { canvasAspectRatio } from './graphLayout';
 import { CARD_H, CARD_W, HEADER_H, layoutMesh, type MeshEdgeLabel } from './meshLayout';
+import { ExchangeTelephone } from '../OldHouseInstruments';
+import { playHouseSound } from '../../utils/oldHouseAudio';
+
+function telephoneKindForPeer(peer: TailmeshPeer, isOrigin: boolean): 'candlestick' | 'desk' | 'field' {
+  const os = peer.os.toLowerCase();
+  if (os.includes('android') || os.includes('ios')) return 'field';
+  if (isOrigin || peer.approvedRoutes.length > 0 || os.includes('linux')) return 'candlestick';
+  return 'desk';
+}
 
 interface PeerNodeData extends Record<string, unknown> {
   peer: TailmeshPeer;
   isOrigin: boolean;
   isSelected: boolean;
   dimmed: boolean;
+  hangingWires?: boolean;
   onSelect: (peer: TailmeshPeer) => void;
   onHoverChange?: (peerId: string | null) => void;
 }
@@ -57,6 +67,7 @@ interface PeerNodeData extends Record<string, unknown> {
 interface SubnetNodeData extends Record<string, unknown> {
   zone: TailmeshSubnetZone;
   dimmed: boolean;
+  hangingWires?: boolean;
 }
 
 interface ZoneHeaderData extends Record<string, unknown> {
@@ -65,10 +76,12 @@ interface ZoneHeaderData extends Record<string, unknown> {
   online: number;
   total: number;
   toneClass: string;
+  hangingWires?: boolean;
 }
 
 interface MeshEdgeData extends Record<string, unknown> {
   meshEdge: TailmeshEdge;
+  hangingWires?: boolean;
   path: string;
   label?: MeshEdgeLabel;
   intraZone?: boolean;
@@ -93,7 +106,9 @@ function isKeyExpiringSoon(keyExpiry?: string): boolean {
 const ZoneHeaderNode: React.FC<NodeProps<Node<ZoneHeaderData>>> = ({ data }) => (
   <div
     style={{ width: data.width, height: HEADER_H }}
-    className="pointer-events-none flex items-center justify-between gap-3 border-b border-white/[0.08] px-1 pb-1.5"
+    className={`pointer-events-none flex items-center justify-between gap-3 px-1 pb-1.5 ${
+      data.hangingWires ? 'house-crossarm' : 'border-b border-white/[0.08]'
+    }`}
   >
     <span className={`truncate text-[11px] font-semibold uppercase tracking-[0.06em] ${data.toneClass}`}>
       {data.title}
@@ -139,7 +154,10 @@ const TailmeshPeerNode: React.FC<NodeProps<Node<PeerNodeData>>> = ({ data, dragg
       role="button"
       tabIndex={0}
       aria-pressed={isSelected}
-      onClick={() => onSelect(peer)}
+      onClick={() => {
+        if (data.hangingWires) playHouseSound('dial');
+        onSelect(peer);
+      }}
       onMouseEnter={() => onHoverChange?.(peer.id)}
       onMouseLeave={() => onHoverChange?.(null)}
       onKeyDown={(e) => {
@@ -149,7 +167,7 @@ const TailmeshPeerNode: React.FC<NodeProps<Node<PeerNodeData>>> = ({ data, dragg
         }
       }}
       style={{ width: CARD_W, height: CARD_H }}
-      className={`liquid-glass group relative flex select-none flex-col justify-between rounded-xl px-3 py-2.5 transition-[opacity,border-color,transform] duration-150 ease-[var(--ease-out)] ${
+      className={`mesh-station liquid-glass group relative flex select-none flex-col justify-between rounded-xl px-3 py-2.5 transition-[opacity,border-color,transform] duration-150 ease-[var(--ease-out)] ${
         dragging
           ? 'cursor-grabbing'
           : 'cursor-grab [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--surface-border-strong)]'
@@ -160,25 +178,30 @@ const TailmeshPeerNode: React.FC<NodeProps<Node<PeerNodeData>>> = ({ data, dragg
       <Handle type="target" position={Position.Left} className={HIDDEN_HANDLE} />
       <Handle type="source" position={Position.Right} className={HIDDEN_HANDLE} />
 
-      <div className="min-w-0">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className={`h-2 w-2 shrink-0 rounded-full ${peer.online ? 'bg-emerald-400' : 'bg-zinc-600'}`}
-          />
-          <span className="truncate text-[13px] font-semibold leading-[18px] ink-1" title={dispName}>
-            {dispName}
-          </span>
-          {peer.online && peer.connectionType !== 'self' && peer.latencyMs !== undefined && (
-            <span className="ml-auto shrink-0 font-mono text-[10.5px] tabular-nums ink-3">
-              {Math.round(peer.latencyMs)} ms
+      <div className={data.hangingWires ? 'flex min-w-0 items-center gap-2' : 'min-w-0'}>
+        {data.hangingWires && (
+          <ExchangeTelephone kind={telephoneKindForPeer(peer, isOrigin)} online={peer.online} />
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 shrink-0 rounded-full ${peer.online ? 'bg-emerald-400' : 'bg-zinc-600'}`}
+            />
+            <span className="truncate text-[13px] font-semibold leading-[18px] ink-1" title={dispName}>
+              {dispName}
             </span>
-          )}
-        </div>
-        <div className="mt-0.5 flex min-w-0 items-center gap-1.5 font-mono text-[10.5px] leading-4 ink-3">
-          <span className="truncate">{dispIp}</span>
-          <span aria-hidden="true">·</span>
-          <span className="shrink-0 uppercase">{peer.os}</span>
+            {peer.online && peer.connectionType !== 'self' && peer.latencyMs !== undefined && (
+              <span className="ml-auto shrink-0 font-mono text-[10.5px] tabular-nums ink-3">
+                {Math.round(peer.latencyMs)} ms
+              </span>
+            )}
+          </div>
+          <div className="mt-0.5 flex min-w-0 items-center gap-1.5 font-mono text-[10.5px] leading-4 ink-3">
+            <span className="truncate">{dispIp}</span>
+            <span aria-hidden="true">·</span>
+            <span className="shrink-0 uppercase">{peer.os}</span>
+          </div>
         </div>
       </div>
 
@@ -187,7 +210,12 @@ const TailmeshPeerNode: React.FC<NodeProps<Node<PeerNodeData>>> = ({ data, dragg
           {transportLabel}
         </span>
         {peer.tags[0] && (
-          <span className="badge-lavender min-w-0 truncate rounded-md border px-1.5 py-0.5 font-mono text-[10px] leading-none" title={peer.tags.join(', ')}>
+          <span
+            className={data.hangingWires
+              ? 'house-dymo house-dymo-crimson min-w-0 truncate'
+              : 'badge-lavender min-w-0 truncate rounded-md border px-1.5 py-0.5 font-mono text-[10px] leading-none'}
+            title={peer.tags.join(', ')}
+          >
             {peer.tags[0]}
           </span>
         )}
@@ -228,7 +256,9 @@ const TailmeshSubnetNode: React.FC<NodeProps<Node<SubnetNodeData>>> = ({ data, d
   return (
     <div
       style={{ width: CARD_W, height: CARD_H }}
-      className={`liquid-glass-subtle flex select-none flex-col rounded-2xl border border-dashed border-amber-400/35 p-3 transition-opacity duration-150 ease-[var(--ease-out)] ${
+      className={`liquid-glass-subtle flex select-none flex-col p-3 transition-opacity duration-150 ease-[var(--ease-out)] ${
+        data.hangingWires ? 'mesh-splice-box' : 'rounded-2xl border border-dashed border-amber-400/35'
+      } ${
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       } ${
         dimmed ? 'opacity-35' : ''
@@ -348,6 +378,22 @@ const TailmeshEdgeRenderer: React.FC<EdgeProps<Edge<MeshEdgeData>>> = ({
 
   return (
     <>
+      {data.hangingWires && (
+        <g aria-hidden="true" pointerEvents="none" fill="none" opacity={opacity}>
+          <path d={renderPath} stroke="#0e0a07" strokeWidth={5.5} strokeLinecap="round" />
+          <path d={renderPath} stroke="#9c6238" strokeWidth={3.2} strokeDasharray={dash} />
+          <path d={renderPath} stroke="#d49e66" strokeWidth={0.9} strokeDasharray={dash} opacity={0.55} />
+          <path
+            d={renderPath}
+            pathLength={100}
+            stroke="#dfd0b5"
+            strokeWidth={5.5}
+            strokeLinecap="round"
+            strokeDasharray="0.15 99.7 0.15"
+            opacity={0.9}
+          />
+        </g>
+      )}
       <BaseEdge
         id={id}
         path={renderPath}
@@ -361,6 +407,12 @@ const TailmeshEdgeRenderer: React.FC<EdgeProps<Edge<MeshEdgeData>>> = ({
           transition: 'opacity 150ms var(--ease-out), stroke-width 150ms var(--ease-out)',
         }}
       />
+      {data.hangingWires && isFocused && !isBlocked && (
+        <path
+          aria-hidden="true" className="house-signal" pointerEvents="none" fill="none"
+          d={renderPath} pathLength={100} stroke="#fff1af" strokeWidth={3} strokeLinecap="round" strokeDasharray="3 97"
+        />
+      )}
       {label && (
         <EdgeLabelRenderer>
           <button
@@ -418,6 +470,7 @@ const edgeTypes = {
 };
 
 interface TailmeshGraphProps {
+  hangingWires?: boolean;
   snapshot: TailmeshSnapshot;
   peers: TailmeshPeer[];
   showSubnetZones: boolean;
@@ -541,6 +594,7 @@ const AutoFitView: React.FC<{
 };
 
 export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
+  hangingWires,
   snapshot,
   peers,
   showSubnetZones,
@@ -614,6 +668,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
     () =>
       layoutMesh({
         peers,
+        hangingWires,
         subnetZones: snapshot.subnetZones,
         edges: snapshot.edges,
         originId: snapshot.self?.id ?? peers.find((p) => p.connectionType === 'self')?.id,
@@ -627,6 +682,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
       }),
     [
       peers,
+      hangingWires,
       snapshot.subnetZones,
       snapshot.edges,
       snapshot.self?.id,
@@ -715,7 +771,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
         draggable: false,
         selectable: false,
         focusable: false,
-        data: { title: ZONE_META[h.zone].title, width: h.width, online: h.online, total: h.total, toneClass: ZONE_META[h.zone].toneClass },
+        data: { title: ZONE_META[h.zone].title, width: h.width, online: h.online, total: h.total, toneClass: ZONE_META[h.zone].toneClass, hangingWires },
       });
     }
     for (const c of layout.cards) {
@@ -734,6 +790,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
             isOrigin: c.peer.id === originId,
             isSelected: selectedPeerId === c.peer.id,
             dimmed,
+            hangingWires,
             onSelect: (peer) => {
               if (wasJustDragged()) return;
               onSelectPeer(peer);
@@ -748,7 +805,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
           position: applyOffset(c.id, { x: c.x, y: c.y }),
           measured: CARD_SIZE,
           draggable: true,
-          data: { zone: c.subnet, dimmed },
+          data: { zone: c.subnet, dimmed, hangingWires },
         });
       }
     }
@@ -772,7 +829,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
       }
     }
     return rfNodes;
-  }, [layout, bounds, originId, selectedPeerId, onSelectPeer, applyOffset, wasJustDragged]);
+  }, [layout, bounds, originId, selectedPeerId, hangingWires, onSelectPeer, applyOffset, wasJustDragged]);
 
   const [rfNodes, setRfNodes, onNodesChange] = useNodesState<
     Node<PeerNodeData> | Node<SubnetNodeData> | Node<ZoneHeaderData> | Node<Record<string, unknown>>
@@ -806,6 +863,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
         zIndex: focused ? 2 : dimmed ? 0 : e.intraZone ? 0 : 1,
         data: {
           meshEdge: e.edge,
+          hangingWires,
           path: e.path,
           label: e.label,
           intraZone: e.intraZone,
@@ -824,7 +882,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
     });
     // Faded lines first so lit ones are drawn on top.
     return rfEdges.sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
-  }, [layout, selectedEdgeId, showAllEdges, onSelectEdge, movedIds, draggingId]);
+  }, [layout, hangingWires, selectedEdgeId, showAllEdges, onSelectEdge, movedIds, draggingId]);
 
   const handleEdgeClick = useCallback<EdgeMouseHandler<Edge<MeshEdgeData>>>(
     (_event, edge) => {
@@ -903,7 +961,7 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
           <button
             type="button"
             onClick={() => setIsFullscreen(true)}
-            className="liquid-pill inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold ink-1 cursor-pointer"
+            className="house-map liquid-pill inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold ink-1 cursor-pointer"
           >
             <Expand className="w-5 h-5 shrink-0" />
             <span>Open Interactive Map</span>
@@ -976,12 +1034,15 @@ export const TailmeshGraph: React.FC<TailmeshGraphProps> = ({
                       type="button"
                       onClick={() => onSelectPeer(peer)}
                       aria-pressed={isSelected}
-                      className={`liquid-glass card-interactive flex w-full flex-col gap-2.5 rounded-2xl p-4 text-left cursor-pointer ${
+                      className={`mesh-station liquid-glass card-interactive flex w-full flex-col gap-2.5 rounded-2xl p-4 text-left cursor-pointer ${
                         isSelected ? 'ring-2 ring-[var(--focus-ring)] border-[var(--surface-border-strong)]' : ''
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2.5 min-w-0">
                         <div className="flex items-center gap-2.5 min-w-0">
+                          {hangingWires && (
+                            <ExchangeTelephone kind={telephoneKindForPeer(peer, peer.id === originId)} online={peer.online} />
+                          )}
                           <span
                             aria-hidden="true"
                             className={`h-2.5 w-2.5 shrink-0 rounded-full ${peer.online ? 'bg-emerald-400' : 'bg-zinc-600'}`}

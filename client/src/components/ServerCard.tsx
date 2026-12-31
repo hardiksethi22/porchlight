@@ -10,11 +10,11 @@ import {
 import type { HostTelemetry, SanitizedServerConfig } from '../../../shared/types';
 import { AnimeMascot } from './AnimeMascots';
 import { ACCENT_STYLES, AppIcon } from './AppIcon';
-import { AreaSparkline } from './ChartPrimitives';
+import { AreaSparkline, ResourceMeter } from './ChartPrimitives';
 import { HostDetailDrawer } from './HostDetailDrawer';
 import { copyToClipboard } from '../utils/clipboard';
 import { formatConnectionPathLabel, formatRelativeTimestamp } from '../utils/health';
-import { hasLiveHostMetrics as hasLiveHostMetricsFor, isHostProbeFailure } from '../utils/hostMetrics';
+import { formatPercent, hasLiveHostMetrics as hasLiveHostMetricsFor, isHostProbeFailure } from '../utils/hostMetrics';
 import { formatGbUsage } from '../utils/format';
 import { usePrivacy } from '../utils/privacy';
 
@@ -82,14 +82,15 @@ export const ServerCard: React.FC<ServerCardProps> = ({
       : `${server.specs.memoryGb}G`;
 
   const diskSublabel =
-    telemetry?.diskTotalGb !== undefined
+    online && telemetry?.diskTotalGb !== undefined && telemetry.diskUsedGb !== undefined
       ? formatGbUsage(telemetry.diskUsedGb, telemetry.diskTotalGb)
       : `${server.specs.diskGb ?? '—'}G`;
 
+  const containerCount = online && telemetry ? `${telemetry.containersRunning}/${telemetry.containersTotal}` : null;
   const metaItems: Array<{ text: string; toneClass?: string }> = [
     {
       text: server.dockerEnabled
-        ? `${telemetry?.containersRunning ?? 0}/${telemetry?.containersTotal ?? 0} containers`
+        ? containerCount ? `${containerCount} containers` : 'Containers unavailable'
         : 'bare host',
     },
   ];
@@ -156,7 +157,7 @@ export const ServerCard: React.FC<ServerCardProps> = ({
     },
     {
       label: 'Disk',
-      percent: telemetry?.diskPercent ?? null,
+      percent: online ? telemetry?.diskPercent ?? null : null,
       sublabel: diskSublabel,
       color:
         worstDisk?.health === 'critical'
@@ -173,7 +174,7 @@ export const ServerCard: React.FC<ServerCardProps> = ({
           label: 'Thermal',
           value: `${telemetry.temperatureC}°C`,
           sublabel: server.dockerEnabled
-            ? `${telemetry.containersRunning ?? 0}/${telemetry.containersTotal ?? 0} ctr`
+            ? `${containerCount ?? '—'} ctr`
             : server.role,
           percent: Math.max(6, Math.min(100, telemetry.temperatureC)),
           color:
@@ -194,17 +195,17 @@ export const ServerCard: React.FC<ServerCardProps> = ({
         : server.dockerEnabled
           ? {
               label: 'Containers',
-              value: `${telemetry?.containersRunning ?? 0}/${telemetry?.containersTotal ?? 0}`,
+              value: containerCount ?? '—',
               sublabel: 'running',
               percent:
-                telemetry?.containersTotal && telemetry.containersTotal > 0
+                online && telemetry?.containersTotal && telemetry.containersTotal > 0
                   ? Math.round(((telemetry.containersRunning ?? 0) / telemetry.containersTotal) * 100)
                   : 0,
               color: accent.stroke,
             }
           : {
               label: 'Status',
-              value: online && !probeUnavailable ? 'Online' : online || tailnetUp ? 'Warn' : 'Down',
+              value: !telemetry ? '—' : online && !probeUnavailable ? 'Online' : online || tailnetUp ? 'Warn' : 'Down',
               sublabel: telemetry?.uptime || server.arch,
               percent: online && !probeUnavailable ? 100 : online || tailnetUp ? 50 : 0,
               color: online && !probeUnavailable ? '#34d399' : online || tailnetUp ? '#f0c265' : '#f28b96',
@@ -218,9 +219,9 @@ export const ServerCard: React.FC<ServerCardProps> = ({
           compact ? 'p-4' : 'p-4 sm:p-5'
         } flex flex-col justify-between cursor-pointer`}
       >
-        <div>
+        <div className="@container">
           {/* Clean Header */}
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+          <div className="flex flex-col sm:@[20.5rem]:flex-row sm:@[20.5rem]:items-start justify-between gap-2.5">
             <div className="flex items-center gap-3 min-w-0">
               {showMascots && (
                 <div className="shrink-0 rounded-xl bg-white/[0.04] border border-white/[0.06] p-1">
@@ -231,7 +232,7 @@ export const ServerCard: React.FC<ServerCardProps> = ({
                 <div className="flex items-center gap-2 min-w-0">
                   <span
                     title={
-                      online && !probeUnavailable
+                      !telemetry ? 'Awaiting telemetry' : online && !probeUnavailable
                         ? telemetry?.source === 'demo'
                           ? 'Demo mode'
                           : 'Online'
@@ -242,10 +243,10 @@ export const ServerCard: React.FC<ServerCardProps> = ({
                             : 'Offline'
                     }
                     className={`h-2.5 w-2.5 sm:h-2 sm:w-2 shrink-0 rounded-full ${
-                      online && !probeUnavailable
+                      !telemetry ? 'bg-zinc-500' : online && !probeUnavailable
                         ? 'bg-emerald-400'
                         : online || tailnetUp
-                          ? 'bg-amber-400 animate-pulse'
+                          ? 'bg-amber-400'
                           : 'bg-rose-400'
                     }`}
                   />
@@ -290,7 +291,6 @@ export const ServerCard: React.FC<ServerCardProps> = ({
           {/* 2×2 Metric Cells on mobile / Calm Tabular Linear Bars on sm+ */}
           <div className={`grid grid-cols-2 gap-2.5 sm:grid-cols-1 sm:gap-2.5 ${compact ? 'mt-3.5' : 'mt-4'}`}>
             {metricRows.map((row) => {
-              const ratio = row.percent === null ? 0 : Math.max(0, Math.min(1, row.percent / 100));
               return (
                 <div
                   key={row.label}
@@ -301,19 +301,17 @@ export const ServerCard: React.FC<ServerCardProps> = ({
                     <span className="hidden sm:flex items-baseline gap-2 font-mono tabular-nums min-w-0">
                       <span className="truncate text-[11px] ink-3">{row.sublabel}</span>
                       <span className="font-semibold ink-1 w-9 text-right">
-                        {row.percent === null ? '—' : `${Math.round(row.percent)}%`}
+                        {formatPercent(row.percent)}
                       </span>
                     </span>
                   </div>
                   <div className="sm:hidden font-mono text-lg font-semibold leading-tight ink-1 tabular-nums">
-                    {row.percent === null ? '—' : `${Math.round(row.percent)}%`}
+                    {formatPercent(row.percent)}
                   </div>
-                  <div className="h-1.5 sm:h-[3px] w-full overflow-hidden rounded-full bg-white/[0.07]">
-                    <div
-                      className="h-full w-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
-                      style={{ transform: `scaleX(${ratio})`, backgroundColor: row.color }}
-                    />
-                  </div>
+                  <ResourceMeter name={row.label} percent={row.percent}
+                    houseVariant="bar"
+                    track="h-1.5 sm:h-[3px] w-full bg-white/[0.07]"
+                    color={row.label === 'CPU' ? '#c97b3e' : row.label === 'RAM' ? '#73a99c' : row.color} />
                   <p className="sm:hidden truncate font-mono text-xs ink-3">{row.sublabel}</p>
                 </div>
               );
@@ -326,15 +324,10 @@ export const ServerCard: React.FC<ServerCardProps> = ({
               <div className="font-mono text-lg font-semibold leading-tight ink-1 tabular-nums truncate">
                 {mobileFourthMetric.value}
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
-                <div
-                  className="h-full w-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
-                  style={{
-                    transform: `scaleX(${Math.max(0, Math.min(1, mobileFourthMetric.percent / 100))})`,
-                    backgroundColor: mobileFourthMetric.color,
-                  }}
-                />
-              </div>
+              <ResourceMeter name={mobileFourthMetric.label}
+                houseVariant={mobileFourthMetric.label === 'Thermal' ? 'thermometer' : 'bar'}
+                percent={mobileFourthMetric.value === '—' ? null : mobileFourthMetric.percent}
+                track="h-1.5 w-full bg-white/[0.07]" color={mobileFourthMetric.color} />
               <p className="truncate font-mono text-xs ink-3">{mobileFourthMetric.sublabel}</p>
             </div>
           </div>
@@ -382,12 +375,11 @@ export const ServerCard: React.FC<ServerCardProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="mt-3.5 sm:mt-3 flex flex-wrap items-center gap-2 sm:gap-0.5 pt-3 sm:pt-2 border-t border-white/[0.045]"
         >
-          {server.sshEnabled && (
+          {server.sshEnabled && !readOnly && (
             <button
               type="button"
-              disabled={readOnly}
               onClick={() => onOpenTerminal(server)}
-              title={readOnly ? 'Disabled in READ_ONLY mode' : 'Open SSH shell'}
+              title="Open SSH shell"
               className="flex-1 min-w-[calc(50%-0.25rem)] sm:flex-none sm:min-w-0 justify-center sm:justify-start inline-flex min-h-[42px] sm:min-h-[32px] items-center gap-1.5 sm:gap-1 rounded-xl sm:rounded-lg bg-[var(--surface-chip)] border border-[var(--surface-border)] sm:bg-transparent sm:border-transparent px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-[11.5px] font-medium ink-1 sm:ink-2 hover:bg-white/[0.06] hover:ink-1 active:bg-white/[0.09] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed transition-[background-color,color] duration-150 whitespace-nowrap"
             >
               <Terminal className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />

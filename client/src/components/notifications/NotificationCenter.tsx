@@ -14,6 +14,7 @@ import type { NotificationAlertSource } from '../../../../shared/notifications';
 import { formatRelativeTimestamp } from '../../utils/health';
 import { formatMuteRemaining } from '../../utils/notifications';
 import { usePrivacy } from '../../utils/privacy';
+import { OldHouseContext } from '../CozyBackdrop';
 import { DetailSideCard } from '../DetailSideCard';
 import { ProviderIcon, SEVERITY_DOT, SNOOZE_PRESETS, useNotificationsState } from './shared';
 
@@ -46,6 +47,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
   onClose,
 }) => {
   const privacy = usePrivacy();
+  const house = React.useContext(OldHouseContext);
   const state = useNotificationsState({
     active: open,
     demoMode,
@@ -204,13 +206,15 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                 <p className="text-xs sm:text-[11px] ink-3">Recent alerts and recoveries will appear here.</p>
               </div>
             ) : (
-              <div className="space-y-2.5 sm:space-y-0 sm:divide-y sm:divide-[var(--surface-border)]">
+              <div className={house ? 'gazette-news gazette-extra' : 'space-y-2.5 sm:space-y-0 sm:divide-y sm:divide-[var(--surface-border)]'}>
+                {house && <h2>The Porchlight Gazette</h2>}
                 {recentHistory.map((entry) => {
                   const hasFailedDelivery = entry.deliveries.some((d) => !d.ok);
                   return (
                     <div
                       key={entry.id}
-                      className={`p-4 sm:px-0 sm:py-3 rounded-2xl border border-[var(--surface-border)] bg-white/[0.025] sm:rounded-none sm:border-0 sm:bg-transparent flex flex-col sm:flex-row sm:items-start justify-between gap-3 ${entry.acknowledged ? 'opacity-70' : ''}`}
+                      role={house ? 'article' : undefined}
+                      className="p-4 sm:px-0 sm:py-3 rounded-2xl border border-[var(--surface-border)] bg-white/[0.025] sm:rounded-none sm:border-0 sm:bg-transparent flex flex-col sm:flex-row sm:items-start justify-between gap-3"
                     >
                       <div className="flex items-start gap-2.5 min-w-0 flex-1">
                         <span
@@ -219,7 +223,8 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                         />
                         <div className="min-w-0 space-y-1.5 sm:space-y-1 flex-1">
                           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                            <span className="text-sm sm:text-[12.5px] font-semibold sm:font-medium ink-1 leading-snug">
+                            <span role={house ? 'heading' : undefined} aria-level={house ? 3 : undefined}
+                              className={`text-sm sm:text-[12.5px] leading-snug ${entry.acknowledged ? 'ink-2' : 'font-semibold sm:font-medium ink-1'}`}>
                               {privacy.redactText(entry.title)}
                             </span>
                             <span className="font-mono text-xs sm:text-[10.5px] ink-3 shrink-0">
@@ -277,7 +282,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                         <button
                           type="button"
                           onClick={() => void state.handleAck(entry.id)}
-                          aria-label={`Acknowledge ${entry.title}`}
+                          aria-label={`Acknowledge ${privacy.redactText(entry.title)}`}
                           title="Acknowledge"
                           className="surface-chip inline-flex min-h-[38px] sm:min-h-0 sm:h-7 sm:w-7 shrink-0 items-center justify-center gap-1.5 rounded-full sm:rounded-lg px-3.5 sm:px-0 text-xs font-medium ink-2 sm:ink-3 hover:ink-1 cursor-pointer self-start"
                         >

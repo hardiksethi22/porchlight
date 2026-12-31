@@ -32,7 +32,8 @@ import {
   type IntegrationGroupId,
 } from '../utils/integrations';
 import { ACCENT_STYLES, AppIcon } from './AppIcon';
-import { normalizeBackdropTheme, type CanonicalBackdropTheme } from './CozyBackdrop';
+import { normalizeBackdropTheme, OldHouseContext, type CanonicalBackdropTheme } from './CozyBackdrop';
+import { playHouseSound, useHouseSound } from '../utils/oldHouseAudio';
 
 export {
   INTEGRATION_SECRET_GROUPS,
@@ -104,11 +105,81 @@ export const THEME_OPTIONS: ReadonlyArray<{
     description: 'Daylight frosted light glass',
     swatch: 'from-white via-slate-100 to-sky-100',
   },
+  {
+    id: 'old-house',
+    label: 'Old House',
+    description: 'A fireside room with a working telephone to Tailmesh',
+    swatch: 'from-[#24444c] via-[#683e27] to-[#ffbe58]',
+  },
 ];
 
 function sliderFillStyle(value: number, min: number, max: number): React.CSSProperties {
   const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
   return { '--slider-fill': `${pct.toFixed(1)}%` } as React.CSSProperties;
+}
+
+function AppearanceControl({ label, reading, value, min, max, step, onChange }: {
+  label: string;
+  reading: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (next: number) => void;
+}) {
+  if (!React.useContext(OldHouseContext)) {
+    return (
+      <label className="block space-y-2 sm:space-y-1.5">
+        <div className="flex justify-between ink-2">
+          <span>{label}</span>
+          <span className="font-mono ink-1 tabular-nums">{reading}</span>
+        </div>
+        <input type="range" min={min} max={max} step={step} value={value}
+          style={sliderFillStyle(value, min, max)} onChange={e => onChange(Number(e.target.value))}
+          className="glass-slider w-full" />
+      </label>
+    );
+  }
+
+  const turn = (direction: number) => {
+    const next = Math.round((value + direction * step) * 100) / 100;
+    playHouseSound('switch');
+    onChange(Math.max(min, Math.min(max, next)));
+  };
+  const angle = 270 * (value - min) / (max - min) - 135;
+  return (
+    <div className="house-winder" role="group" aria-label={label} onKeyDown={e => {
+      switch (e.key) {
+        case 'Home': onChange(min); break;
+        case 'End': onChange(max); break;
+        case 'ArrowLeft': case 'ArrowDown': turn(-1); break;
+        case 'ArrowRight': case 'ArrowUp': turn(1); break;
+        default: return;
+      }
+      e.preventDefault();
+    }}>
+      <div>{label}<output>{reading}</output></div>
+      <button type="button" aria-label={`Decrease ${label}`} disabled={value <= min} onClick={() => turn(-1)}>-</button>
+      <span aria-hidden="true"><i style={{ transform: `rotate(${angle}deg)` }} /></span>
+      <button type="button" aria-label={`Increase ${label}`} disabled={value >= max} onClick={() => turn(1)}>+</button>
+    </div>
+  );
+}
+
+function HouseSoundSwitch() {
+  const house = React.useContext(OldHouseContext);
+  const [soundOn, setSoundOn] = useHouseSound();
+  if (!house) return null;
+  return (
+    <DarkSwitch
+      label="House Sounds & Tones"
+      checked={soundOn}
+      onChange={(next) => {
+        setSoundOn(next);
+        if (next) playHouseSound('bell');
+      }}
+    />
+  );
 }
 
 function DarkSwitch({
@@ -1015,13 +1086,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         aria-pressed={active}
                         onClick={() => updateAppearance('theme', t.id)}
                         className={`rounded-2xl p-3.5 sm:p-2.5 text-left border transition cursor-pointer ${
+                          t.id === 'old-house' ? 'col-span-full grid grid-cols-[4rem_1fr] gap-x-3 items-center' : ''
+                        } ${
                           active
                             ? 'liquid-pill ring-1 ring-current/25 ink-1'
                             : 'surface-chip opacity-85 hover:opacity-100 ink-2'
                         }`}
                       >
                         <div
-                          className={`h-5 sm:h-4 w-full rounded-full bg-gradient-to-r ${t.swatch} mb-2.5 sm:mb-2 border border-black/10`}
+                          className={`w-full bg-gradient-to-r ${t.swatch} border border-black/10 ${
+                            t.id === 'old-house' ? 'house-swatch row-span-2 h-10 rounded-lg' : 'h-5 sm:h-4 rounded-full mb-2.5 sm:mb-2'
+                          }`}
                         />
                         <span className="block truncate text-sm sm:text-xs font-semibold ink-1">
                           {t.label}
@@ -1036,64 +1111,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </section>
 
               <section className="liquid-glass-subtle rounded-2xl p-4 space-y-5 sm:space-y-4 text-[13px] sm:text-xs">
-                <label className="block space-y-2 sm:space-y-1.5">
-                  <div className="flex justify-between ink-2">
-                    <span>Background Dim</span>
-                    <span className="font-mono ink-1 tabular-nums">
-                      {Math.round(settings.backdropDim * 100)}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={0.45}
-                    step={0.02}
-                    value={settings.backdropDim}
-                    style={sliderFillStyle(settings.backdropDim, 0, 0.45)}
-                    onChange={(e) => updateAppearance('backdropDim', Number(e.target.value))}
-                    className="glass-slider w-full"
-                  />
-                </label>
-
-                <label className="block space-y-2 sm:space-y-1.5">
-                  <div className="flex justify-between ink-2">
-                    <span>Flow Line Speed</span>
-                    <span className="font-mono ink-1 tabular-nums">
-                      {settings.flowSpeedSec.toFixed(1)}s
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.8}
-                    max={4.5}
-                    step={0.1}
-                    value={settings.flowSpeedSec}
-                    style={sliderFillStyle(settings.flowSpeedSec, 0.8, 4.5)}
-                    onChange={(e) => updateAppearance('flowSpeedSec', Number(e.target.value))}
-                    className="glass-slider w-full"
-                  />
-                </label>
-
-                <label className="block space-y-2 sm:space-y-1.5">
-                  <div className="flex justify-between ink-2">
-                    <span>Live Metrics Refresh</span>
-                    <span className="font-mono ink-1 tabular-nums">
-                      {settings.refreshIntervalSec}s
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={4}
-                    max={30}
-                    step={1}
-                    value={settings.refreshIntervalSec}
-                    style={sliderFillStyle(settings.refreshIntervalSec, 4, 30)}
-                    onChange={(e) =>
-                      updateAppearance('refreshIntervalSec', Number(e.target.value))
-                    }
-                    className="glass-slider w-full"
-                  />
-                </label>
+                <AppearanceControl label="Background Dim" value={settings.backdropDim} min={0} max={0.45} step={0.02}
+                  reading={`${Math.round(settings.backdropDim * 100)}%`} onChange={v => updateAppearance('backdropDim', v)} />
+                <AppearanceControl label="Flow Line Speed" value={settings.flowSpeedSec} min={0.8} max={4.5} step={0.1}
+                  reading={`${settings.flowSpeedSec.toFixed(1)}s`} onChange={v => updateAppearance('flowSpeedSec', v)} />
+                <AppearanceControl label="Live Metrics Refresh" value={settings.refreshIntervalSec} min={4} max={30} step={1}
+                  reading={`${settings.refreshIntervalSec}s`} onChange={v => updateAppearance('refreshIntervalSec', v)} />
               </section>
 
               <section className="liquid-glass-subtle rounded-2xl p-3 space-y-1 text-[13px] sm:text-xs">
@@ -1108,6 +1131,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   checked={settings.compactCards}
                   onChange={(next) => updateAppearance('compactCards', next)}
                 />
+                <HouseSoundSwitch />
               </section>
 
               <div className="grid grid-cols-2 gap-2.5 sm:gap-2">

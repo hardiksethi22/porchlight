@@ -34,6 +34,8 @@ import type {
   UpdateJobRequest,
 } from '../../../../shared/types';
 import { DonutRing } from '../ChartPrimitives';
+import { OldHouseContext } from '../CozyBackdrop';
+import { playHouseSound } from '../../utils/oldHouseAudio';
 import { DetailSideCard } from '../DetailSideCard';
 import { GlassSelect } from '../GlassSelect';
 import { buildPinHeaders, clearStoredPin } from '../PinPromptModal';
@@ -118,6 +120,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
   onRequestPin,
 }) => {
   const privacy = usePrivacy();
+  const house = React.useContext(OldHouseContext);
   const fetchWithPin = useCallback(
     async (input: string, init: RequestInit = {}, reason = 'Enter Terminal PIN for Jobs access.'): Promise<Response> => {
       const send = (pinOverride?: string) =>
@@ -622,9 +625,10 @@ export const JobsView: React.FC<JobsViewProps> = ({
     const nextJob = [...scopedJobs]
       .filter((j) => j.enabled && j.nextRunAt && !Number.isNaN(Date.parse(j.nextRunAt)))
       .sort((a, b) => Date.parse(a.nextRunAt!) - Date.parse(b.nextRunAt!))[0];
-    const healthPct = scopedJobs.length > 0 ? Math.round(((scopedJobs.length - failed) / scopedJobs.length) * 100) : 100;
+    const complete = snapshot && Object.keys(snapshot.serverErrors).length === 0;
+    const healthPct = complete && scopedJobs.length > 0 ? Math.round(((scopedJobs.length - failed) / scopedJobs.length) * 100) : null;
     return { total: scopedJobs.length, active, running, failed, paused, nextJob, healthPct };
-  }, [scopedJobs]);
+  }, [scopedJobs, snapshot]);
 
   const filteredLogLines = useMemo(() => {
     const lines = logData?.lines ?? [];
@@ -653,14 +657,15 @@ export const JobsView: React.FC<JobsViewProps> = ({
       <section className="grid grid-cols-1 lg:grid-cols-12 border-y border-[var(--surface-border)]">
         <div className="py-4 px-2 sm:px-4 lg:col-span-5 lg:border-r border-b lg:border-b-0 border-[var(--surface-border)] flex items-center justify-between gap-4">
           <DonutRing
+            label="Schedule health"
             percent={summary.healthPct}
             stroke={summary.failed > 0 ? '#f28b96' : '#68b897'}
             size={60}
-            value={`${summary.healthPct}%`}
+            value={summary.healthPct === null ? '—' : `${summary.healthPct}%`}
           />
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-5 gap-y-2.5 flex-1 min-w-0">
             <div>
-              <span className="block text-xs sm:text-[11px] ink-3">Homelab</span>
+              <span className="block text-xs sm:text-[11px] ink-3">Total jobs</span>
               <span className="font-mono text-xl sm:text-lg font-semibold ink-1 tabular-nums">{summary.total}</span>
             </div>
             <div>
@@ -685,11 +690,13 @@ export const JobsView: React.FC<JobsViewProps> = ({
         </div>
 
         {/* 24h UTC Schedule Timeline */}
-        <div className="py-4 px-2 sm:px-4 lg:col-span-7 flex flex-col justify-between gap-2.5">
-          <div className="flex items-center justify-between gap-2">
+        <div className={`@container py-4 px-2 sm:px-4 lg:col-span-7 flex flex-col justify-between gap-2.5${house ? ' railway-board' : ''}`}>
+          <div className="flex min-h-10 sm:min-h-7 items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Clock className="w-5 h-5 sm:w-4 sm:h-4 text-[#6ba8f5]" />
-              <h2 className="text-sm font-semibold tracking-tight ink-1">24h Schedule (UTC)</h2>
+              <h2 className="text-sm font-semibold tracking-tight ink-1">
+                {house ? 'Departures · Schedule (UTC)' : 'Schedule (UTC)'}
+              </h2>
             </div>
             {selectedHour !== null ? (
               <button
@@ -700,27 +707,38 @@ export const JobsView: React.FC<JobsViewProps> = ({
                 {String(selectedHour).padStart(2, '0')}:00 ×
               </button>
             ) : (
-              <span className="text-xs sm:text-[11px] ink-3">Tap an hour to filter</span>
+              <span className="text-xs sm:text-[11px] ink-3">Filter by hour</span>
             )}
           </div>
 
-          <div className="grid grid-cols-24 gap-[2px] sm:gap-1 items-end h-[64px] sm:h-[58px] pt-2" role="group" aria-label="Jobs scheduled by UTC hour">
+          <div className="schedule-keys grid grid-cols-8 @[21rem]:grid-cols-12 @[39rem]:grid-cols-24 gap-1 @[39rem]:gap-0.5" role="group" aria-label="Jobs scheduled by UTC hour">
             {hourlyDistribution.map((bucket, hour) => {
               const active = selectedHour === hour;
+              const label = String(hour).padStart(2, '0');
+              const description = `${label}:00 UTC · ${
+                bucket.length > 0 ? bucket.map(b => privacy.redactText(b.name)).join(', ') : 'No scheduled runs'
+              }`;
               const pct = bucket.length > 0 ? Math.max(24, Math.round((bucket.length / maxBin) * 100)) : 8;
               const color = bucket[0] ? hostColorMap.get(bucket[0].serverId) || '#6ba8f5' : undefined;
               return (
                 <button
                   key={hour}
                   type="button"
-                  onClick={() => setSelectedHour(active ? null : hour)}
-                  title={`${String(hour).padStart(2, '0')}:00 UTC · ${
-                    bucket.length > 0 ? bucket.map((b) => b.name).join(', ') : 'No scheduled runs'
+                  onClick={() => {
+                    if (house) playHouseSound('clack');
+                    setSelectedHour(active ? null : hour);
+                  }}
+                  title={description}
+                  aria-label={description}
+                  aria-pressed={active}
+                  className={`flex flex-col items-center justify-end h-12 @[39rem]:h-[70px] gap-1 cursor-pointer group rounded ${
+                    active ? 'bg-[var(--surface-pill)] ink-1' : 'ink-3 hover:ink-1'
                   }`}
-                  className="flex flex-col items-center justify-end h-full gap-1 cursor-pointer group"
                 >
-                  <span
-                    className={`h-full w-full origin-bottom rounded-sm motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)] ${
+                  {house ? (
+                    <span className="schedule-stamp" data-scheduled={bucket.length > 0 ? 'true' : undefined} aria-hidden="true">{bucket.length || '-'}</span>
+                  ) : <span
+                    className={`flex-1 w-full origin-bottom rounded-sm motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)] ${
                       active
                         ? 'ring-1 ring-white/80 brightness-125'
                         : '[@media(hover:hover)_and_(pointer:fine)]:group-hover:brightness-125'
@@ -730,17 +748,11 @@ export const JobsView: React.FC<JobsViewProps> = ({
                       backgroundColor: bucket.length > 0 ? color : 'var(--ring-track, rgba(255,255,255,0.08))',
                       opacity: bucket.length > 0 ? (active ? 1 : 0.85) : 0.45,
                     }}
-                  />
+                  />}
+                  <span className="font-mono text-[11px] tabular-nums">{label}</span>
                 </button>
               );
             })}
-          </div>
-          <div className="flex items-center justify-between text-xs sm:text-[10px] font-mono ink-3 tabular-nums">
-            <span>00:00</span>
-            <span>06:00</span>
-            <span>12:00</span>
-            <span>18:00</span>
-            <span>23:00</span>
           </div>
         </div>
       </section>
@@ -870,7 +882,9 @@ export const JobsView: React.FC<JobsViewProps> = ({
       ) : filteredJobs.length === 0 ? (
         <div className="liquid-glass rounded-2xl p-10 text-center space-y-2">
           <CalendarClock className="w-6 h-6 mx-auto ink-3 opacity-60" />
-          <p className="text-xs ink-2">No jobs match the current filters.</p>
+          <p className="text-sm ink-2">
+            {allJobs.length ? 'No jobs match the current filters.' : 'No jobs to display.'}
+          </p>
           {(hostFilter || kindFilter !== 'all' || selectedHour !== null || query) && (
             <button
               type="button"
@@ -899,7 +913,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
             return (
               <article
                 key={job.id}
-                className="glass-tile rounded-2xl p-4 flex flex-col justify-between gap-3.5 sm:gap-3"
+                className={house ? 'railway-card p-4 flex flex-col justify-between gap-3.5 sm:gap-3' : 'glass-tile rounded-2xl p-4 flex flex-col justify-between gap-3.5 sm:gap-3'}
               >
                 <div className="flex items-start justify-between gap-3 min-w-0">
                   <div className="min-w-0 space-y-1.5 sm:space-y-1">
@@ -908,21 +922,21 @@ export const JobsView: React.FC<JobsViewProps> = ({
                         {job.name}
                       </h3>
                       <span
-                        className="inline-flex items-center gap-1.5 sm:gap-1 rounded-full px-2.5 py-1 sm:px-2 sm:py-0.5 text-xs sm:text-[11px] font-medium surface-chip ink-2"
+                        className={house ? 'house-dymo house-dymo-olive' : 'inline-flex items-center gap-1.5 sm:gap-1 rounded-full px-2.5 py-1 sm:px-2 sm:py-0.5 text-xs sm:text-[11px] font-medium surface-chip ink-2'}
                       >
                         <span className="h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full" style={{ backgroundColor: hostColor }} />
                         {privacy.redactHostName(job.serverId, job.serverName)}
                       </span>
-                      <span className="surface-chip rounded-md px-2 py-0.5 sm:px-1.5 font-mono text-xs sm:text-[10px] ink-3 uppercase">
+                      <span className={house ? 'house-dymo house-dymo-dark' : 'surface-chip rounded-md px-2 py-0.5 sm:px-1.5 font-mono text-xs sm:text-[10px] ink-3 uppercase'}>
                         {job.kind === 'systemd-timer' ? 'systemd' : 'cron'}
                       </span>
                     </div>
                     {job.description && (
-                      <p className="text-xs ink-3 truncate">{privacy.redactText(job.description)}</p>
+                      <p className={house ? 'house-sticky house-sticky-inline text-xs' : 'text-xs ink-3 truncate'}>{privacy.redactText(job.description)}</p>
                     )}
                   </div>
 
-                  <span className={`inline-flex items-center gap-1.5 shrink-0 rounded-full px-2.5 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium ${st.className}`}>
+                  <span className={`inline-flex items-center gap-1.5 shrink-0 ${house ? 'railway-flap ' : 'rounded-full px-2.5 py-1 sm:py-0.5 text-xs sm:text-[11px] font-medium '}${st.className}`}>
                     {job.status === 'running' && <span className="h-2 w-2 sm:h-1.5 sm:w-1.5 rounded-full bg-current animate-pulse" />}
                     {st.label}
                   </span>
@@ -975,7 +989,10 @@ export const JobsView: React.FC<JobsViewProps> = ({
 
                     <button
                       type="button"
-                      onClick={() => openLogs(job)}
+                      onClick={() => {
+                        if (house) playHouseSound('clack');
+                        openLogs(job);
+                      }}
                       className="surface-chip flex-1 sm:flex-none justify-center inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-xl sm:rounded-lg px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs font-medium ink-2 hover:ink-1 cursor-pointer whitespace-nowrap"
                     >
                       <ScrollText className="w-4 h-4 sm:w-3.5 sm:h-3.5" />

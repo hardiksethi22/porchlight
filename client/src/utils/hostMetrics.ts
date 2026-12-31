@@ -16,6 +16,28 @@ export function isHostProbeFailure(telemetry: HostTelemetry | undefined | null):
   return Boolean(telemetry?.error) && telemetry?.memoryUsedGb === 0 && !telemetry.loadAvg;
 }
 
+/** Count local capacity once per filesystem, even if it has multiple bind mounts. */
+export function summarizeLocalDisks(host?: HostTelemetry): { used: number; total: number } | null {
+  if (!host?.online) return null;
+  const seen = new Set<string>();
+  let used = 0;
+  let total = 0;
+  for (const disk of host.disks ?? []) {
+    if (disk.isNetworkMount || !Number.isFinite(disk.usedGb) || !Number.isFinite(disk.totalGb) || disk.totalGb <= 0) continue;
+    const key = `${disk.filesystem}:${disk.totalGb}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    used += disk.usedGb;
+    total += disk.totalGb;
+  }
+  if (total > 0) return { used, total };
+  if (host.disks?.length) return null;
+  const { diskUsedGb, diskTotalGb } = host;
+  if (diskUsedGb === undefined || diskTotalGb === undefined || !Number.isFinite(diskUsedGb) ||
+      !Number.isFinite(diskTotalGb) || diskTotalGb <= 0) return null;
+  return { used: diskUsedGb, total: diskTotalGb };
+}
+
 export interface ClusterResourceSummary {
   onlineNodes: number;
   /** Hosts whose CPU/memory figures are live and included in the averages below. */

@@ -757,7 +757,7 @@ describe('Service Health Presentation & Cluster Attention Triage', () => {
     expect(isKilledMediaStackContainer(killedContainers[0], killedSet)).toBe(true);
     expect(isKilledMediaStackContainer(killedContainers[2], killedSet)).toBe(true);
     expect(
-      isAppInKilledMediaStack({ serverId: 'home-node', containerName: 'radarr' }, killedContainers, killedSet),
+      isAppInKilledMediaStack({ serverId: 'home-node', containerName: ' Radarr ' }, killedContainers, killedSet),
     ).toBe(true);
 
     const attentionWhenKilled = buildClusterAttentionItems({

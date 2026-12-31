@@ -21,11 +21,11 @@ import type {
   TailscaleLivePeer,
 } from '../../../shared/types';
 import { DetailSideCard } from './DetailSideCard';
-import {
-  getMediaStackStates,
-  isAppInKilledMediaStack,
-} from '../utils/health';
-import { formatPercent, summarizeClusterResources } from '../utils/hostMetrics';
+import { ResourceMeter } from './ChartPrimitives';
+import { OldHouseContext } from './CozyBackdrop';
+import { playHouseSound } from '../utils/oldHouseAudio';
+import { groupServiceChecks } from '../utils/health';
+import { formatPercent, summarizeClusterResources, summarizeLocalDisks } from '../utils/hostMetrics';
 import { usePrivacy } from '../utils/privacy';
 
 export type ClusterAttentionKind =
@@ -75,7 +75,7 @@ export function buildClusterAttentionItems({
   auditCriticalCount = 0,
   auditWarningCount = 0,
   redactHostName,
-}: ClusterAttentionInput): ClusterAttentionItem[] {
+}: ClusterAttentionInput, checks = groupServiceChecks(apps, appHealth, containers)): ClusterAttentionItem[] {
   const formatHost = (srv: SanitizedServerConfig) =>
     redactHostName ? redactHostName(srv.id, srv.name) : srv.name;
 
@@ -97,17 +97,7 @@ export function buildClusterAttentionItems({
     });
   }
 
-  const killedMediaServers = new Set(
-    getMediaStackStates(containers)
-      .filter((s) => s.killed)
-      .map((s) => s.serverId),
-  );
-
-  const downApps = apps.filter((a) => {
-    if (isAppInKilledMediaStack(a, containers, killedMediaServers)) return false;
-    const h = appHealth[a.id];
-    return Boolean(h && (h.state === 'unreachable' || h.state === 'offline' || h.reachable === false));
-  });
+  const downApps = checks.down;
   if (downApps.length > 0) {
     items.push({
       id: 'down-apps',
@@ -162,10 +152,7 @@ export function buildClusterAttentionItems({
     });
   }
 
-  const degradedApps = apps.filter((a) => {
-    const h = appHealth[a.id];
-    return Boolean(h && h.state === 'degraded' && h.reachable !== false);
-  });
+  const degradedApps = checks.degraded;
   if (degradedApps.length > 0) {
     items.push({
       id: 'degraded-apps',
@@ -246,7 +233,10 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
   onOpenTailmesh,
 }) => {
   const privacy = usePrivacy();
+  const house = React.useContext(OldHouseContext);
   const [servicesDrawerOpen, setServicesDrawerOpen] = useState(false);
+  const [noteStraight, setNoteStraight] = useState(false);
+  const checks = useMemo(() => groupServiceChecks(apps, appHealth, containers), [apps, appHealth, containers]);
 
   const stats = useMemo(() => {
     const totalCores = servers.reduce((acc, s) => acc + s.specs.cores, 0);
@@ -257,46 +247,15 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
     let diskUsed = 0;
     let diskTotal = 0;
     for (const srv of servers) {
-      const t = hosts[srv.id];
-      const localDisks = (t?.disks || []).filter((d) => !d.isNetworkMount);
-      if (localDisks.length > 0) {
-        const seenFs = new Set<string>();
-        for (const d of localDisks) {
-          const key = `${srv.id}:${d.filesystem}:${d.totalGb}`;
-          if (seenFs.has(key)) continue;
-          seenFs.add(key);
-          diskUsed += d.usedGb;
-          diskTotal += d.totalGb;
-        }
-      } else if (t?.diskTotalGb !== undefined && t.diskUsedGb !== undefined) {
-        diskUsed += t.diskUsedGb;
-        diskTotal += t.diskTotalGb;
-      }
+      const disk = summarizeLocalDisks(hosts[srv.id]);
+      if (!disk) continue;
+      diskUsed += disk.used;
+      diskTotal += disk.total;
     }
 
     const diskPct = diskTotal > 0 ? Math.round((diskUsed / diskTotal) * 100) : null;
 
-    const killedMediaServers = new Set(
-      getMediaStackStates(containers)
-        .filter((s) => s.killed)
-        .map((s) => s.serverId),
-    );
-    const totalApps = apps.length;
-    const checked = apps.filter((a) => Boolean(appHealth[a.id]));
-    const reachable = apps.filter((a) => {
-      const h = appHealth[a.id];
-      if (!h) return false;
-      return h.reachable === true || h.state === 'healthy' || h.state === 'basic' || h.state === 'degraded';
-    });
-    const healthy = apps.filter((a) => appHealth[a.id]?.state === 'healthy');
-    const basic = apps.filter((a) => appHealth[a.id]?.state === 'basic');
-    const degraded = apps.filter((a) => appHealth[a.id]?.state === 'degraded');
-    const down = apps.filter((a) => {
-      if (isAppInKilledMediaStack(a, containers, killedMediaServers)) return false;
-      const h = appHealth[a.id];
-      return Boolean(h && (h.state === 'unreachable' || h.state === 'offline' || h.reachable === false));
-    });
-    const latencies = reachable
+    const latencies = checks.reachable
       .map((a) => appHealth[a.id]?.latencyMs)
       .filter((n): n is number => typeof n === 'number');
     const avgLatency =
@@ -313,31 +272,20 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
       reportingNodes: resources.reportingNodes,
       totalCores,
       avgCpu: resources.avgCpu,
-      memUsed: resources.reportingNodes > 0 ? resources.memUsedGb.toFixed(1) : '—',
+      memUsed: resources.memPct !== null ? resources.memUsedGb.toFixed(1) : '—',
       memTotal: resources.memTotalGb.toFixed(0),
       memPct: resources.memPct,
       diskUsed: Math.round(diskUsed),
       diskTotal: Math.round(diskTotal),
       diskPct,
-      totalApps,
-      checkedCount: checked.length,
-      reachableCount: reachable.length,
-      healthyCount: healthy.length,
-      basicCount: basic.length,
-      degradedCount: degraded.length,
-      downCount: down.length,
-      healthyList: healthy,
-      basicList: basic,
-      degradedList: degraded,
-      downList: down,
-      pendingList: apps.filter((a) => !appHealth[a.id]),
+      knownNodes: servers.filter((s) => hosts[s.id]).length,
       avgLatency,
       runningContainers,
       totalContainers: containers.length,
       meshOnline,
       meshTotal,
     };
-  }, [servers, hosts, containers, apps, appHealth, tailscalePeers]);
+  }, [servers, hosts, containers, checks, appHealth, tailscalePeers]);
 
   const attentionItems = useMemo(
     () =>
@@ -350,8 +298,8 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
         auditCriticalCount,
         auditWarningCount,
         redactHostName: (id, name) => privacy.redactHostName(id, name),
-      }),
-    [servers, hosts, containers, apps, appHealth, auditCriticalCount, auditWarningCount, privacy],
+      }, checks),
+    [servers, hosts, containers, apps, appHealth, checks, auditCriticalCount, auditWarningCount, privacy],
   );
 
   const handleAttentionClick = (item: ClusterAttentionItem) => {
@@ -380,10 +328,10 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
     <>
       <section
         aria-label="Cluster summary metrics"
-        className="border-y border-[var(--surface-border)] grid grid-cols-2 lg:grid-cols-4"
+        className="cluster-summary grid grid-cols-2 md:grid-cols-4 border-y border-[var(--surface-border)]"
       >
         {/* 1. Compute */}
-        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 border-r border-b lg:border-b-0 border-[var(--surface-border)] min-w-0">
+        <div className="cluster-metric border-r border-b md:border-b-0">
           <div className="flex items-center justify-between gap-1 text-xs ink-3">
             <span className="inline-flex items-center gap-1.5 font-medium truncate">
               <Cpu className="w-4 h-4 text-[#8ab4e8] shrink-0" />
@@ -403,142 +351,104 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
               {formatPercent(stats.avgCpu)}
             </span>
             <span className="text-xs ink-3 tabular-nums truncate">
-              {stats.onlineNodes}/{servers.length} up
+              {stats.knownNodes && stats.knownNodes === servers.length
+                ? `${stats.onlineNodes}/${servers.length} up`
+                : stats.knownNodes ? `${stats.knownNodes} reporting` : '—'}
             </span>
           </div>
-          <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06]">
-            <div
-              className="h-full w-full origin-left rounded-full bg-[#78a9e2] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
-              style={{ transform: `scaleX(${Math.max(0, Math.min(1, (stats.avgCpu ?? 0) / 100))})` }}
-            />
-          </div>
+          <ResourceMeter name="Compute" percent={stats.avgCpu} houseVariant="furnace" track="h-[2px] w-full bg-white/[0.06]" color="#78a9e2" />
         </div>
 
         {/* 2. Memory */}
-        <div
-          title={`${stats.runningContainers}/${stats.totalContainers} containers running across cluster`}
-          className="p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 border-b lg:border-b-0 lg:border-r border-[var(--surface-border)] min-w-0"
-        >
+        <div className="cluster-metric border-b md:border-b-0 md:border-r">
           <div className="flex items-center justify-between gap-1 text-xs ink-3">
             <span className="inline-flex items-center gap-1.5 font-medium truncate">
               <MemoryStick className="w-4 h-4 text-[#7ac4a5] shrink-0" />
               Memory
             </span>
-            <span className="font-mono tabular-nums shrink-0">{formatPercent(stats.memPct)}</span>
           </div>
           <div className="flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-x-1.5 gap-y-0.5 min-w-0">
             <span className="text-2xl font-semibold tracking-tight ink-1 tabular-nums whitespace-nowrap">
-              {stats.memUsed}
-              {stats.reportingNodes > 0 && (
-                <span className="ml-0.5 text-xs font-normal ink-3">/{stats.memTotal}G</span>
-              )}
+              {formatPercent(stats.memPct)}
             </span>
-            <span className="text-xs ink-3 tabular-nums shrink-0">
-              {stats.runningContainers}/{stats.totalContainers} ct
-            </span>
+            {stats.memPct !== null && (
+              <span className="text-xs ink-3 tabular-nums">{stats.memUsed}/{stats.memTotal}G</span>
+            )}
           </div>
-          <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06]">
-            <div
-              className="h-full w-full origin-left rounded-full bg-[#68b897] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
-              style={{ transform: `scaleX(${Math.max(0, Math.min(1, (stats.memPct ?? 0) / 100))})` }}
-            />
-          </div>
+          <ResourceMeter name="Memory" percent={stats.memPct} houseVariant="icebox" track="h-[2px] w-full bg-white/[0.06]" color="#68b897" />
         </div>
 
         {/* 3. Storage */}
         <button
           type="button"
           onClick={() => onNavigateServers()}
-          className="p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 text-left border-r border-[var(--surface-border)] hover:bg-white/[0.025] transition-colors duration-150 cursor-pointer min-w-0"
+          className="cluster-metric border-r"
         >
           <div className="flex items-center justify-between w-full gap-1 text-xs ink-3">
             <span className="inline-flex items-center gap-1.5 font-medium truncate">
               <HardDrive className="w-4 h-4 text-[#dda171] shrink-0" />
               Storage
             </span>
-            <span className="font-mono tabular-nums shrink-0">{formatPercent(stats.diskPct)}</span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
           </div>
           <div className="flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-x-1.5 gap-y-0.5 w-full min-w-0">
             <span className="text-2xl font-semibold tracking-tight ink-1 tabular-nums whitespace-nowrap">
-              {stats.diskUsed}
-              <span className="ml-0.5 text-xs font-normal ink-3">
-                /{stats.diskTotal}
-                <span className="hidden sm:inline"> GB</span>
-                <span className="sm:hidden">G</span>
-              </span>
+              {formatPercent(stats.diskPct)}
             </span>
-            <span className="text-xs ink-3 inline-flex items-center gap-0.5 shrink-0">
-              Disks <ArrowRight className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-            </span>
+            {stats.diskPct !== null && (
+              <span className="text-xs ink-3 tabular-nums">{stats.diskUsed}/{stats.diskTotal}G</span>
+            )}
           </div>
-          <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06]">
-            <div
-              className="h-full w-full origin-left rounded-full bg-[#cf9260] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
-              style={{ transform: `scaleX(${Math.max(0, Math.min(1, (stats.diskPct ?? 0) / 100))})` }}
-            />
-          </div>
+          <ResourceMeter name="Storage" percent={stats.diskPct} houseVariant="tank" track="h-[2px] w-full bg-white/[0.06]" color="#cf9260" />
         </button>
 
         {/* 4. Services */}
         <button
           type="button"
           onClick={() => setServicesDrawerOpen(true)}
-          title={`Inspect ${stats.reachableCount}/${stats.totalApps} reachable services`}
-          className="p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 text-left hover:bg-white/[0.025] transition-colors duration-150 cursor-pointer min-w-0"
+          title={stats.avgLatency === null ? 'Inspect service checks' : `Average response ${stats.avgLatency}ms`}
+          className="cluster-metric"
         >
           <div className="flex items-center justify-between w-full gap-1 text-xs ink-3">
             <span className="inline-flex items-center gap-1.5 font-medium truncate">
               <Activity className="w-4 h-4 text-[#a1a6e3] shrink-0" />
               Services
             </span>
-            <span className="font-mono tabular-nums shrink-0">
-              {stats.avgLatency !== null ? `${stats.avgLatency}ms` : '—'}
-            </span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
           </div>
           <div className="flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-x-1.5 gap-y-0.5 w-full min-w-0">
             <span className="text-2xl font-semibold tracking-tight ink-1 tabular-nums whitespace-nowrap">
-              {stats.checkedCount > 0 ? stats.reachableCount : '—'}
-              <span className="text-xs font-normal ink-3">/{stats.totalApps}</span>
+              {checks.checked ? checks.reachable.length : '—'}
+              {apps.length > 0 && <span className="text-sm font-normal ink-3">/{apps.length}</span>}
             </span>
             <span
               className={`text-xs inline-flex items-center gap-0.5 truncate ${
-                stats.downCount > 0
+                checks.down.length > 0
                   ? 'text-rose-300'
-                  : stats.degradedCount > 0
+                  : checks.degraded.length > 0
                     ? 'text-amber-300'
                     : 'ink-3'
               }`}
             >
               <span className="truncate">
-                {stats.downCount > 0
-                  ? `${stats.downCount} down`
-                  : stats.degradedCount > 0
-                    ? `${stats.degradedCount} degraded`
-                    : 'All healthy'}
+                {checks.down.length ? `${checks.down.length} down`
+                  : checks.degraded.length ? `${checks.degraded.length} degraded`
+                  : checks.pending.length ? `${checks.pending.length} pending`
+                  : checks.standby.length ? `${checks.standby.length} standby`
+                  : apps.length ? 'Reachable' : 'No apps'}
               </span>
-              <ArrowRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
             </span>
           </div>
-          <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06]">
-            <div
-              className="h-full w-full origin-left rounded-full bg-[#9298dc] motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
-              style={{
-                transform: `scaleX(${
-                  stats.totalApps > 0 && stats.checkedCount > 0
-                    ? Math.max(0, Math.min(1, stats.reachableCount / stats.totalApps))
-                    : 1
-                })`,
-              }}
-            />
-          </div>
+          <ResourceMeter name="Reachability" percent={checks.checked ? checks.reachable.length * 100 / apps.length : null}
+            houseVariant="lanterns" track="h-[2px] w-full bg-white/[0.06]" color="#9298dc" />
         </button>
 
         {/* Unified Cluster Attention Triage + Tailmesh Link Strip */}
         <div
           aria-label="Cluster attention"
-          className="col-span-2 lg:col-span-4 border-t border-[var(--surface-border)] p-3 sm:px-4 sm:py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-2 text-xs"
+          className="col-span-full border-t border-[var(--surface-border)] py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs"
         >
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
             {attentionItems.length > 0 ? (
               <>
                 {attentionItems.map((item) => (
@@ -546,7 +456,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleAttentionClick(item)}
-                    className={`inline-flex min-h-[40px] sm:min-h-0 w-full sm:w-auto items-center justify-between sm:justify-start gap-2 sm:gap-1.5 rounded-full border px-3.5 py-2 sm:px-2.5 sm:py-1 text-[13px] sm:text-[11px] font-medium transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:brightness-110 motion-safe:active:scale-[0.98] cursor-pointer ${
+                    className={`inline-flex max-w-full min-h-10 sm:min-h-8 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-transform motion-safe:active:scale-[0.98] cursor-pointer ${
                       item.tone === 'critical' ? 'pill-err' : 'pill-warn'
                     }`}
                   >
@@ -558,32 +468,57 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
                   </button>
                 ))}
               </>
+            ) : stats.reportingNodes < servers.length || checks.pending.length > 0 ? (
+              house ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playHouseSound('note');
+                    setNoteStraight((v) => !v);
+                  }}
+                  className={`house-sticky house-sticky-btn${noteStraight ? ' house-sticky-flat' : ''}`}
+                >
+                  Some checks are still pending or unavailable
+                </button>
+              ) : <span className="ink-2">Some checks are still pending or unavailable</span>
             ) : (
+              house ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playHouseSound('note');
+                    setNoteStraight((v) => !v);
+                  }}
+                  className={`house-sticky house-sticky-btn${noteStraight ? ' house-sticky-flat' : ''}`}
+                >
+                  All quiet — no active alerts
+                </button>
+              ) : (
               <span className="inline-flex items-center gap-1.5 ink-3">
                 <CheckCircle2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400 shrink-0" />
-                <span>
-                  All {servers.length} {servers.length === 1 ? 'node' : 'nodes'}, {stats.totalApps}{' '}
-                  {stats.totalApps === 1 ? 'service' : 'services'}, and {stats.totalContainers}{' '}
-                  {stats.totalContainers === 1 ? 'container' : 'containers'} healthy
-                </span>
+                No active alerts
               </span>
+              )
             )}
           </div>
 
-          {stats.meshTotal > 0 && onOpenTailmesh && (
-            <button
-              type="button"
-              onClick={onOpenTailmesh}
-              title={`Tailnet peers online (${stats.meshOnline} of ${stats.meshTotal}, including self)`}
-              className="inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 self-start lg:self-auto rounded-full sm:rounded-none border border-[var(--surface-border)] sm:border-0 bg-white/[0.04] sm:bg-transparent px-3 sm:px-0 py-1.5 sm:py-0.5 font-mono text-xs ink-2 hover:ink-1 cursor-pointer transition shrink-0"
-            >
-              <Network className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400 shrink-0" />
-              <span>
-                Tailnet {stats.meshOnline}/{stats.meshTotal} online
-              </span>
-              <ArrowRight className="w-4 h-4 sm:w-3 sm:h-3 ink-3 shrink-0" />
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 ink-2 tabular-nums">
+            {stats.totalContainers > 0 && (
+              <span>{stats.runningContainers}/{stats.totalContainers} containers running</span>
+            )}
+            {stats.meshTotal > 0 && onOpenTailmesh && (
+              <button
+                type="button"
+                onClick={onOpenTailmesh}
+                title={`Tailnet peers online (${stats.meshOnline} of ${stats.meshTotal}, including self)`}
+                className="inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 self-start lg:self-auto rounded-full sm:rounded-none border border-[var(--surface-border)] sm:border-0 bg-white/[0.04] sm:bg-transparent px-3 sm:px-0 py-1.5 sm:py-0.5 font-mono text-xs ink-2 hover:ink-1 cursor-pointer transition shrink-0"
+              >
+                <Network className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400 shrink-0" />
+                <span>Tailnet {stats.meshOnline}/{stats.meshTotal} online</span>
+                <ArrowRight className="w-4 h-4 sm:w-3 sm:h-3 ink-3 shrink-0" />
+              </button>
+            )}
+          </div>
         </div>
       </section>
 
@@ -591,7 +526,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
         open={servicesDrawerOpen}
         onClose={() => setServicesDrawerOpen(false)}
         title="Service Reachability"
-        subtitle={`${stats.reachableCount}/${stats.totalApps} reachable · ${stats.healthyCount} healthy · ${stats.basicCount} basic · ${stats.degradedCount} degraded · ${stats.downCount} down`}
+        subtitle={apps.length ? `${checks.reachable.length}/${apps.length} reachable · ${checks.checked} checked` : 'No services configured'}
         footer={
           <button
             type="button"
@@ -606,11 +541,12 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
         }
       >
         {[
-          { label: 'Unreachable / Offline', items: stats.downList, dot: 'bg-rose-400' },
-          { label: 'Degraded · Telemetry Error', items: stats.degradedList, dot: 'bg-amber-400' },
-          { label: 'Healthy · Basic Probe (No API)', items: stats.basicList, dot: 'bg-emerald-400' },
-          { label: 'Healthy · Full Telemetry', items: stats.healthyList, dot: 'bg-emerald-400' },
-          { label: 'Pending First Check', items: stats.pendingList, dot: 'bg-zinc-500' },
+          { label: 'Unreachable / Offline', items: checks.down, dot: 'bg-rose-400' },
+          { label: 'Degraded · Telemetry Error', items: checks.degraded, dot: 'bg-amber-400' },
+          { label: 'Healthy · Basic Probe (No API)', items: checks.basic, dot: 'bg-emerald-400' },
+          { label: 'Healthy · Full Telemetry', items: checks.healthy, dot: 'bg-emerald-400' },
+          { label: 'Pending First Check', items: checks.pending, dot: 'bg-zinc-500' },
+          { label: 'Standby', items: checks.standby, dot: 'bg-zinc-500' },
         ]
           .filter((g) => g.items.length > 0)
           .map((group) => (
@@ -632,7 +568,7 @@ export const OverviewClusterStrip: React.FC<OverviewClusterStripProps> = ({
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span className={`h-2 w-2 shrink-0 rounded-full ${group.dot}`} />
                         <div className="min-w-0">
-                          <div className="truncate text-sm sm:text-xs font-semibold ink-1">{app.name}</div>
+                          <div className="truncate text-sm sm:text-xs font-semibold ink-1">{privacy.redactText(app.name)}</div>
                           <div className="truncate text-xs ink-3">
                             {privacy.redactHostName(app.serverId, app.serverId)} ·{' '}
                             {privacy.redactText(h?.reason || 'Pending check')}

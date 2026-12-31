@@ -284,8 +284,30 @@ export function isAppInKilledMediaStack(
   killedServerIds: ReadonlySet<string>,
 ): boolean {
   if (!app.containerName || killedServerIds.size === 0) return false;
+  const name = app.containerName.trim().toLowerCase();
   const linked = containers.find(
-    (c) => c.serverId === app.serverId && c.name === app.containerName,
+    (c) => c.serverId === app.serverId && c.name.trim().toLowerCase() === name,
   );
   return isKilledMediaStackContainer(linked, killedServerIds);
+}
+
+/** Keep the directory, overview and reachability drawer on the same probe counts. */
+export function groupServiceChecks(
+  apps: AppConfig[],
+  appHealth: Record<string, AppHealthStatus>,
+  containers: ContainerInfo[],
+) {
+  const stopped = new Set(getMediaStackStates(containers).filter((s) => s.killed).map((s) => s.serverId));
+  const groups: Record<'healthy' | 'basic' | 'degraded' | 'down' | 'pending' | 'standby', AppConfig[]> = {
+    healthy: [], basic: [], degraded: [], down: [], pending: [], standby: [],
+  };
+  for (const app of apps) {
+    const check = appHealth[app.id];
+    if (isAppInKilledMediaStack(app, containers, stopped)) groups.standby.push(app);
+    else if (!check) groups.pending.push(app);
+    else if (check.state === 'offline' || check.state === 'unreachable' || check.reachable === false) groups.down.push(app);
+    else groups[check.state].push(app);
+  }
+  const reachable = [...groups.healthy, ...groups.basic, ...groups.degraded];
+  return { ...groups, reachable, checked: reachable.length + groups.down.length };
 }

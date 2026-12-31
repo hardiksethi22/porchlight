@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { ChevronDown, ChevronRight, Clock, History, Minus, Plus } from 'lucide-react';
 import type { AuditHistoryEntry } from '../../../../shared/types';
 import { usePrivacy } from '../../utils/privacy';
+import { OldHouseContext } from '../CozyBackdrop';
+import { DonutRing } from '../ChartPrimitives';
 
 interface AuditHistoryPanelProps {
   history: AuditHistoryEntry[];
@@ -9,6 +11,7 @@ interface AuditHistoryPanelProps {
 
 export const AuditHistoryPanel: React.FC<AuditHistoryPanelProps> = ({ history }) => {
   const privacy = usePrivacy();
+  const house = React.useContext(OldHouseContext);
   const [panelOpen, setPanelOpen] = useState(false);
   const [expandedRunId, setExpandedRunId] = useState<string | null>(history[0]?.runId ?? null);
 
@@ -164,15 +167,16 @@ export const AuditHistoryPanel: React.FC<AuditHistoryPanelProps> = ({ history })
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2.5 sm:justify-end">
-                    {/* Stacked Mini Bar */}
-                    <div
+                    {house ? (
+                      <DonutRing label="Passed or accepted" percent={entry.counts.total ? passPct : null} stroke="#68b897" />
+                    ) : <div
                       className="flex h-2 w-28 overflow-hidden rounded-full bg-white/[0.08]"
                       title={`Critical ${entry.counts.crit} · Warn ${entry.counts.warn} · Pass/Accepted ${entry.counts.pass + entry.counts.accepted}`}
                     >
                       {critPct > 0 && <div className="bg-rose-500 h-full" style={{ width: `${critPct}%` }} />}
                       {warnPct > 0 && <div className="bg-amber-400 h-full" style={{ width: `${warnPct}%` }} />}
                       {passPct > 0 && <div className="bg-emerald-400 h-full" style={{ width: `${passPct}%` }} />}
-                    </div>
+                    </div>}
 
                     <div className="flex items-center gap-2 font-mono text-xs sm:text-[11px]">
                       <span className={entry.counts.crit > 0 ? 'text-rose-300 font-semibold' : 'ink-3'}>

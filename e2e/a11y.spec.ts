@@ -38,17 +38,27 @@ async function settle(page: Page) {
   await page.waitForTimeout(750);
 }
 
-for (const { name, hash } of [
+for (const { name, hash, theme } of [
   { name: 'overview', hash: '' },
+  { name: 'old house', hash: '', theme: 'old-house' },
+  { name: 'old house diary', hash: '#/apps', theme: 'old-house' },
+  { name: 'old house gazette', hash: '#/notifications', theme: 'old-house' },
+  { name: 'old house exchange', hash: '#/tailmesh', theme: 'old-house' },
   { name: 'apps', hash: '#/apps' },
   { name: 'tailmesh', hash: '#/tailmesh' },
+  { name: 'tailmesh in Frost White', hash: '#/tailmesh', theme: 'white' },
+  { name: 'notifications', hash: '#/notifications' },
   { name: 'audit', hash: '#/audit' },
   { name: 'servers', hash: '#/servers' },
   { name: 'files', hash: '#/files' },
 ]) {
   test(`no critical or serious axe violations: ${name}`, async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    if (theme) {
+      await page.addInitScript((theme) => localStorage.setItem('homelab_appearance_v1', JSON.stringify({ theme })), theme);
+    }
     await page.goto(`/${hash}`);
+    if (theme) await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await settle(page);
     expect(await scan(page, testInfo)).toEqual([]);
   });

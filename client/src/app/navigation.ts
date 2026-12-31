@@ -56,3 +56,8 @@ export const MOBILE_PAGE_TITLES: Record<NavPage, string> = {
   files: 'Files',
   terminals: 'Terminals',
 };
+
+export function pageTitle(page: NavPage, readOnly: boolean, mobile = false): string {
+  if (page === 'terminals' && readOnly) return 'Logs';
+  return mobile ? MOBILE_PAGE_TITLES[page] : PAGE_TITLES[page];
+}

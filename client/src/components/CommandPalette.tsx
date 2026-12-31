@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { toSafeHref } from '../../../shared/url';
 import {
@@ -26,6 +26,7 @@ import type {
 } from '../../../shared/types';
 import type { NavPage } from '../app/navigation';
 import { usePrivacy } from '../utils/privacy';
+import { showModal } from '../utils/modal';
 import type { CanonicalBackdropTheme } from './CozyBackdrop';
 import { THEME_OPTIONS } from './SettingsModal';
 
@@ -111,23 +112,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 }) => {
   const privacy = usePrivacy();
   const [query, setQuery] = useState('');
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) {
       setQuery('');
-      setSelectedIndex(0);
-      return;
+      setSelectedId(null);
     }
-    const onEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onEsc);
-    return () => window.removeEventListener('keydown', onEsc);
-  }, [open, onClose]);
+  }, [open]);
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -149,7 +142,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       { id: 'servers', label: 'Nodes & Disks', desc: 'Storage health & Docker containers' },
       { id: 'jobs', label: 'Jobs', desc: 'Scheduled systemd timers & cron jobs across servers' },
       { id: 'files', label: 'Files', desc: 'Browse server filesystems & configs' },
-      { id: 'terminals', label: 'Terminals', desc: 'Full-page SSH & logs workspace' },
+      { id: 'terminals', label: readOnly ? 'Logs' : 'Terminals', desc: readOnly ? 'View container logs' : 'Full-page SSH & logs workspace' },
     ];
 
     list.push(
@@ -445,7 +438,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
     containers.forEach((c) => {
       list.push({
-        id: `logs-${c.id}`,
+        id: `logs-${c.serverId}-${c.id}`,
         kind: 'logs',
         title: `Logs: ${c.name}`,
         subtitle: `${privacy.redactHostName(c.serverId, c.serverId)} · ${privacy.redactText(c.image)}`,
@@ -457,7 +450,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       if (onControlContainer && !readOnly) {
         const running = c.state === 'running';
         list.push({
-          id: `ctl-${c.id}`,
+          id: `${running ? 'stop' : 'start'}-${c.serverId}-${c.id}`,
           kind: 'logs',
           title: `${running ? 'Stop' : 'Start'} container: ${c.name}`,
           subtitle: `${privacy.redactHostName(c.serverId, c.serverId)} · ${c.state}`,
@@ -533,44 +526,58 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     onClose,
   ]);
 
+  // A live update must never put a different action under Enter.
+  const firstId = items[0]?.id;
   useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
+    if (open && selectedId === null && firstId) setSelectedId(firstId);
+  }, [open, firstId, selectedId]);
+  const activeIndex = items.findIndex(item => item.id === (selectedId ?? firstId));
+  useEffect(() => {
+    selectedRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex, query]);
 
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/60 backdrop-blur-xs pt-0 sm:pt-20 px-0 sm:px-4"
+    <dialog
+      ref={showModal}
+      className="workspace-modal flex items-start justify-center sm:pt-[min(12dvh,6rem)] sm:px-4"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
+      onCancel={onClose}
       aria-label="Command palette"
     >
       <div
-        className="liquid-glass w-full max-w-xl overflow-hidden rounded-b-3xl sm:rounded-3xl pt-[env(safe-area-inset-top,0px)] sm:pt-0 shadow-2xl"
+        className="glass-popover animate-modal-in flex flex-col max-h-[90dvh] w-full max-w-xl overflow-hidden rounded-b-2xl sm:rounded-2xl pt-[env(safe-area-inset-top,0px)] sm:pt-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 sm:gap-2.5 border-b border-white/10 px-4 py-3.5 sm:py-3">
           <Search className="w-5 h-5 sm:w-4 sm:h-4 ink-2 shrink-0" />
           <input
             type="text"
-            autoFocus
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="command-results"
+            aria-autocomplete="list"
+            aria-activedescendant={activeIndex >= 0 ? `command-${activeIndex}` : undefined}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedId(null);
+            }}
             onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing || !items.length) return;
               if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                setSelectedIndex((i) => Math.min(items.length - 1, i + 1));
+                setSelectedId(items[Math.min(items.length - 1, activeIndex + 1)].id);
               } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                setSelectedIndex((i) => Math.max(0, i - 1));
-              } else if (e.key === 'Enter' && items[selectedIndex]) {
+                setSelectedId(items[Math.max(0, activeIndex - 1)].id);
+              } else if (e.key === 'Enter') {
                 e.preventDefault();
-                items[selectedIndex].onRun();
+                items[activeIndex]?.onRun();
               }
             }}
-            placeholder="Jump to view, flow, SSH, app, theme..."
+            placeholder="Search views, apps and actions"
             aria-label="Search commands and destinations"
             className="w-full bg-transparent text-base sm:text-sm ink-1 placeholder:text-zinc-500 focus:outline-none"
           />
@@ -584,18 +591,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           </button>
         </div>
 
-        <div className="scroll-pane max-h-[65dvh] sm:max-h-80 overflow-y-auto p-2 space-y-1">
-          {items.length === 0 ? (
-            <div className="p-6 text-center text-sm sm:text-xs ink-3">No matching views, flows, apps, or logs</div>
-          ) : (
-            items.map((item, idx) => (
+        {items.length === 0 && (
+          <div role="status" className="p-6 text-center text-sm ink-2">No matches. Try a different name or action.</div>
+        )}
+        {items.length > 0 && activeIndex < 0 && (
+          <div role="status" className="p-3 text-sm ink-2">Results changed. Choose a command to continue.</div>
+        )}
+        <div id="command-results" role="listbox" aria-label="Results" className="scroll-pane min-h-0 max-h-[65dvh] sm:max-h-96 overflow-y-auto p-2 space-y-1">
+          {items.map((item, idx) => (
               <button
                 key={item.id}
+                id={`command-${idx}`}
+                role="option"
+                aria-selected={idx === activeIndex}
+                tabIndex={-1}
+                ref={idx === activeIndex ? selectedRef : null}
                 type="button"
-                onMouseEnter={() => setSelectedIndex(idx)}
+                onMouseMove={() => setSelectedId(item.id)}
                 onClick={item.onRun}
-                className={`flex min-h-[52px] sm:min-h-0 w-full items-center justify-between gap-3 rounded-2xl px-3.5 sm:px-3 py-2.5 sm:py-2 text-left transition cursor-pointer border ${
-                  idx === selectedIndex ? 'bg-white/[0.08] border-white/15' : 'border-transparent hover:bg-white/[0.04]'
+                className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                  idx === activeIndex ? 'workspace-nav-active' : 'hover:bg-[var(--surface-chip)]'
                 }`}
               >
                 <div className="flex items-center gap-3 sm:gap-2.5 min-w-0">
@@ -625,19 +640,21 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     <ExternalLink className="w-5 h-5 sm:w-4 sm:h-4 text-zinc-300 shrink-0" />
                   )}
                   <div className="min-w-0">
-                    <div className="truncate text-sm sm:text-xs font-semibold ink-1">{item.title}</div>
-                    <div className="truncate text-xs sm:text-[11px] ink-3 font-mono">{item.subtitle}</div>
+                    <div className="truncate text-sm font-medium ink-1">{item.title}</div>
+                    <div className="truncate text-xs ink-2">{item.subtitle}</div>
                   </div>
                 </div>
-                <span className="surface-chip rounded-lg px-2 py-0.5 text-xs sm:text-[11px] uppercase ink-2 shrink-0">
+                <span className="hidden sm:block text-[11px] uppercase tracking-wide ink-2 shrink-0">
                   {item.kind}
                 </span>
               </button>
-            ))
-          )}
+            ))}
+        </div>
+        <div aria-hidden="true" className="hidden sm:flex items-center gap-4 px-5 py-3 border-t border-[var(--surface-border)] text-xs ink-2">
+          <span>↑ ↓ Move</span><span>Enter to open</span><span className="ml-auto">Esc to close</span>
         </div>
       </div>
-    </div>,
+    </dialog>,
     document.body,
   );
 };

@@ -5,8 +5,8 @@
 //   npm run build && npm run screenshots
 //
 // Starts its own demo server from config/config.example.yaml on SCREENSHOT_PORT
-// (default 3940) with a throwaway data directory, captures each view at 1440×900
-// in Chromium, then stops the server.
+// (default 3940) with a throwaway data directory, captures the desktop and mobile
+// views in Chromium, then stops the server.
 /* global fetch, setTimeout -- Node 20+ globals */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -18,6 +18,7 @@ const PORT = Number(process.env.SCREENSHOT_PORT || 3940);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const OUT_DIR = 'docs/screenshots';
 const VIEWS = ['overview', 'apps', 'flows', 'tailmesh', 'audit', 'servers', 'jobs'];
+const MOBILE_VIEWS = ['overview', 'apps', 'tailmesh', 'notifications'];
 const SETTLE_MS = 3000;
 
 if (!fs.existsSync('dist/server/server/index.js')) {
@@ -62,20 +63,43 @@ let browser;
 try {
   await waitForHealth();
   browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const errors = [];
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(msg.text());
-  });
-  page.on('pageerror', (err) => errors.push(err.message));
+  for (const { mobile, house, views } of [
+    { mobile: false, house: false, views: VIEWS },
+    { mobile: true, house: false, views: MOBILE_VIEWS },
+    { mobile: false, house: true, views: ['overview', 'tailmesh'] },
+    { mobile: true, house: true, views: ['overview'] },
+  ]) {
+    const page = await browser.newPage({
+      viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+      isMobile: mobile,
+      hasTouch: mobile,
+      deviceScaleFactor: mobile ? 2 : 1,
+      reducedMotion: 'reduce',
+    });
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+    page.on('pageerror', (err) => errors.push(err.message));
 
-  for (const view of VIEWS) {
-    await page.goto(`${BASE_URL}/#${view}`);
-    await page.locator('[data-stream-state="live"]').first().waitFor();
-    await page.waitForTimeout(SETTLE_MS);
-    const file = path.join(OUT_DIR, `${view}.png`);
-    await page.screenshot({ path: file });
-    console.log(`captured ${file}`);
+    if (house) {
+      await page.addInitScript(() => globalThis.localStorage.setItem('homelab_appearance_v1', JSON.stringify({ theme: 'old-house' })));
+    }
+    for (const view of views) {
+      await page.goto(`${BASE_URL}/#${view}`);
+      // The rail with the stream indicator is hidden on phones.
+      await page.locator('[data-stream-state="live"]').first().waitFor({ state: 'attached' });
+      if (house && view === 'overview') {
+        const door = page.getByRole('button', { name: 'Front door' });
+        await door.waitFor();
+        if (mobile) await door.click();
+      }
+      await page.waitForTimeout(SETTLE_MS);
+      const file = path.join(OUT_DIR, `${mobile ? 'mobile-' : ''}${house ? 'old-house-' : ''}${view}.png`);
+      await page.screenshot({ path: file });
+      console.log(`captured ${file}`);
+    }
+    await page.close();
   }
   if (errors.length > 0) {
     throw new Error(`console errors while capturing:\n${errors.join('\n')}`);

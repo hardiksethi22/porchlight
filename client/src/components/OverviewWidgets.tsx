@@ -45,12 +45,12 @@ import type {
 } from '../../../shared/types';
 import { describeCronSchedule } from '../../../shared/jobs';
 import { BrandMark } from './AppIcon';
-import { DonutRing, MultiAreaChart } from './ChartPrimitives';
+import { DonutRing, MultiAreaChart, ResourceMeter } from './ChartPrimitives';
 import { DetailSideCard } from './DetailSideCard';
 import { GlassSelect } from './GlassSelect';
 import { formatMemoryMb } from '../utils/format';
 import { formatRelativeTimestamp, getServiceHealthPresentation } from '../utils/health';
-import { formatPercent } from '../utils/hostMetrics';
+import { formatPercent, hasLiveHostMetrics, summarizeLocalDisks } from '../utils/hostMetrics';
 import { usePrivacy } from '../utils/privacy';
 
 export type { DashboardWidgetConfig, WidgetKind, WidgetSize };
@@ -245,7 +245,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [newLayoutName, setNewLayoutName] = useState('');
   const [selectedAppId, setSelectedAppId] = useState<string>('');
-  const [jobsSnap, setJobsSnap] = useState<JobsSnapshot | null>(null);
+  const [jobsSnap, setJobsSnap] = useState<JobsSnapshot | 'loading' | 'unavailable'>('loading');
   const [tailmeshSnap, setTailmeshSnap] = useState<TailmeshSnapshot | null>(null);
   const [auditSnap, setAuditSnap] = useState<AuditRunResult | null>(null);
   const [notifSnap, setNotifSnap] = useState<NotificationsSnapshot | null>(null);
@@ -352,21 +352,20 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
   useEffect(() => {
     if (!hasJobsWidget) return;
     let cancelled = false;
-    if (staticMode) {
-      void import('../utils/staticDemo').then(({ buildStaticDemoJobsSnapshot, STATIC_DEMO_CONFIG }) => {
-        if (!cancelled) setJobsSnap(buildStaticDemoJobsSnapshot({ ...STATIC_DEMO_CONFIG, servers }));
-      });
-      return () => {
-        cancelled = true;
-      };
-    }
-    const qs = demoMode ? '?demo=1' : '';
-    void fetch(`/api/jobs${qs}`)
-      .then((r) => (r.ok ? (r.json() as Promise<JobsSnapshot>) : null))
-      .then((data) => {
-        if (!cancelled && data) setJobsSnap(data);
-      })
-      .catch(() => {});
+    const loadJobs = async (): Promise<JobsSnapshot> => {
+      if (staticMode) {
+        const { buildStaticDemoJobsSnapshot, STATIC_DEMO_CONFIG } = await import('../utils/staticDemo');
+        return buildStaticDemoJobsSnapshot({ ...STATIC_DEMO_CONFIG, servers });
+      }
+      const response = await fetch(`/api/jobs${demoMode ? '?demo=1' : ''}`);
+      if (!response.ok) throw new Error(`Jobs request failed (${response.status})`);
+      return response.json();
+    };
+    setJobsSnap('loading');
+    void loadJobs().then(
+      (data) => { if (!cancelled) setJobsSnap(data); },
+      () => { if (!cancelled) setJobsSnap('unavailable'); },
+    );
     return () => {
       cancelled = true;
     };
@@ -474,10 +473,9 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
   const storageRows = useMemo(() => {
     return servers
       .map((s) => {
-        const local = (hosts[s.id]?.disks || []).filter((d) => !d.isNetworkMount);
-        const used = local.reduce((acc, d) => acc + d.usedGb, 0) || hosts[s.id]?.diskUsedGb || 0;
-        const total = local.reduce((acc, d) => acc + d.totalGb, 0) || hosts[s.id]?.diskTotalGb || 0;
-        if (total <= 0) return null;
+        const disk = summarizeLocalDisks(hosts[s.id]);
+        if (!disk) return null;
+        const { used, total } = disk;
         return {
           id: s.id,
           name: privacy.redactHostName(s.id, s.name),
@@ -769,12 +767,8 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                       <span className="truncate font-medium ink-1 group-hover:underline">{c.name}</span>
                       <span className="font-mono text-xs sm:text-[11px] ink-2 tabular-nums shrink-0">{formatMemoryMb(mem)}</span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
-                      <div
-                        className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#5a8de0] to-[#7ac4a5] motion-safe:transition-transform motion-safe:duration-200"
-                        style={{ transform: `scaleX(${Math.max(0, Math.min(1, pct / 100))})` }}
-                      />
-                    </div>
+                    <ResourceMeter name="Relative memory" percent={pct} houseVariant="bar" track="h-1.5 w-full bg-white/[0.07]"
+                      color="#73a99c" fill="bg-gradient-to-r from-[#5a8de0] to-[#7ac4a5]" />
                   </div>
                 </button>
               );
@@ -825,13 +819,13 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                     <div className="min-w-0">
                       <span className="block text-xs ink-3">CPU</span>
                       <span className="block font-mono text-[13px] font-semibold ink-1 tabular-nums">
-                        {online ? formatPercent(t?.cpuPercent) : '—'}
+                        {hasLiveHostMetrics(t) ? formatPercent(t.cpuPercent) : '—'}
                       </span>
                     </div>
                     <div className="min-w-0">
                       <span className="block text-xs ink-3">RAM</span>
                       <span className="block font-mono text-[13px] font-semibold ink-1 tabular-nums">
-                        {online ? formatPercent(t?.memoryPercent) : '—'}
+                        {hasLiveHostMetrics(t) ? formatPercent(t.memoryPercent) : '—'}
                       </span>
                     </div>
                     <div className="min-w-0">
@@ -874,8 +868,8 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                         <span className={`inline-block mr-2 h-1.5 w-1.5 rounded-full ${online ? 'bg-emerald-400' : 'bg-rose-400'}`} />
                         {privacy.redactHostName(s.id, s.name)}
                       </td>
-                      <td className="py-2 px-2 text-right ink-2">{online ? formatPercent(t?.cpuPercent) : '—'}</td>
-                      <td className="py-2 px-2 text-right ink-2">{online ? formatPercent(t?.memoryPercent) : '—'}</td>
+                      <td className="py-2 px-2 text-right ink-2">{hasLiveHostMetrics(t) ? formatPercent(t.cpuPercent) : '—'}</td>
+                      <td className="py-2 px-2 text-right ink-2">{hasLiveHostMetrics(t) ? formatPercent(t.memoryPercent) : '—'}</td>
                       <td className="py-2 px-2 text-right ink-2">{online && t?.diskPercent !== undefined ? `${Math.round(t.diskPercent)}%` : '—'}</td>
                       <td className="py-2 px-2 text-right ink-2">{t?.temperatureC !== undefined ? `${Math.round(t.temperatureC)}°C` : '—'}</td>
                       <td className="py-2 pl-2 text-right ink-3">{online ? t?.uptime || '—' : 'offline'}</td>
@@ -1088,6 +1082,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
             </button>
           </div>
           <div className="space-y-2.5">
+            {storageRows.length === 0 && <p className="py-4 text-sm ink-3">No local disk readings.</p>}
             {storageRows.map((row) => (
               <div key={row.id} className="space-y-1">
                 <div className="flex items-center justify-between text-[13px] sm:text-xs gap-2">
@@ -1096,14 +1091,9 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
                     {row.used}/{row.total} GB · {row.pct}%
                   </span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
-                  <div
-                    className={`h-full w-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-200 ${
-                      row.pct >= 88 ? 'bg-rose-400' : row.pct >= 75 ? 'bg-amber-400' : 'bg-[#cf9260]'
-                    }`}
-                    style={{ transform: `scaleX(${Math.max(0, Math.min(1, row.pct / 100))})` }}
-                  />
-                </div>
+                <ResourceMeter name="Disk" percent={row.pct} houseVariant="bar" track="h-1.5 w-full bg-white/[0.07]"
+                  color={row.pct >= 88 ? '#cf6252' : row.pct >= 75 ? '#d99848' : '#6ea8a1'}
+                  fill={row.pct >= 88 ? 'bg-rose-400' : row.pct >= 75 ? 'bg-amber-400' : 'bg-[#cf9260]'} />
               </div>
             ))}
           </div>
@@ -1112,10 +1102,11 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
     }
 
     if (w.kind === 'jobs-pulse') {
-      const visible = (jobsSnap?.jobs ?? []).filter((j) => !j.isSystem);
+      const visible = typeof jobsSnap === 'string' ? [] : jobsSnap.jobs.filter((j) => !j.isSystem);
+      const missingHosts = typeof jobsSnap === 'string' ? 0 : Object.keys(jobsSnap.serverErrors).length;
       const running = visible.filter((j) => j.status === 'running').length;
       const failed = visible.filter((j) => j.status === 'failed').length;
-      const pct = visible.length > 0 ? Math.round(((visible.length - failed) / visible.length) * 100) : 100;
+      const pct = visible.length > 0 ? Math.round(((visible.length - failed) / visible.length) * 100) : null;
       const next = visible.slice(0, 3);
       return wrapWidget(
         w,
@@ -1130,19 +1121,31 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
               Manage <ArrowRight className="w-4 h-4 sm:w-3 sm:h-3" />
             </button>
           </div>
-          <div className="flex items-center gap-4">
-            <DonutRing percent={pct} stroke={failed > 0 ? '#f28b96' : '#68b897'} size={54} value={`${visible.length}`} />
-            <div className="grid grid-cols-2 gap-3 flex-1 text-xs">
-              <div>
-                <span className="block text-xs sm:text-[11px] ink-3">Running</span>
-                <span className={`font-mono text-base font-semibold tabular-nums ${running > 0 ? 'text-sky-400' : 'ink-1'}`}>{running}</span>
-              </div>
-              <div>
-                <span className="block text-xs sm:text-[11px] ink-3">Failed</span>
-                <span className={`font-mono text-base font-semibold tabular-nums ${failed > 0 ? 'text-rose-400' : 'ink-1'}`}>{failed}</span>
+          {jobsSnap === 'loading' ? (
+            <div className="surface-chip h-14 rounded-xl animate-pulse opacity-40" />
+          ) : jobsSnap === 'unavailable' || (missingHosts > 0 && !visible.length) ? (
+            <p role="alert" className="py-4 text-sm ink-2">Schedule unavailable. Open Jobs for details.</p>
+          ) : visible.length === 0 ? (
+            <p className="py-4 text-sm ink-3">No jobs to display.</p>
+          ) : (
+            <div className="flex items-center gap-4">
+              {missingHosts ? (
+                <p role="alert" className="text-sm text-amber-300">Partial schedule<br />{missingHosts} unavailable</p>
+              ) : (
+                <DonutRing percent={pct} stroke={failed > 0 ? '#f28b96' : '#68b897'} size={54} value={visible.length} />
+              )}
+              <div className="grid grid-cols-2 gap-3 flex-1 text-xs">
+                <div>
+                  <span className="block text-xs sm:text-[11px] ink-3">Running</span>
+                  <span className={`font-mono text-base font-semibold tabular-nums ${running > 0 ? 'text-sky-400' : 'ink-1'}`}>{running}</span>
+                </div>
+                <div>
+                  <span className="block text-xs sm:text-[11px] ink-3">Failed</span>
+                  <span className={`font-mono text-base font-semibold tabular-nums ${failed > 0 ? 'text-rose-400' : 'ink-1'}`}>{failed}</span>
+                </div>
               </div>
             </div>
-          </div>
+          )}
           {next.length > 0 && (
             <div className="space-y-1.5 border-t border-[var(--surface-border)] pt-2.5">
               {next.map((j) => (
@@ -1332,7 +1335,7 @@ export const OverviewWidgets: React.FC<OverviewWidgetsProps> = ({
   return (
     <section className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <h2 className="inline-flex items-center gap-2 text-[15px] sm:text-sm font-semibold tracking-tight ink-1">
+        <h2 className="workspace-heading inline-flex items-center gap-2">
           <LayoutGrid className="w-4 h-4 ink-3" />
           Widgets
         </h2>

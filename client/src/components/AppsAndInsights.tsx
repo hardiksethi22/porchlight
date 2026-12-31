@@ -29,8 +29,11 @@ import type {
   SanitizedServerConfig,
 } from '../../../shared/types';
 import { BrandMark } from './AppIcon';
+import { OldHouseContext } from './CozyBackdrop';
+import { playHouseSound } from '../utils/oldHouseAudio';
 import { AreaSparkline } from './ChartPrimitives';
 import { DetailSideCard } from './DetailSideCard';
+import { GlassSelect } from './GlassSelect';
 import {
   buildAutoDiscoveredApps,
   buildContainerYamlSnippet,
@@ -42,6 +45,7 @@ import { formatImageUpdateLabel, formatMemoryMb } from '../utils/format';
 import {
   getMediaStackStates,
   getServiceHealthPresentation,
+  groupServiceChecks,
   isInsightAuthAttention,
   isKilledMediaStackContainer,
   type ServiceHealthPresentation,
@@ -92,6 +96,72 @@ const CATEGORY_LABELS: Record<AppCategory, string> = {
   productivity: 'Productivity',
   network: 'Network',
 };
+
+interface AppSection {
+  id: string;
+  title: string;
+  items: AppConfig[];
+}
+
+function AppShelves({ sections, children }: {
+  sections: AppSection[];
+  children: (section: AppSection) => React.ReactNode;
+}) {
+  const house = React.useContext(OldHouseContext);
+  const [bookmark, setBookmark] = useState('');
+  if (!house) return <div className="space-y-5">{sections.map(children)}</div>;
+
+  const pageSize = 4;
+  const pages = sections.flatMap(section =>
+    Array.from({ length: Math.ceil(section.items.length / pageSize) }, (_, i) => ({
+      key: `${section.id}-${i}`,
+      section: { ...section, items: section.items.slice(i * pageSize, (i + 1) * pageSize) },
+    })),
+  );
+  const index = Math.max(0, pages.findIndex(page => page.key === bookmark));
+  const page = pages[index];
+  if (!page) return null;
+  return (
+    <section className="house-diary" aria-label="App diary">
+      <div className="diary-index">
+        <h2>App diary</h2>
+        <nav aria-label="Diary chapters">
+          {sections.map(section => {
+            const first = pages.findIndex(p => p.section.id === section.id);
+            return (
+              <button type="button" key={section.id} aria-current={section.id === page.section.id ? 'true' : undefined}
+                onClick={() => {
+                  playHouseSound('page');
+                  setBookmark(pages[first].key);
+                }}>
+                {section.title}<span aria-hidden="true" />{String(first + 1).padStart(2, '0')}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="diary-etching" aria-hidden="true" />
+      </div>
+      <div className="diary-page">
+        <div className="diary-binding">
+          <button type="button" aria-label="Previous page" disabled={!index} onClick={() => {
+            playHouseSound('page');
+            setBookmark(pages[index - 1].key);
+          }}>
+            <ChevronDown className="rotate-90" aria-hidden="true" />
+          </button>
+          <span aria-live="polite" aria-atomic="true">Page {index + 1} of {pages.length}</span>
+          <button type="button" aria-label="Next page" disabled={index === pages.length - 1} onClick={() => {
+            playHouseSound('page');
+            setBookmark(pages[index + 1].key);
+          }}>
+            <ChevronRight aria-hidden="true" />
+          </button>
+        </div>
+        <div key={page.key} className="diary-leaf">{children(page.section)}</div>
+      </div>
+    </section>
+  );
+}
 
 const CRITICAL_CONTAINERS = new Set([
   'porchlight',
@@ -174,6 +244,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
   onToggleFavorite,
 }) => {
   const privacy = usePrivacy();
+  const house = React.useContext(OldHouseContext);
   const favSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const [category, setCategory] = useState<'all' | AppCategory>('all');
   const [showUnmapped, setShowUnmapped] = useState(false);
@@ -363,13 +434,14 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
         !app.name.toLowerCase().includes(q) &&
         !app.description.toLowerCase().includes(q) &&
         !app.serverId.toLowerCase().includes(q) &&
+        !privacy.redactHostName(app.serverId, serverById.get(app.serverId)?.name || app.serverId).toLowerCase().includes(q) &&
         !(app.containerName || '').toLowerCase().includes(q)
       ) {
         return false;
       }
       return true;
     });
-  }, [allApps, selectedHostFilter, category, q]);
+  }, [allApps, selectedHostFilter, category, q, privacy, serverById]);
 
   const hostOptions = useMemo(() => {
     const activeIds = new Set(allApps.map((a) => a.serverId));
@@ -386,7 +458,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
         },
       ];
     }
-    const grouped: Array<{ id: string; title: string; items: AppConfig[] }> = [];
+    const grouped: AppSection[] = [];
     for (const cat of CATEGORY_ORDER) {
       const items = filteredApps.filter((a) => a.category === cat);
       if (items.length > 0) {
@@ -396,33 +468,10 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
     return grouped;
   }, [filteredApps, category, q]);
 
-  const summaryStats = useMemo(() => {
-    let healthy = 0;
-    let reachable = 0;
-    let down = 0;
-    for (const app of filteredApps) {
-      const linked = app.containerName ? containerByKey.get(containerKey(app.serverId, app.containerName)) : undefined;
-      if (isKilledMediaStackContainer(linked, killedMediaServers)) {
-        continue;
-      }
-      const st = getServiceHealthPresentation(
-        app,
-        appHealth[app.id],
-        appInsights[app.id],
-        linked,
-        hosts[app.serverId]?.online,
-      );
-      if (st.state === 'healthy') {
-        healthy++;
-        reachable++;
-      } else if (st.state === 'basic' || st.state === 'degraded' || appHealth[app.id]?.reachable) {
-        reachable++;
-      } else if (st.state === 'unreachable' || st.state === 'offline') {
-        down++;
-      }
-    }
-    return { healthy, reachable, down, total: filteredApps.length };
-  }, [filteredApps, appHealth, appInsights, containerByKey, hosts, killedMediaServers]);
+  const checks = useMemo(
+    () => groupServiceChecks(filteredApps, appHealth, containers),
+    [filteredApps, appHealth, containers],
+  );
 
   const copyYaml = async (c: ContainerInfo) => {
     const snippet = buildContainerYamlSnippet(c, serverById.get(c.serverId), {
@@ -436,6 +485,11 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
   };
 
   const hasFilters = Boolean(selectedHostFilter || category !== 'all' || q);
+  const resetFilters = () => {
+    onSelectHostFilter(null);
+    setCategory('all');
+    onSearchChange('');
+  };
 
   const selectableTargets = useMemo(() => {
     const out: Array<{ serverId: string; containerName: string; key: string }> = [];
@@ -457,69 +511,58 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
   const showingSelection = selectMode || selectedKeys.size > 0;
   const anyBatchBusy = selectedTargets.some((t) => busyKeys.has(t.key));
 
-  // Pre-compute brand tints for reachable summary
-  const reachableTint = '#34d399';
-  const warningTint = '#fbbf24';
-  const dangerTint = '#fb7185';
-
   return (
-    <div className="@container space-y-5">
-      {/* Unified Filter & Control Bar — floats cleanly over canvas with hairline bottom rule */}
-      <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 px-0.5 pb-4 border-b border-[var(--surface-border)]">
-        {/* Host Pills + Category Pills */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 min-w-0 lg:flex-1">
+    <div className="@container app-directory space-y-5">
+      <div className="flex flex-col gap-3 pb-4 border-b border-[var(--surface-border)]">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
+          <div className="relative min-w-0 col-span-full sm:flex-1 sm:max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ink-3" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Filter apps by name, host or container"
+              aria-label="Filter apps"
+              className="glass-input min-h-11 sm:min-h-9 w-full rounded-xl pl-10 pr-3 py-2 text-base sm:text-[13px] ink-1 placeholder:text-[var(--ink-3)]"
+            />
+          </div>
           {hostOptions.length > 1 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => onSelectHostFilter(null)}
-                className={`min-h-[40px] sm:min-h-0 rounded-xl px-3.5 sm:px-3 py-2 sm:py-1.5 text-xs sm:text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
-                  selectedHostFilter === null ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
-                }`}
-              >
-                All Hosts
-              </button>
-              {hostOptions.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => onSelectHostFilter(selectedHostFilter === s.id ? null : s.id)}
-                  className={`min-h-[40px] sm:min-h-0 rounded-xl px-3.5 sm:px-3 py-2 sm:py-1.5 text-xs sm:text-[11px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
-                    selectedHostFilter === s.id ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
-                  }`}
-                >
-                  {s.name ? privacy.redactHostName(s.id, s.name) : s.id}
-                </button>
-              ))}
-            </div>
+            <GlassSelect
+              ariaLabel="Filter by host"
+              className="sm:w-44"
+              value={selectedHostFilter ?? ''}
+              options={[
+                { value: '', label: 'All hosts' },
+                ...hostOptions.map((s) => ({ value: s.id, label: privacy.redactHostName(s.id, s.name || s.id) })),
+              ]}
+              onChange={(value) => onSelectHostFilter(value || null)}
+            />
           )}
-
-          {hostOptions.length > 1 && availableCategories.length > 2 && (
-            <span aria-hidden="true" className="hidden 2xl:block h-5 w-px bg-white/[0.08]" />
-          )}
-
           {availableCategories.length > 2 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {availableCategories.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setCategory(cat.id)}
-                  className={`min-h-[40px] sm:min-h-0 rounded-full px-3.5 sm:px-3 py-2 sm:py-1.5 text-xs sm:text-[11px] font-medium transition cursor-pointer border shrink-0 whitespace-nowrap ${
-                    category === cat.id
-                      ? 'liquid-pill ink-1'
-                      : 'border-transparent surface-chip ink-2 hover:ink-1'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
+            <GlassSelect
+              ariaLabel="Filter by category"
+              className="sm:w-44"
+              value={category}
+              options={availableCategories.map(({ id, label }) => ({ value: id, label: id === 'all' ? 'All categories' : label }))}
+              onChange={(value) => {
+                const option = availableCategories.find((cat) => cat.id === value);
+                if (option) setCategory(option.id);
+              }}
+            />
+          )}
+          {hasFilters && (
+            <button type="button" onClick={resetFilters} className="workspace-link shrink-0">Reset filters</button>
           )}
         </div>
 
-        {/* Right: Collapse + Select + Infra + Reachability Pill + Search */}
-        <div className="lg:ml-auto flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between lg:justify-end min-w-0">
+        <div className="flex flex-wrap items-center gap-2 justify-between">
+          <div role="status" aria-label="App reachability" className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] tabular-nums ink-2">
+            {checks.checked > 0 && <span>{checks.reachable.length}/{checks.checked} reachable</span>}
+            {checks.down.length > 0 && <span className="text-rose-300">{checks.down.length} down</span>}
+            {checks.degraded.length > 0 && <span className="text-amber-300">{checks.degraded.length} degraded</span>}
+            {checks.pending.length > 0 && <span>{checks.pending.length} pending</span>}
+            {checks.standby.length > 0 && <span>{checks.standby.length} standby</span>}
+          </div>
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
             {sections.length > 1 && !searchQuery.trim() && (() => {
               const allCollapsed = sections.every((s) => collapsedSections.has(s.id));
@@ -577,70 +620,6 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
               </button>
             )}
 
-            {/* Reachability Summary Pill (clean ring without cramped inline text) */}
-            {(() => {
-              const pct =
-                summaryStats.total > 0
-                  ? Math.round((summaryStats.reachable / summaryStats.total) * 100)
-                  : 0;
-              const ringColor =
-                summaryStats.down > 0
-                  ? dangerTint
-                  : summaryStats.reachable > summaryStats.healthy
-                    ? warningTint
-                    : reachableTint;
-              const circumference = 2 * Math.PI * 6;
-              const dash = Math.max(
-                0,
-                (summaryStats.reachable / Math.max(1, summaryStats.total)) * circumference,
-              );
-              return (
-                <span
-                  className="surface-chip inline-flex min-h-[38px] sm:min-h-0 items-center gap-2 rounded-full px-3 sm:px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px] font-mono tabular-nums shrink-0 whitespace-nowrap"
-                  title={`${summaryStats.healthy} full telemetry · ${Math.max(0, summaryStats.reachable - summaryStats.healthy)} reachable awaiting API token · ${summaryStats.down} down`}
-                >
-                  <svg viewBox="0 0 16 16" className="w-4 h-4 shrink-0" aria-hidden="true">
-                    <circle
-                      cx="8"
-                      cy="8"
-                      r="6"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      className="ink-3 opacity-25"
-                    />
-                    <circle
-                      cx="8"
-                      cy="8"
-                      r="6"
-                      fill="none"
-                      stroke={ringColor}
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeDasharray={`${dash} ${circumference}`}
-                      style={{ transform: 'rotate(-90deg)', transformOrigin: 'center' }}
-                      className="motion-safe:transition-[stroke-dasharray,stroke-dashoffset] motion-safe:duration-250 motion-safe:ease-[var(--ease-out)]"
-                    />
-                  </svg>
-                  <span className="font-semibold ink-1">
-                    {summaryStats.reachable}/{summaryStats.total}
-                  </span>
-                  <span className="ink-3">{pct}%</span>
-                </span>
-              );
-            })()}
-          </div>
-
-          <div className="relative min-w-0 w-full sm:w-56 lg:w-64">
-            <Search className="pointer-events-none absolute left-3.5 sm:left-3 top-1/2 -translate-y-1/2 w-4 h-4 ink-3" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Filter apps..."
-              aria-label="Filter apps"
-              className="glass-input min-h-[44px] sm:min-h-0 w-full rounded-xl pl-10 pr-3.5 sm:pr-3 py-2.5 sm:py-2 text-base sm:text-xs ink-1 placeholder:opacity-50"
-            />
           </div>
         </div>
       </div>
@@ -824,25 +803,12 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
 
       {/* Category Shelves */}
       {filteredApps.length === 0 ? (
-        <div className="glass-tile rounded-[22px] p-8 text-center text-xs ink-3 space-y-2.5">
-          <p>No apps match the current filters.</p>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={() => {
-                onSelectHostFilter(null);
-                setCategory('all');
-                onSearchChange('');
-              }}
-              className="liquid-pill min-h-[40px] sm:min-h-0 rounded-full px-4 sm:px-3 py-2 sm:py-1 text-xs font-medium cursor-pointer"
-            >
-              Reset filters
-            </button>
-          )}
+        <div className="glass-tile rounded-2xl p-8 text-center text-sm ink-2">
+          <p>{hasFilters ? 'No apps match the current filters.' : 'No apps configured or discovered yet.'}</p>
         </div>
       ) : (
-        <div className="space-y-5">
-          {sections.map((section) => {
+        <AppShelves sections={sections} key={house ? JSON.stringify([selectedHostFilter, category, q]) : 'shelves'}>
+          {(section) => {
             const isSearching = Boolean(searchQuery.trim());
             const isCollapsed = !isSearching && collapsedSections.has(section.id);
             const sectionIssueCount = section.items.filter((app) => {
@@ -858,7 +824,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
 
             return (
             <section key={section.id} className="space-y-2.5">
-              <div className="flex items-center gap-2.5 px-1">
+              <div className="app-section-title flex items-center gap-2.5 px-1">
                 <button
                   type="button"
                   aria-expanded={!isCollapsed}
@@ -928,7 +894,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
               {!isCollapsed && (
               <div
                 id={`app-section-${section.id}`}
-                className="grid grid-cols-1 @md:grid-cols-2 @[52rem]:grid-cols-3 @[78rem]:grid-cols-4 gap-3"
+                className={house ? 'diary-entries' : 'grid grid-cols-1 @md:grid-cols-2 @[52rem]:grid-cols-3 @[78rem]:grid-cols-4 gap-3'}
               >
                 {section.items.map((app) => {
                   const health = appHealth[app.id];
@@ -976,7 +942,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                   return (
                     <div
                       key={app.id}
-                      title={`${privacy.redactText(app.description)} · Host: ${privacy.redactHostName(app.serverId, app.serverId)}\n${status.label}: ${privacy.redactText(status.reason)}${
+                      title={house ? undefined : `${privacy.redactText(app.description)} · Host: ${privacy.redactHostName(app.serverId, app.serverId)}\n${status.label}: ${privacy.redactText(status.reason)}${
                         health?.latencyMs !== undefined &&
                         health.probeSource !== 'docker-fallback' &&
                         health.probeSource !== 'docker'
@@ -990,7 +956,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                       onClick={() => {
                         if (showingSelection && cKey) toggleSelectKey(cKey);
                       }}
-                      className={`glass-tile card-interactive group relative overflow-hidden rounded-xl ${
+                      className={house ? 'diary-entry' : `glass-tile card-interactive group relative overflow-hidden rounded-xl ${
                         compact ? 'p-3 sm:p-2.5' : 'px-4 py-3.5 sm:px-3.5 sm:py-3'
                       } flex items-center gap-3 ${showingSelection && cKey ? 'cursor-pointer' : ''} ${
                         isSelected ? 'ring-1 ring-[#6ba8f5]/80' : ''
@@ -1002,7 +968,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                           type="button"
                           role="checkbox"
                           aria-checked={isSelected}
-                          aria-label={`Select ${app.name}`}
+                          aria-label={`Select ${privacy.redactText(app.name)}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             toggleSelectKey(cKey);
@@ -1050,20 +1016,22 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                             {attentionBadge && (
                               <span
                                 title={privacy.redactText(attentionBadge.title)}
-                                className={`rounded-full px-2 py-0.5 sm:py-0 text-xs md:text-[10.5px] font-medium shrink-0 ${attentionBadge.className}`}
+                                className={house
+                                  ? 'house-dymo house-dymo-amber shrink-0'
+                                  : `rounded-full px-2 py-0.5 sm:py-0 text-xs md:text-[10.5px] font-medium shrink-0 ${attentionBadge.className}`}
                               >
                                 {attentionBadge.label}
                               </span>
                             )}
-                            <ArrowUpRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3 opacity-0 -translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0 transition shrink-0" />
+                            {!house && <ArrowUpRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 ink-3 opacity-0 -translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0 transition shrink-0" />}
                           </div>
 
-                          <p className="truncate text-[13px] sm:text-xs ink-2 leading-snug">
+                          <p className={house ? 'house-sticky house-sticky-inline text-xs leading-snug' : 'truncate text-[13px] sm:text-xs ink-2 leading-snug'}>
                             {privacy.redactText(status.summary)}
                           </p>
 
                           <div className="flex items-center gap-1.5 font-mono text-xs sm:text-[11px] ink-3 pt-0.5">
-                            <span className="truncate">{privacy.redactHostName(app.serverId, app.serverId)}</span>
+                            <span className="truncate">{privacy.redactHostName(app.serverId, serverById.get(app.serverId)?.name || app.serverId)}</span>
                             {health?.latencyMs !== undefined &&
                               health.reachable &&
                               health.probeSource !== 'docker-fallback' &&
@@ -1078,7 +1046,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                       </a>
 
                       {/* Compact inline Inspect trigger on touch devices so subtitles never overlap */}
-                      <button
+                      {!house && <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -1089,17 +1057,20 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                         className="flex [@media(hover:hover)_and_(pointer:fine)]:hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl surface-chip ink-2 active:bg-white/[0.12] cursor-pointer"
                       >
                         <ChevronRight className="w-5 h-5" />
-                      </button>
+                      </button>}
 
                       {/* Side Actions (hover-reveal on desktop keeps subtitles readable) */}
                       <div
                         onClick={(e) => e.stopPropagation()}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 rounded-xl glass-popover px-1 py-1 shrink-0 opacity-0 pointer-events-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity duration-150"
+                        className={house ? 'diary-keys' : 'absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 rounded-xl glass-popover px-1 py-1 shrink-0 opacity-0 pointer-events-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity duration-150'}
                       >
                         {onToggleFavorite && (
                           <button
                             type="button"
-                            onClick={() => onToggleFavorite(app.id)}
+                            onClick={() => {
+                              if (house) playHouseSound('note');
+                              onToggleFavorite(app.id);
+                            }}
                             title={favSet.has(app.id) ? `Unpin ${app.name} from Quick Launch` : `Pin ${app.name} to Quick Launch`}
                             aria-label={favSet.has(app.id) ? `Unpin ${app.name}` : `Pin ${app.name}`}
                             className={`flex h-7 w-7 items-center justify-center rounded-lg transition cursor-pointer ${
@@ -1109,6 +1080,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                             }`}
                           >
                             <Star className={`w-3.5 h-3.5 ${favSet.has(app.id) ? 'fill-current' : ''}`} />
+                            {house && (favSet.has(app.id) ? 'Unpin' : 'Pin')}
                           </button>
                         )}
                         {onControlContainers && app.containerName && linkedContainer && !readOnly && (
@@ -1136,6 +1108,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                             ) : (
                               <Play className="w-3.5 h-3.5 fill-current" />
                             )}
+                            {house && (isRunning ? 'Stop' : 'Start')}
                           </button>
                         )}
                         {app.containerName && (
@@ -1147,6 +1120,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                             aria-label={`Logs for ${app.name}`}
                           >
                             <ScrollText className="w-3.5 h-3.5" />
+                            {house && 'Logs'}
                           </button>
                         )}
                         <button
@@ -1156,7 +1130,7 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
                           className="flex h-7 w-7 items-center justify-center rounded-lg ink-2 hover:bg-white/[0.08] hover:ink-1 active:bg-white/[0.12] transition cursor-pointer"
                           aria-label={`Inspect ${app.name}`}
                         >
-                          <ChevronRight className="w-4 h-4" />
+                          {house ? 'Inspect' : <ChevronRight className="w-4 h-4" />}
                         </button>
                       </div>
                     </div>
@@ -1166,8 +1140,8 @@ export const AppsAndInsights: React.FC<AppsAndInsightsProps> = ({
               )}
             </section>
             );
-          })}
-        </div>
+          }}
+        </AppShelves>
       )}
 
       {/* Sticky Multi-App Batch Action Bar */}

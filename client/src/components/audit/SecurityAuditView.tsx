@@ -28,6 +28,7 @@ import { computeAuditPosture } from '../../../../shared/audit';
 import { copyToClipboard } from '../../utils/clipboard';
 import { DetailSideCard } from '../DetailSideCard';
 import { DonutRing } from '../ChartPrimitives';
+import { OldHouseContext } from '../CozyBackdrop';
 import { GlassSelect } from '../GlassSelect';
 import { usePrivacy } from '../../utils/privacy';
 import {
@@ -92,6 +93,7 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
   runTriggerRef,
 }) => {
   const privacy = usePrivacy();
+  const house = React.useContext(OldHouseContext);
   const [auditResult, setAuditResult] = useState<AuditRunResult | null>(null);
   const [history, setHistory] = useState<AuditHistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -402,8 +404,9 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
             <div className="min-w-0 space-y-0.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-[15px] sm:text-base font-semibold tracking-tight ink-1">
-                  Read-Only Security Posture & Drift Audit
+                  {house ? "Constable's Security Watch" : 'Read-Only Security Posture & Drift Audit'}
                 </h2>
+                {house && <span className="house-dymo house-dymo-olive">Read-Only Watch</span>}
                 {auditResult?.diff && auditResult.diff.deltaCrit !== 0 && (
                   <span
                     className={`rounded-full border px-2.5 sm:px-2 py-0.5 font-mono text-xs sm:text-[10.5px] ${

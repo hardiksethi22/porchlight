@@ -1,4 +1,4 @@
-import { normalizeBackdropTheme } from '../components/CozyBackdrop';
+import { normalizeBackdropTheme, type CanonicalBackdropTheme } from '../components/CozyBackdrop';
 import type { AppearanceSettings } from '../components/SettingsModal';
 
 export const APPEARANCE_STORAGE_KEY = 'homelab_appearance_v1';
@@ -16,10 +16,11 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   showMascots: true,
 };
 
-export const THEME_META_COLORS: Record<'graphite' | 'obsidian' | 'warm-charcoal' | 'white', string> = {
+export const THEME_META_COLORS: Record<CanonicalBackdropTheme, string> = {
   graphite: '#0b0d11',
   obsidian: '#050608',
   'warm-charcoal': '#0f0e0c',
+  'old-house': '#17120f',
   white: '#f6f7f9',
 };
 

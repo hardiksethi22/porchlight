@@ -1,4 +1,6 @@
 import React, { useId, useState } from 'react';
+import { OldHouseContext } from './CozyBackdrop';
+import { BrassGauge, HouseInstrument, type HouseMeterVariant } from './OldHouseInstruments';
 
 /**
  * Shared, dependency-free SVG chart primitives for the homelab dashboard.
@@ -7,6 +9,31 @@ import React, { useId, useState } from 'react';
  */
 
 const DEFAULT_STROKE = '#6b9bd2';
+
+interface ResourceMeterProps {
+  name: string;
+  percent: number | null | undefined;
+  track: string;
+  fill?: string;
+  color?: string;
+  minFill?: number;
+  houseVariant?: HouseMeterVariant;
+}
+
+export function ResourceMeter({ name, percent, track, fill, color, minFill = 0, houseVariant = 'bar' }: ResourceMeterProps) {
+  if (React.useContext(OldHouseContext)) {
+    return <HouseInstrument name={name} percent={percent ?? null} variant={houseVariant} color={color} />;
+  }
+  const ratio = percent == null || !Number.isFinite(percent) ? 0 : Math.max(minFill, Math.min(1, percent / 100));
+  return (
+    <div className={`overflow-hidden rounded-full ${track}`}>
+      <div
+        className={`h-full w-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)] ${fill ?? ''}`}
+        style={{ transform: `scaleX(${ratio})`, backgroundColor: color }}
+      />
+    </div>
+  );
+}
 
 function buildSmoothPath(coords: Array<{ x: number; y: number }>): string {
   if (coords.length === 0) return '';
@@ -373,6 +400,14 @@ interface DonutRingProps {
 
 /** Small donut ring with centered readout. */
 export const DonutRing: React.FC<DonutRingProps> = ({ percent, stroke, size = 44, value, label }) => {
+  if (React.useContext(OldHouseContext)) {
+    return (
+      <div className="house-instrument">
+        <BrassGauge name={label ?? 'Health'} percent={percent} healthyHigh />
+        <strong>{value ?? (percent === null ? '—' : `${Math.round(percent)}%`)}</strong>
+      </div>
+    );
+  }
   const clamped = percent === null ? 0 : Math.max(0, Math.min(100, percent));
   const r = (size - 8) / 2;
   const circ = 2 * Math.PI * r;

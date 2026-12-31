@@ -7,6 +7,28 @@ releases may contain behaviour changes; they are always listed under **Changed**
 
 ## [Unreleased]
 
+### Added
+
+- Optional Old House theme with an interactive hearth, a moonlit front door
+  and a rotary telephone that opens Tailmesh. Select a peer to trace its wires.
+
+### Changed
+
+- Refreshed the four original themes, sign-in, navigation, Overview and Apps. Phone
+  layouts use a scrollable quick-access dock and keep controls in reach at 320px.
+- Simplified app filtering and made the command palette and dropdowns easier
+  to navigate with a keyboard.
+
+### Fixed
+
+- Live updates resume after sign-in, and startup failures can be retried in place.
+- Missing metrics, standby services and empty schedules no longer look healthy.
+  Overview counts local disk space once and recovers from removed favorites.
+- Mobile menus dismiss on back or Escape. Interrupted swipes and reversed pulls
+  no longer trigger navigation or refresh, and page motion respects reduced motion.
+- Node headers adapt to card width, hourly job filters fit small touchscreens,
+  and graph zoom controls stay legible on dark backgrounds.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

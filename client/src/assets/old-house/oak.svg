@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="128" viewBox="0 0 288 128">
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035 .57" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <rect width="288" height="128" filter="url(#grain)" opacity=".25" style="mix-blend-mode:soft-light"/>
+  <g fill="none" stroke="#130900" opacity=".45">
+    <path d="M0 5Q57 3 98 9T201 8T288 5M0 12Q50 9 76 12C106 15 102 21 138 20S195 10 240 13L288 12M0 23C76 18 112 25 138 24S240 20 288 23"/>
+    <path d="M0 34Q66 40 104 35T288 34M0 38Q54 47 135 39T288 38M0 49C102 52 184 36 218 46S256 50 288 49M0 60C58 52 144 46 179 49S228 63 288 60"/>
+    <path d="M0 76C28 72 38 69 61 74S144 84 199 78S272 76 288 76M0 84C31 75 41 71 63 81S145 88 173 85S239 79 288 84M0 94C18 94 35 79 66 88S137 93 177 91S231 94 288 94"/>
+    <path d="M0 108Q80 103 120 108T201 106T288 108M0 113Q90 108 142 116T238 115L288 113M0 121C24 125 75 116 140 121S250 115 288 121"/>
+    <path d="M103 14q32-8 65 0-38 11-65 0M117 14q17-3 33 0-16 4-33 0M34 82q11-8 26 0-14-3-26 0M202 48q16 0 32 8-24-2-32-8"/>
+  </g>
+  <path d="M0 17q59-5 78-2M135 27l112-3M0 44l64 2m98 9 43 2M0 71q34-8 75 2M95 84q52 5 95-1M23 102l91-1m16 15q63 9 107-3" fill="none" stroke="#ffb56a" stroke-opacity=".24"/>
+</svg>

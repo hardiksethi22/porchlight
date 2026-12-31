@@ -824,6 +824,7 @@ class MainActivity : AppCompatActivity() {
             databaseEnabled = false
             allowFileAccess = false
             allowContentAccess = true
+            mediaPlaybackRequiresUserGesture = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             setGeolocationEnabled(false)
             setSupportMultipleWindows(true)

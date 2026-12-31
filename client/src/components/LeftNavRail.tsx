@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import type { BrandConfig } from '../../../shared/types';
+import { showModal } from '../utils/modal';
 import { usePrivacy } from '../utils/privacy';
 import { PorchlightMark } from './AppIcon';
 import { FreshnessIndicator, streamStateLabel, type StreamState } from './FreshnessIndicator';
@@ -161,7 +162,6 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
   const privacy = usePrivacy();
   const displayBrand = privacy.redactBrandName(brand.name);
   const mobileDrawerRef = useRef<HTMLElement | null>(null);
-  const mobileBackdropRef = useRef<HTMLDivElement | null>(null);
   const onCloseMobileRef = useRef(onCloseMobile);
   onCloseMobileRef.current = onCloseMobile;
   const enterAnimsRef = useRef<Animation[]>([]);
@@ -198,7 +198,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
     const drawer = mobileDrawerRef.current;
-    const backdrop = mobileBackdropRef.current;
+    const backdrop = drawer?.parentElement;
     const anims: Animation[] = [];
     if (drawer && typeof drawer.animate === 'function') {
       anims.push(
@@ -287,7 +287,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
     recordSample(e.clientX, performance.now());
     const tx = rubberBandRight(dx);
     const drawer = mobileDrawerRef.current;
-    const backdrop = mobileBackdropRef.current;
+    const backdrop = drawer?.parentElement;
     if (drawer) {
       drawer.style.transition = 'none';
       drawer.style.transform = `translate3d(${tx}px, 0, 0)`;
@@ -324,7 +324,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
     }
 
     const drawer = mobileDrawerRef.current;
-    const backdrop = mobileBackdropRef.current;
+    const backdrop = drawer?.parentElement;
     const reduceMotion =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
@@ -419,11 +419,11 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
               className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group"
             >
               <span
-                className={`surface-chip flex shrink-0 items-center justify-center rounded-xl border-amber-300/20 group-hover:border-amber-300/35 transition-[border-color,background-color] duration-150 ${
+                className={`workspace-mark flex shrink-0 items-center justify-center rounded-xl ${
                   isMobileDrawer ? 'h-9 w-9' : 'h-8 w-8'
                 }`}
               >
-                <PorchlightMark className={`${isMobileDrawer ? 'w-5 h-5' : 'w-[18px] h-[18px]'} ink-1`} />
+                <PorchlightMark className="w-5 h-5" />
               </span>
               {!slim && (
                 <span
@@ -459,7 +459,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
           </div>
 
           {!slim && (
-            <div className="mt-2.5 flex items-center justify-between px-0.5">
+            <div className="mt-3 flex items-center justify-between gap-1 rounded-lg bg-[var(--surface-subcard)] px-2 py-1.5">
               {staticDemo ? (
                 <div
                   data-stream-state={streamState}
@@ -485,7 +485,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                       demoMode
                         ? 'bg-amber-400'
                         : streamState === 'live'
-                          ? 'bg-emerald-400 animate-pulse'
+                          ? 'bg-emerald-400'
                           : streamState === 'reconnecting'
                             ? 'bg-rose-400'
                             : 'bg-slate-400'
@@ -506,13 +506,13 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
         {/* Workspace Navigation */}
         <div className="scroll-pane flex-1 min-h-0 overflow-y-auto px-2.5 py-3.5">
           <nav
-            className={slim ? 'space-y-3' : 'space-y-4'}
+            className={slim ? 'space-y-3' : 'space-y-5'}
             aria-label="Primary navigation"
           >
             {WORKSPACE_NAV_GROUPS.map((group) => (
               <div key={group.id} className="space-y-0.5">
                 {!slim && (
-                  <div className={`px-3 pb-1 font-medium ink-3 ${isMobileDrawer ? 'text-xs' : 'text-[11px]'}`}>
+                  <div className="px-3 pb-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase ink-3">
                     {group.label}
                   </div>
                 )}
@@ -539,23 +539,23 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
                         }}
                         title={label}
                         aria-current={active ? 'page' : undefined}
-                        className={`group relative flex w-full items-center whitespace-nowrap ${
+                        className={`workspace-nav-item group relative flex w-full items-center whitespace-nowrap ${
                           slim
                             ? 'justify-center px-2 py-2 rounded-lg text-[13px]'
                             : isMobileDrawer
                               ? 'justify-between gap-2.5 min-h-[48px] px-3 py-2.5 rounded-xl text-[14px]'
-                              : 'justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[13px]'
+                              : 'justify-between gap-2 px-3 py-2 rounded-xl text-[13px]'
                         } font-medium transition-colors duration-150 ease-[var(--ease-out)] cursor-pointer ${
                           active
-                            ? 'bg-white/[0.08] ink-1'
-                            : 'ink-2 hover:ink-1 hover:bg-white/[0.04]'
+                            ? 'font-semibold'
+                            : 'ink-2 hover:ink-1 hover:bg-[var(--surface-chip-hover)]'
                         }`}
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           <span className="relative shrink-0">
                             <Icon
                               className={`${isMobileDrawer ? 'w-5 h-5' : 'w-4 h-4'} ${
-                                active ? 'ink-1' : 'ink-3 group-hover:ink-1'
+                                active ? '' : 'ink-3 group-hover:ink-1'
                               }`}
                             />
                             {slim && item.id === 'audit' && auditCriticalCount > 0 && (
@@ -686,12 +686,11 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
       {mobileOpen &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div
-            ref={mobileBackdropRef}
-            className="fixed inset-0 z-[95] flex lg:hidden bg-black/55 backdrop-blur-sm"
+          <dialog
+            ref={showModal}
+            className="workspace-modal flex lg:hidden"
             onClick={onCloseMobile}
-            role="dialog"
-            aria-modal="true"
+            onCancel={onCloseMobile}
             aria-label="Workspace navigation"
           >
             <aside
@@ -712,7 +711,7 @@ export const LeftNavRail: React.FC<LeftNavRailProps> = ({
             >
               {renderBody(true)}
             </aside>
-          </div>,
+          </dialog>,
           document.body,
         )}
     </>

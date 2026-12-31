@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { buildAutoDiscoveredApps } from '../../shared/autoApps';
-import { PAGE_TITLES, parsePageFromHash, type NavPage } from './app/navigation';
+import { pageTitle, parsePageFromHash, type NavPage } from './app/navigation';
 import { useHorizontalSwipe, usePullToRefresh } from './hooks/useSwipeGestures';
 import type {
   AuditRunRequest,
   AuditRunResult,
   DiagnosticCategory,
   DiagnosticsReport,
+  ManagedJob,
   NotificationAlertSource,
   NotificationHistoryEntry,
   OverviewPayload,
@@ -16,17 +17,16 @@ import type {
 } from '../../shared/types';
 import { LiveAppIconsProvider } from './components/AppIcon';
 import { buildPinHeaders, clearStoredPin, usePinPrompt } from './components/PinPromptModal';
-import { CozyBackdrop, normalizeBackdropTheme } from './components/CozyBackdrop';
+import { CozyBackdrop, normalizeBackdropTheme, OldHouseContext } from './components/CozyBackdrop';
 import { DemoTourGuide, TOUR_STEPS, type TourStep } from './components/DemoTourGuide';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import type { StreamState } from './components/FreshnessIndicator';
 import { LeftNavRail, WORKSPACE_NAV_ITEMS } from './components/LeftNavRail';
 import { LoginScreen } from './components/LoginScreen';
-import { MobileBottomNav } from './components/MobileBottomNav';
+import { MOBILE_NAV_SLOTS, MobileBottomNav } from './components/MobileBottomNav';
 import { MobileMoreSheet } from './components/MobileMoreSheet';
 import { OverviewClusterStrip } from './components/OverviewInsights';
 import { OverviewLaunchBoard } from './components/OverviewLaunchBoard';
-import { OverviewWidgets } from './components/OverviewWidgets';
 import { ServerCard } from './components/ServerCard';
 import type {
   AppearanceSettings,
@@ -56,6 +56,7 @@ import {
   type DemoContainerOverrideMap,
 } from './app/demoOverrides';
 import { getSecretKeyForInsightType } from './utils/integrations';
+import { hasLiveHostMetrics } from './utils/hostMetrics';
 import { PrivacyProvider, usePrivacy } from './utils/privacy';
 
 // Secondary views, modals, drawers, and static demo fixtures are split out of
@@ -63,6 +64,10 @@ import { PrivacyProvider, usePrivacy } from './utils/privacy';
 const AppsAndInsights = React.lazy(() =>
   import('./components/AppsAndInsights').then((m) => ({ default: m.AppsAndInsights })),
 );
+const OverviewWidgets = React.lazy(() =>
+  import('./components/OverviewWidgets').then((m) => ({ default: m.OverviewWidgets })),
+);
+const OldHouse = React.lazy(() => import('./components/OldHouse'));
 const CommandPalette = React.lazy(() =>
   import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette })),
 );
@@ -228,6 +233,8 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   });
   const [tailmeshAlertCount, setTailmeshAlertCount] = useState(0);
   const [jobsFailedCount, setJobsFailedCount] = useState(0);
+  const [jobsRunningCount, setJobsRunningCount] = useState(0);
+  const [allJobs, setAllJobs] = useState<ManagedJob[]>([]);
   const [doctorCategory, setDoctorCategory] = useState<DiagnosticCategory | 'all'>('all');
   const [doctorServerId, setDoctorServerId] = useState<string | null>(null);
   const [doctorReport, setDoctorReport] = useState<DiagnosticsReport | null>(null);
@@ -264,7 +271,13 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia('(max-width: 1023px)');
-    const sync = () => setIsMobileViewport(mq.matches);
+    const sync = () => {
+      setIsMobileViewport(mq.matches);
+      if (!mq.matches) {
+        setMobileNavOpen(false);
+        setMoreSheetOpen(false);
+      }
+    };
     sync();
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
@@ -365,12 +378,47 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       .then((js) => {
         if (cancelled || !js?.jobs) return;
         setJobsFailedCount(js.jobs.filter((j) => !j.isSystem && j.status === 'failed').length);
+        setJobsRunningCount(js.jobs.filter((j) => j.status === 'running').length);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, [demoModeFlag, staticDemo]);
+
+  // Keep live running-job count fresh for the Old House railway train in demo, static, and live modes.
+  useEffect(() => {
+    if (appearance.theme !== 'old-house' || page !== 'overview') return;
+    let cancelled = false;
+    const syncJobs = () => {
+      if (staticDemo) {
+        void import('./utils/staticDemo').then(({ buildStaticDemoJobsSnapshot }) => {
+          if (cancelled) return;
+          const snap = buildStaticDemoJobsSnapshot(configRef.current);
+          setAllJobs(snap.jobs);
+          setJobsRunningCount(snap.jobs.filter((j) => j.status === 'running').length);
+          setJobsFailedCount((prev) => prev || snap.jobs.filter((j) => !j.isSystem && j.status === 'failed').length);
+        });
+        return;
+      }
+      const qs = demoModeFlag ? '?demo=1' : '';
+      void fetch(`/api/jobs${qs}`)
+        .then((r) => (r.ok ? (r.json() as Promise<{ jobs?: ManagedJob[] }>) : null))
+        .then((js) => {
+          if (cancelled || !js?.jobs) return;
+          setAllJobs(js.jobs);
+          setJobsRunningCount(js.jobs.filter((j) => j.status === 'running').length);
+          setJobsFailedCount(js.jobs.filter((j) => !j.isSystem && j.status === 'failed').length);
+        })
+        .catch(() => {});
+    };
+    syncJobs();
+    const id = window.setInterval(syncJobs, 30_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [appearance.theme, page, demoModeFlag, staticDemo]);
 
   const handleMuteAlerts = useCallback(
     (minutes: number) => {
@@ -450,15 +498,20 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
     }
   }, [page, pendingAuditRun]);
 
-  const navigate = useCallback((nextPage: NavPage) => {
+  const showPage = useCallback((nextPage: NavPage) => {
     setPage(nextPage);
     setMoreSheetOpen(false);
     setMobileNavOpen(false);
+    setPaletteOpen(false);
+  }, []);
+
+  const navigate = useCallback((nextPage: NavPage) => {
+    showPage(nextPage);
     const targetHash = `#${nextPage}`;
-    if (window.location.hash !== targetHash) {
+    if (parsePageFromHash() !== nextPage) {
       window.history.pushState(null, '', targetHash);
     }
-  }, []);
+  }, [showPage]);
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
@@ -468,14 +521,14 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
     const brandDisplay = privacy.enabled
       ? privacy.redactBrandName(config.brand.name)
       : config.brand.name;
-    document.title = `${brandDisplay} — ${PAGE_TITLES[page]}`;
-  }, [privacy, config.brand.name, page]);
+    document.title = `${brandDisplay} — ${pageTitle(page, config.readOnly)}`;
+  }, [privacy, config.brand.name, config.readOnly, page]);
 
   useEffect(() => {
-    const onHashChange = () => setPage(parsePageFromHash());
+    const onHashChange = () => showPage(parsePageFromHash());
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  }, [showPage]);
 
   useEffect(() => {
     if (!filesTarget.serverId && config.servers[0]?.id) {
@@ -496,16 +549,16 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing) return;
       const target = e.target as HTMLElement | null;
-      const inInput =
-        target?.tagName === 'INPUT' ||
-        target?.tagName === 'TEXTAREA' ||
-        Boolean(target?.closest('.xterm'));
+      const inInput = target?.isContentEditable || target?.closest('input, textarea, select, .xterm');
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setMobileNavOpen(false);
+        setMoreSheetOpen(false);
         setPaletteOpen((p) => !p);
-      } else if (e.key === '/' && !inInput) {
+      } else if (e.key === '/' && !inInput && !target?.closest('dialog, [role="dialog"]')) {
         e.preventDefault();
         setPaletteOpen(true);
       }
@@ -568,7 +621,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       n: 'terminals',
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -576,7 +629,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           target.tagName === 'TEXTAREA' ||
           target.tagName === 'SELECT' ||
           target.isContentEditable ||
-          target.closest('.xterm'))
+          target.closest('.xterm, dialog, [role="dialog"]'))
       ) {
         return;
       }
@@ -804,13 +857,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           ? 'grid-cols-1 @[45rem]:grid-cols-3'
           : 'grid-cols-1 @lg:grid-cols-2 @[51.25rem]:grid-cols-3';
 
-  const isDrawerHostedActive =
-    page === 'audit' ||
-    page === 'notifications' ||
-    page === 'flows' ||
-    page === 'jobs' ||
-    page === 'files' ||
-    page === 'terminals';
+  const primaryIdx = MOBILE_NAV_SLOTS.findIndex((slot) => slot.id === page);
 
   const bottomPaddingClass =
     page === 'terminals'
@@ -832,22 +879,19 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
     !notificationsOpen &&
     !doctorOpen;
 
-  const primaryTabs: NavPage[] = ['overview', 'apps', 'servers', 'tailmesh'];
-  const primaryIdx = primaryTabs.indexOf(page);
-
   useHorizontalSwipe(mainRef, {
     visualRef: swipeContentRef,
     enabled: isMobileTouchSwipeable && primaryIdx !== -1,
     onSwipeLeft:
-      primaryIdx !== -1 && primaryIdx < primaryTabs.length - 1
-        ? () => navigate(primaryTabs[primaryIdx + 1])
+      primaryIdx !== -1 && primaryIdx < MOBILE_NAV_SLOTS.length - 1
+        ? () => navigate(MOBILE_NAV_SLOTS[primaryIdx + 1].id)
         : undefined,
     onSwipeRight:
-      primaryIdx > 0 ? () => navigate(primaryTabs[primaryIdx - 1]) : undefined,
+      primaryIdx > 0 ? () => navigate(MOBILE_NAV_SLOTS[primaryIdx - 1].id) : undefined,
   });
 
   usePullToRefresh(mainRef, pullIndicatorRef, {
-    enabled: isMobileTouchSwipeable && page !== 'terminals',
+    enabled: isMobileTouchSwipeable && !refreshing && page !== 'terminals',
     onRefresh: () => onRefresh(),
   });
 
@@ -873,6 +917,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   };
 
   return (
+    <OldHouseContext value={appearance.theme === 'old-house'}>
     <LiveAppIconsProvider
       enabled={!staticDemo && !config.demoMode}
       knownAppIds={knownAppIds}
@@ -914,7 +959,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           brandDisplayName={brandDisplayName}
           demoMode={config.demoMode}
           readOnly={config.readOnly}
-          isDrawerHostedActive={isDrawerHostedActive}
+          isDrawerHostedActive={primaryIdx === -1}
           showTour={staticDemo || config.demoMode}
           tourOpen={tourOpen}
           tourStep={tourStep}
@@ -936,7 +981,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         {/* Scrollable Workspace Content */}
         <main
           ref={mainRef}
-          className={`relative scroll-pane scroll-edge-mask flex-1 min-h-0 overflow-y-auto overflow-x-clip px-3.5 sm:px-6 space-y-5 sm:space-y-6 ${
+          className={`relative scroll-pane flex-1 min-h-0 overflow-y-auto overflow-x-clip px-3 sm:px-5 xl:px-7 ${
             page === 'terminals'
               ? 'pt-3 sm:pt-5 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-4'
               : `pt-3.5 sm:pt-6 ${bottomPaddingClass}`
@@ -953,17 +998,61 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           </div>
 
           {loadError && (
-            <div className="pill-err rounded-2xl border px-4 py-2.5 text-xs">
-              {loadError}
+            <div role="alert" className="pill-err mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm">
+              <span>{privacy.redactText(loadError)}</span>
+              <button type="button" disabled={refreshing} onClick={() => void onRefresh()} className="liquid-pill cursor-pointer rounded-lg px-3 py-2 text-xs font-medium">
+                {refreshing ? 'Retrying…' : 'Try again'}
+              </button>
             </div>
           )}
 
           <ErrorBoundary key={page} scope={WORKSPACE_NAV_ITEMS.find((item) => item.id === page)?.label ?? 'This view'}>
             <React.Suspense fallback={<PageLoading />}>
-              <div ref={swipeContentRef} key={page} className="animate-panel-in space-y-6">
+              <div ref={swipeContentRef} key={page} className="animate-panel-in space-y-5 sm:space-y-6">
                 {/* PAGE: OVERVIEW */}
                 {page === 'overview' && (
                   <>
+                    {appearance.theme === 'old-house' && (
+                      <ErrorBoundary scope="Old House">
+                        <section aria-label="Old House" className="house-room">
+                          <React.Suspense fallback={null}>
+                            <OldHouse
+                              servers={config.servers}
+                              hosts={hosts}
+                              containers={containers}
+                              apps={combinedApps}
+                              appHealth={appHealth}
+                              tailscalePeers={overview?.tailscalePeers}
+                              jobs={allJobs}
+                              demoMode={demoModeFlag}
+                              staticMode={staticDemo}
+                              unreadNotifications={unreadNotifications}
+                              jobsFailedCount={jobsFailedCount}
+                              jobsRunningCount={jobsRunningCount}
+                              auditCriticalCount={auditCriticalCount}
+                              auditWarningCount={auditWarningCount}
+                              onBrowse={() => navigate('apps')}
+                              onCall={() => {
+                                setTailmeshViewMode('graph');
+                                navigate('tailmesh');
+                              }}
+                              onOpenFiles={(serverId) => openFiles(serverId)}
+                              onOpenJobs={(serverId) => {
+                                setJobsHostFilter(serverId ?? null);
+                                navigate('jobs');
+                              }}
+                              onOpenNotifications={() => navigate('notifications')}
+                              onOpenAudit={() => navigate('audit')}
+                              onInspectHost={(serverId) => {
+                                setServersHostFilter(serverId);
+                                setServersSectionTab('nodes');
+                                navigate('servers');
+                              }}
+                            />
+                          </React.Suspense>
+                        </section>
+                      </ErrorBoundary>
+                    )}
                     <OverviewClusterStrip
                       servers={config.servers}
                       hosts={hosts}
@@ -1001,8 +1090,18 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                       onControlStack={onControlStack}
                     />
 
-                    <div className="flex flex-col gap-6">
-                      <section className={`@container ${compactOverview ? 'order-2' : 'order-1'}`}>
+                    <div className="flex flex-col gap-5 sm:gap-6">
+                      <section className={`@container space-y-3 ${compactOverview ? 'order-2' : 'order-1'}`}>
+                        <div className="flex items-center justify-between gap-3">
+                          <h2 className="workspace-heading">Nodes</h2>
+                          <button type="button" className="workspace-link" onClick={() => {
+                            setServersHostFilter(null);
+                            setServersSectionTab('nodes');
+                            navigate('servers');
+                          }}>
+                            View nodes &amp; disks
+                          </button>
+                        </div>
                         <div className={`grid gap-4 ${serverGridCols}`}>
                           {config.servers.map((server) => (
                             <ServerCard
@@ -1034,36 +1133,40 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                       </section>
 
                       <div className={compactOverview ? 'order-1' : 'order-2'}>
-                        <OverviewWidgets
-                          servers={config.servers}
-                          hosts={hosts}
-                          containers={containers}
-                          apps={combinedApps}
-                          appHealth={appHealth}
-                          appInsights={appInsights}
-                          cpuHistory={cpuHistory}
-                          adguard={overview?.adguard}
-                          syncthing={overview?.syncthing}
-                          demoMode={config.demoMode}
-                          staticMode={staticDemo}
-                          readOnly={config.readOnly}
-                          openRequestKey={widgetsOpenKey}
-                          applyPresetRequest={applyPresetReq}
-                          liveNotificationVersion={liveNotification?.seq ?? 0}
-                          onCompactOverviewChange={setCompactOverview}
-                          onOpenLogs={openLogs}
-                          onOpenNotifications={() => setNotificationsOpen(true)}
-                          onNavigateJobs={() => {
-                            setJobsHostFilter(null);
-                            navigate('jobs');
-                          }}
-                          onNavigateServers={(tab) => {
-                            setServersSectionTab(tab ?? 'nodes');
-                            navigate('servers');
-                          }}
-                          onNavigateTailmesh={() => navigate('tailmesh')}
-                          onNavigateAudit={() => navigate('audit')}
-                        />
+                        <ErrorBoundary scope="Widgets">
+                        <React.Suspense fallback={<PageLoading />}>
+                          <OverviewWidgets
+                            servers={config.servers}
+                            hosts={hosts}
+                            containers={containers}
+                            apps={combinedApps}
+                            appHealth={appHealth}
+                            appInsights={appInsights}
+                            cpuHistory={cpuHistory}
+                            adguard={overview?.adguard}
+                            syncthing={overview?.syncthing}
+                            demoMode={config.demoMode}
+                            staticMode={staticDemo}
+                            readOnly={config.readOnly}
+                            openRequestKey={widgetsOpenKey}
+                            applyPresetRequest={applyPresetReq}
+                            liveNotificationVersion={liveNotification?.seq ?? 0}
+                            onCompactOverviewChange={setCompactOverview}
+                            onOpenLogs={openLogs}
+                            onOpenNotifications={() => setNotificationsOpen(true)}
+                            onNavigateJobs={() => {
+                              setJobsHostFilter(null);
+                              navigate('jobs');
+                            }}
+                            onNavigateServers={(tab) => {
+                              setServersSectionTab(tab ?? 'nodes');
+                              navigate('servers');
+                            }}
+                            onNavigateTailmesh={() => navigate('tailmesh')}
+                            onNavigateAudit={() => navigate('audit')}
+                          />
+                        </React.Suspense>
+                        </ErrorBoundary>
                       </div>
                     </div>
                   </>
@@ -1121,6 +1224,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                 {page === 'tailmesh' && (
                   <TailmeshView
                     config={config}
+                    hangingWires={appearance.theme === 'old-house'}
                     demoMode={config.demoMode}
                     staticMode={staticDemo}
                     viewMode={tailmeshViewMode}
@@ -1274,7 +1378,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       <MobileBottomNav
         page={page}
         moreSheetOpen={moreSheetOpen}
-        isDrawerHostedActive={isDrawerHostedActive}
+        isDrawerHostedActive={primaryIdx === -1}
         upgradesCount={upgradesCount}
         auditCriticalCount={auditCriticalCount}
         tabsCount={tabs.length}
@@ -1301,10 +1405,6 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         onOpenSettings={() => {
           setMoreSheetOpen(false);
           openSettings('appearance');
-        }}
-        onOpenNotifications={() => {
-          setMoreSheetOpen(false);
-          setNotificationsOpen(true);
         }}
         onOpenDoctor={() => {
           setMoreSheetOpen(false);
@@ -1511,6 +1611,7 @@ const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       )}
     </div>
     </LiveAppIconsProvider>
+    </OldHouseContext>
   );
 };
 
@@ -1549,6 +1650,7 @@ export const App: React.FC = () => {
   } | null>(null);
   const [latencyHistory, setLatencyHistory] = useState<Record<string, number[]>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [startupAttempt, setStartupAttempt] = useState(0);
   const [staticDemo, setStaticDemo] = useState<boolean>(() => IS_BUILD_STATIC_DEMO || isUrlDemoRequested());
   const [authRequired, setAuthRequired] = useState<{
     mode: 'proxy' | 'password';
@@ -1562,8 +1664,6 @@ export const App: React.FC = () => {
   const [streamState, setStreamState] = useState<StreamState>(() =>
     IS_BUILD_STATIC_DEMO || isUrlDemoRequested() ? 'static' : 'connecting',
   );
-  const authRequiredRef = useRef(false);
-  authRequiredRef.current = authRequired !== null;
 
   const hasSavedAppearanceRef = useRef<boolean>((() => {
     try {
@@ -1599,9 +1699,10 @@ export const App: React.FC = () => {
     setLoadError(null);
     setLastUpdatedAt(Date.now());
     setCpuHistory((prev) => {
-      const next: Record<string, number[]> = { ...prev };
+      const next: Record<string, number[]> = {};
       for (const [id, host] of Object.entries(data.hosts)) {
-        const list = next[id] ? [...next[id], host.cpuPercent] : [host.cpuPercent];
+        if (!hasLiveHostMetrics(host) || !Number.isFinite(host.cpuPercent)) continue;
+        const list = [...(prev[id] ?? []), host.cpuPercent];
         next[id] = list.slice(-24);
       }
       return next;
@@ -1695,6 +1796,8 @@ export const App: React.FC = () => {
             mode: body.authMode || 'password',
             reason: body.error,
           });
+          setConfig(null);
+          setOverview(null);
           return;
         }
         if (!res.ok) throw new Error(`Overview error (${res.status})`);
@@ -1710,6 +1813,7 @@ export const App: React.FC = () => {
   );
 
   useEffect(() => {
+    if (authRequired) return;
     let es: EventSource | null = null;
     let hideTimer: number | null = null;
     let reconnectTimer: number | null = null;
@@ -1717,7 +1821,7 @@ export const App: React.FC = () => {
     let mounted = true;
     let serverReady = false;
 
-    if (staticDemo) setStreamState('static');
+    setStreamState(staticDemo ? 'static' : 'connecting');
 
     const clearReconnect = () => {
       if (reconnectTimer !== null) {
@@ -1735,7 +1839,7 @@ export const App: React.FC = () => {
     };
 
     const connectStream = () => {
-      if (!mounted || staticDemo || !serverReady || es || authRequiredRef.current) return;
+      if (!mounted || staticDemo || !serverReady || es) return;
       const source = new EventSource(`/api/stream${demoSuffix}`);
       es = source;
       source.onopen = () => {
@@ -1822,7 +1926,7 @@ export const App: React.FC = () => {
       if (hideTimer !== null) window.clearTimeout(hideTimer);
       closeStream();
     };
-  }, [fetchConfig, fetchOverview, applyOverviewSnapshot, demoSuffix, staticDemo]);
+  }, [fetchConfig, fetchOverview, applyOverviewSnapshot, demoSuffix, staticDemo, authRequired, startupAttempt]);
 
   useEffect(() => {
     if (!staticDemo) return;
@@ -1860,9 +1964,8 @@ export const App: React.FC = () => {
         return;
       }
       setPasswordInput('');
+      setLoadError(null);
       setAuthRequired(null);
-      await fetchConfig();
-      await fetchOverview(true);
     } catch {
       setLoginError('Network error while authenticating');
     } finally {
@@ -2124,11 +2227,24 @@ export const App: React.FC = () => {
 
   if (!config) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 ink-1">
+      <div className="min-h-dvh flex items-center justify-center p-6 ink-1">
         <CozyBackdrop theme={appearance.theme} />
-        <div className="liquid-glass rounded-3xl px-6 py-5 text-sm">
-          {loadError ? `Failed to load dashboard: ${loadError}` : 'Loading dashboard...'}
-        </div>
+        {loadError ? (
+          <div role="alert" className="liquid-glass w-full max-w-sm rounded-2xl p-6 space-y-3">
+            <h1 className="text-lg font-semibold">Couldn't load the dashboard</h1>
+            <p className="break-words text-sm ink-2">{loadError}</p>
+            <button type="button" className="workspace-primary" onClick={() => {
+              setLoadError(null);
+              setStartupAttempt((attempt) => attempt + 1);
+            }}>
+              Try again
+            </button>
+          </div>
+        ) : (
+          <div role="status" className="flex items-center gap-2 text-sm ink-2">
+            <RefreshCw className="h-4 w-4 motion-safe:animate-spin" /> Loading dashboard…
+          </div>
+        )}
       </div>
     );
   }

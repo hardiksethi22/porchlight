@@ -9,6 +9,7 @@ import {
   hasLiveHostMetrics,
   isHostProbeFailure,
   summarizeClusterResources,
+  summarizeLocalDisks,
 } from '../client/src/utils/hostMetrics.js';
 import { formatGb, formatGbUsage } from '../client/src/utils/format.js';
 
@@ -46,6 +47,20 @@ const unreachable = (id: string) =>
   });
 
 describe('host metric availability', () => {
+  it('counts a local filesystem once, preserves idle disks and ignores offline or remote capacity', () => {
+    const disk = { filesystem: '/dev/root', mountpoint: '/', usedGb: 0, totalGb: 80, usedPercent: 0, health: 'healthy' } as const;
+    expect(summarizeLocalDisks(host({
+      disks: [disk, { ...disk, mountpoint: '/bind' }, { ...disk, filesystem: 'nas', isNetworkMount: true }],
+      diskUsedGb: 20, diskTotalGb: 80,
+    }))).toEqual({ used: 0, total: 80 });
+    expect(summarizeLocalDisks(host({ diskUsedGb: 4, diskTotalGb: 10 }))).toEqual({ used: 4, total: 10 });
+    expect(summarizeLocalDisks(host({
+      disks: [{ ...disk, filesystem: 'nas', isNetworkMount: true }], diskUsedGb: 4, diskTotalGb: 10,
+    }))).toBeNull();
+    expect(summarizeLocalDisks(host({ online: false, disks: [disk] }))).toBeNull();
+    expect(summarizeLocalDisks(host({ diskTotalGb: 80 }))).toBeNull();
+  });
+
   it('treats unreachable hosts and failed probes as missing data, not 0%', () => {
     expect(hasLiveHostMetrics(unreachable('a'))).toBe(false);
     expect(hasLiveHostMetrics(undefined)).toBe(false);

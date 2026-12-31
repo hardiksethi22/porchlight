@@ -481,6 +481,7 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
         : 'h-[260px] max-h-[260px]';
 
   const sshServers = servers.filter((s) => s.sshEnabled);
+  const SessionIcon = readOnly ? ScrollText : Terminal;
 
   const cardShell = (
     <div
@@ -518,15 +519,17 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
           {tabs.length === 0 ? (
             <div className="flex items-center gap-2.5 py-0.5">
               <div className="surface-chip flex h-9 w-9 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-xl border border-[var(--surface-border)]">
-                <Terminal className="w-5 h-5 sm:w-3.5 sm:h-3.5 ink-1" />
+                <SessionIcon className="w-5 h-5 sm:w-3.5 sm:h-3.5 ink-1" />
               </div>
               <div className="min-w-0">
                 <span className="text-sm font-semibold tracking-tight ink-1">
-                  Terminals & Operations
+                  {readOnly ? 'Container logs' : 'Terminals & Operations'}
                 </span>
-                <span className="ml-2 hidden sm:inline font-mono text-[11px] ink-3">
-                  {sshServers.length} SSH host{sshServers.length === 1 ? '' : 's'} ready
-                </span>
+                {!readOnly && (
+                  <span className="ml-2 hidden sm:inline font-mono text-[11px] ink-3">
+                    {sshServers.length} SSH host{sshServers.length === 1 ? '' : 's'} configured
+                  </span>
+                )}
               </div>
             </div>
           ) : (
@@ -636,24 +639,25 @@ export const WorkspaceDrawer: React.FC<WorkspaceDrawerProps> = ({
             <div className="scroll-pane flex flex-1 flex-col items-center justify-start sm:justify-center gap-5 p-4 sm:p-8 overflow-y-auto">
               <div className="flex flex-col items-center text-center max-w-lg space-y-2 pt-2 sm:pt-0">
                 <div className="surface-chip flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--surface-border)] shadow-lg">
-                  <Terminal className="w-6 h-6 ink-1" />
+                  <SessionIcon className="w-6 h-6 ink-1" />
                 </div>
                 <h2 className="text-base sm:text-lg font-semibold tracking-tight ink-1">
                   {readOnly
-                    ? 'Interactive SSH Disabled (Read-Only Mode)'
+                    ? 'Choose a container to view its logs'
                     : sshServers.length > 0
                       ? 'Launch an Interactive Shell Session'
                       : 'No SSH Hosts Enabled'}
                 </h2>
                 <p className="text-xs sm:text-[13px] ink-2 leading-relaxed">
                   {readOnly
-                    ? 'SSH terminals are disabled by READ_ONLY=true. You can still stream live container logs from Apps or Servers & Disks.'
+                    ? 'Open Logs on an app or container to follow its output here. SSH is disabled in read-only mode.'
                     : sshServers.length > 0
                       ? 'Select any host below to spin up a multi-tab xterm.js PTY session with optional output IP masking and fullscreen focus.'
                       : 'Enable ssh.enabled: true on a server in config.yaml to launch browser SSH sessions, or open container logs from Apps or Servers.'}
                 </p>
               </div>
 
+              {readOnly && fullPage && <a href="#apps" className="workspace-primary">Browse apps</a>}
               {!readOnly && sshServers.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full max-w-4xl">
                   {sshServers.map((s) => {

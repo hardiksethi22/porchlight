@@ -38,6 +38,8 @@ import {
 import { usePrivacy } from '../../utils/privacy';
 import { useHorizontalSwipe } from '../../hooks/useSwipeGestures';
 import { GlassSelect } from '../GlassSelect';
+import { OldHouseContext } from '../CozyBackdrop';
+import { playHouseSound } from '../../utils/oldHouseAudio';
 import {
   ChannelForm,
   computeDeliveryRate,
@@ -80,6 +82,7 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
   onUnreadChange,
 }) => {
   const privacy = usePrivacy();
+  const house = React.useContext(OldHouseContext);
   const state = useNotificationsState({
     active: true,
     demoMode,
@@ -382,7 +385,7 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
       </div>
 
       {effectiveReadOnly && (
-        <div className="pill-warn flex items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-xs">
+        <div className={house ? 'house-sticky flex items-center gap-2 px-4 py-2.5 text-xs' : 'pill-warn flex items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-xs'}>
           <Shield className="w-4 h-4 shrink-0" />
           <span>Read-only mode active. Channel changes, rule updates, and test sends are disabled.</span>
         </div>
@@ -409,6 +412,16 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
       {/* TAB 1: INBOX & DELIVERY LOG */}
       {tab === 'inbox' && snapshot && (
         <div className="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4">
+          {house && (
+            <header className="gazette-masthead">
+              <h2>The Porchlight Gazette</h2>
+              <div>
+                <span>House dispatches</span>
+                <span>{filteredHistory.length} of {snapshot.history.length} notices</span>
+                <span>{snapshot.unreadCount} unread</span>
+              </div>
+            </header>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 sm:gap-1.5">
               {([
@@ -421,7 +434,10 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
                   key={f.id}
                   type="button"
                   aria-pressed={inboxFilter === f.id}
-                  onClick={() => setInboxFilter(f.id)}
+                  onClick={() => {
+                    if (house) playHouseSound('page');
+                    setInboxFilter(f.id);
+                  }}
                   className={`shrink-0 whitespace-nowrap min-h-[38px] sm:min-h-0 rounded-full px-3.5 sm:px-3 py-1.5 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition ${
                     inboxFilter === f.id ? 'liquid-pill ink-1' : 'surface-chip ink-3 hover:ink-1'
                   }`}
@@ -491,13 +507,14 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
               </p>
             </div>
           ) : (
-            <div className="space-y-3 sm:space-y-0 sm:divide-y sm:divide-[var(--surface-border)]">
+            <div className={house ? 'gazette-news' : 'space-y-3 sm:space-y-0 sm:divide-y sm:divide-[var(--surface-border)]'}>
               {filteredHistory.map((entry) => {
                 const hasFailed = entry.deliveries.some((d) => !d.ok);
                 return (
                   <div
                     key={entry.id}
-                    className={`p-4 sm:px-0 sm:py-3.5 rounded-2xl border border-[var(--surface-border)] bg-white/[0.025] sm:rounded-none sm:border-0 sm:bg-transparent flex flex-col sm:flex-row sm:items-start justify-between gap-3 ${entry.acknowledged ? 'opacity-70' : ''}`}
+                    role={house ? 'article' : undefined}
+                    className="p-4 sm:px-0 sm:py-3.5 rounded-2xl border border-[var(--surface-border)] bg-white/[0.025] sm:rounded-none sm:border-0 sm:bg-transparent flex flex-col sm:flex-row sm:items-start justify-between gap-3"
                   >
                     <div className="flex items-start gap-3 min-w-0 flex-1">
                       <span
@@ -506,7 +523,8 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
                       />
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                          <span className="text-[14px] sm:text-[13px] font-semibold ink-1">
+                          <span role={house ? 'heading' : undefined} aria-level={house ? 3 : undefined}
+                            className={`text-[14px] sm:text-[13px] ${entry.acknowledged ? 'ink-2' : 'font-semibold ink-1'}`}>
                             {privacy.redactText(entry.title)}
                           </span>
                           <span className="font-mono text-xs sm:text-[10.5px] ink-3 shrink-0 uppercase">
@@ -532,7 +550,7 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
                                 <ProviderIcon kind={d.kind} className="w-4 h-4 sm:w-3 sm:h-3 shrink-0" />
                                 <span className="shrink-0">{d.channelName}</span>
                                 {d.ok && d.latencyMs !== undefined && (
-                                  <span className="font-mono opacity-80">{d.latencyMs}ms</span>
+                                  <span className="font-mono">{d.latencyMs}ms</span>
                                 )}
                                 {!d.ok && d.error && (
                                   <span className="truncate opacity-95">· {privacy.redactText(d.error)}</span>
@@ -569,7 +587,7 @@ export const NotificationPage: React.FC<NotificationPageProps> = ({
                         <button
                           type="button"
                           onClick={() => void state.handleAck(entry.id)}
-                          aria-label={`Acknowledge ${entry.title}`}
+                          aria-label={`Acknowledge ${privacy.redactText(entry.title)}`}
                           title="Acknowledge"
                           className="surface-chip inline-flex min-h-[38px] sm:min-h-0 sm:h-7 sm:w-7 shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 sm:px-0 text-xs font-medium ink-2 sm:ink-3 hover:ink-1 cursor-pointer"
                         >

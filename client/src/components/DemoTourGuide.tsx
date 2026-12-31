@@ -173,7 +173,7 @@ export const TOUR_STEPS: TourStep[] = [
       'Screenshot or stream your homelab safely: deterministically masks real IPs into RFC 5737/6598/3849 synthetic ranges, hides DERP codes, hostnames, and links.',
     highlights: [
       'Redacts every view, Flow tooltip, link target, shell & JSON export',
-      '4 Liquid Glass themes (Graphite, Obsidian, Warm Carbon, Frost White) via Settings',
+      'Choose from five themes in Settings, including Old House with its rotary phone to Tailmesh',
       'Self-host via Docker Compose, optional SOPS/age secrets & Socket Proxy',
     ],
     tryActionLabel: 'Toggle Privacy Mode (⌘⇧P)',

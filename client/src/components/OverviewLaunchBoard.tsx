@@ -14,6 +14,8 @@ import type {
   HostTelemetry,
 } from '../../../shared/types';
 import { BrandMark } from './AppIcon';
+import { OldHouseContext } from './CozyBackdrop';
+import { playHouseSound } from '../utils/oldHouseAudio';
 import {
   getMediaStackStates,
   getServiceHealthPresentation,
@@ -43,7 +45,8 @@ const containerKey = (serverId: string, name: string) =>
 export function selectDockApps(apps: ReadonlyArray<AppConfig>, favoriteIds: ReadonlyArray<string>, limit = DEFAULT_DOCK_LIMIT): AppConfig[] {
   if (favoriteIds.length > 0) {
     const favSet = new Set(favoriteIds);
-    return apps.filter((a) => favSet.has(a.id));
+    const pinned = apps.filter((a) => favSet.has(a.id));
+    if (pinned.length) return pinned;
   }
   const featured = apps.filter((a) => a.featured);
   if (featured.length >= limit) return featured.slice(0, limit);
@@ -69,8 +72,9 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
   onControlStack,
 }) => {
   const privacy = usePrivacy();
+  const house = React.useContext(OldHouseContext);
   const [togglingStack, setTogglingStack] = useState<string | null>(null);
-  const favSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+  const [stackError, setStackError] = useState<string | null>(null);
 
   const containerByKey = useMemo(() => {
     const map = new Map<string, ContainerInfo>();
@@ -84,14 +88,17 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
     [mediaStackStates],
   );
 
-  const hasPinned = favSet.size > 0;
   const dockApps = useMemo(() => selectDockApps(apps, favoriteIds), [apps, favoriteIds]);
+  const hasPinned = dockApps.some((app) => favoriteIds.includes(app.id));
 
   const handleToggleMedia = async (serverId: string, action: 'stop' | 'start') => {
     if (!onControlStack) return;
     setTogglingStack(serverId);
+    setStackError(null);
     try {
       await onControlStack(serverId, 'media-stack', action);
+    } catch (error) {
+      setStackError(error instanceof Error ? error.message : String(error));
     } finally {
       setTogglingStack(null);
     }
@@ -100,11 +107,11 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
   if (apps.length === 0) return null;
 
   return (
-    <section className="@container space-y-2.5" aria-label="Pinned apps dock">
+    <section className="@container space-y-3" aria-label={house ? 'App bookshelf' : 'Pinned apps dock'}>
       <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
         <div className="flex items-center gap-2 min-w-0">
-          <h2 className="text-[15px] sm:text-sm font-semibold tracking-tight ink-1">
-            {hasPinned ? 'Pinned' : 'Quick Dock'}
+          <h2 className="workspace-heading">
+            {house ? (hasPinned ? 'Pinned volumes' : 'The bookshelf') : (hasPinned ? 'Pinned apps' : 'Quick access')}
           </h2>
           {hasPinned && (
             <span className="surface-chip rounded-full px-2 py-0.5 font-mono text-xs sm:text-[11px] ink-3 tabular-nums">
@@ -113,23 +120,17 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {onControlStack &&
+        <div className="flex flex-wrap items-center gap-2">
+          {onControlStack && !readOnly &&
             mediaStackStates.map((st) => {
               const busy = togglingStack === st.serverId;
               return (
                 <button
                   key={`ov-ks-${st.serverId}`}
                   type="button"
-                  disabled={busy || readOnly}
+                  disabled={togglingStack !== null}
                   onClick={() => void handleToggleMedia(st.serverId, st.killed ? 'start' : 'stop')}
-                  title={
-                    readOnly
-                      ? 'Disabled in READ_ONLY mode'
-                      : st.killed
-                        ? 'Start media stack & WARP'
-                        : 'Kill media stack & WARP'
-                  }
+                  title={st.killed ? 'Start media stack & WARP' : 'Stop media stack & WARP'}
                   className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-full border px-3 sm:px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px] font-medium cursor-pointer transition-[background-color,border-color,opacity] duration-150 ease-[var(--ease-out)] disabled:opacity-50 ${
                     st.killed
                       ? 'pill-ok [@media(hover:hover)_and_(pointer:fine)]:hover:brightness-110'
@@ -151,15 +152,19 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
             })}
           <button
             type="button"
-            onClick={onNavigateApps}
-            className="inline-flex min-h-[38px] sm:min-h-0 items-center gap-1 rounded-full px-3 sm:px-2.5 py-1.5 sm:py-1 text-xs font-medium ink-2 hover:ink-1 hover:bg-white/[0.06] cursor-pointer transition"
+            onClick={() => {
+              if (house) playHouseSound('page');
+              onNavigateApps();
+            }}
+            className="workspace-link"
           >
-            All {apps.length} Apps <ArrowRight className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+            {house ? 'Open app diary' : 'All apps'} ({apps.length}) <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      <div className="glass-dock rounded-2xl p-2.5 sm:p-2 grid grid-cols-2 @sm:grid-cols-3 @[46rem]:grid-cols-6 gap-1.5 sm:gap-1">
+      {stackError && <p role="alert" className="pill-err rounded-xl border p-3 text-sm">{privacy.redactText(stackError)}</p>}
+      <div className="glass-dock rounded-2xl p-1.5 grid gap-1 @max-[30rem]:grid-flow-col @max-[30rem]:auto-cols-[6.5rem] @max-[30rem]:overflow-x-auto @max-[30rem]:snap-x @max-[30rem]:snap-mandatory @[30rem]:grid-cols-3 @[55rem]:grid-cols-6">
         {dockApps.map((app) => {
           const linked = app.containerName
             ? containerByKey.get(containerKey(app.serverId, app.containerName))
@@ -186,7 +191,7 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
           return (
             <div
               key={app.id}
-              className="group relative rounded-xl px-2 sm:px-2.5 pt-3.5 pb-3 sm:py-2.5 flex flex-col items-center text-center gap-2 overflow-hidden transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.045]"
+              className={house ? 'house-volume snap-start' : 'group relative snap-start rounded-xl min-w-0 p-2 flex flex-wrap items-center justify-center gap-1 transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--surface-chip-hover)] focus-within:bg-[var(--surface-chip-hover)]'}
             >
               {onToggleFavorite && hasPinned && (
                 <button
@@ -195,11 +200,12 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
                     e.stopPropagation();
                     onToggleFavorite(app.id);
                   }}
-                  title={`Unpin ${app.name}`}
-                  aria-label={`Unpin ${app.name}`}
-                  className="tile-actions absolute top-1.5 left-1.5 z-10 flex h-9 w-9 sm:h-6 sm:w-6 items-center justify-center rounded-xl sm:rounded-lg surface-chip text-amber-400 cursor-pointer"
+                  title={`Unpin ${privacy.redactText(app.name)}`}
+                  aria-label={`Unpin ${privacy.redactText(app.name)}`}
+                  className={house ? 'volume-tag' : 'tile-actions dock-action text-amber-400'}
                 >
                   <Star className="w-4 h-4 sm:w-3 sm:h-3 fill-current" />
+                  {house && 'Unpin'}
                 </button>
               )}
               {app.containerName && (
@@ -207,29 +213,31 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
+                    if (house) playHouseSound('page');
                     onOpenLogs(app.serverId, app.containerName!);
                   }}
-                  title={`Logs for ${app.name}`}
-                  aria-label={`Logs for ${app.name}`}
-                  className="tile-actions absolute top-1.5 right-1.5 z-10 flex h-9 w-9 sm:h-6 sm:w-6 items-center justify-center rounded-xl sm:rounded-lg surface-chip ink-3 hover:ink-1 cursor-pointer"
+                  title={`Logs for ${privacy.redactText(app.name)}`}
+                  aria-label={`Logs for ${privacy.redactText(app.name)}`}
+                  className={house ? 'volume-tag' : 'tile-actions dock-action ink-2 hover:ink-1'}
                 >
                   <ScrollText className="w-4 h-4 sm:w-3 sm:h-3" />
+                  {house && 'Logs'}
                 </button>
               )}
 
               <a
                 {...privacy.linkProps(app.url)}
                 title={`${privacy.redactText(app.name)} · ${status.label}`}
-                className="flex flex-col items-center gap-2.5 sm:gap-2 w-full min-w-0 min-h-[44px]"
+                className="order-first flex flex-col @[30rem]:flex-row items-center text-center @[30rem]:text-left gap-2.5 w-full min-w-0 min-h-[44px] rounded-lg"
               >
-                <div className="relative">
+                <div className="relative shrink-0">
                   <BrandMark
                     name={app.icon}
                     appId={app.id}
                     containerName={app.containerName}
                     insightType={app.insightConfig?.type}
                     featured={hasUpdate}
-                    className="h-14 w-14 sm:h-12 sm:w-12"
+                    className="h-10 w-10"
                   />
                   <span
                     className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 sm:h-2.5 sm:w-2.5 rounded-full border-2 border-[var(--bg-canvas)] ${status.dotClass}`}
@@ -237,15 +245,13 @@ export const OverviewLaunchBoard: React.FC<OverviewLaunchBoardProps> = ({
                   />
                 </div>
 
-                <div className="w-full min-w-0">
+                <div className="max-w-full min-w-0">
                   <div className="truncate text-sm sm:text-[12.5px] font-semibold tracking-tight ink-1">
                     {privacy.redactText(app.name)}
                   </div>
-                  {datum && (
-                    <div className="text-xs sm:text-[11px] font-mono ink-3 truncate tabular-nums">
-                      {datum}
-                    </div>
-                  )}
+                  <div className="text-xs ink-3 truncate tabular-nums">
+                    {datum || status.label}
+                  </div>
                 </div>
               </a>
             </div>

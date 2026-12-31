@@ -54,13 +54,16 @@ At least one node is required. Everything else is optional.
 | `demoMode` | boolean | see above | Serve synthetic telemetry. |
 | `pollIntervalMs` | integer | `15000` | Live polling interval. Values below `3000` are raised to `3000`; the in-app control accepts 3–60 s. Polling pauses when no browser is connected. |
 | `hostFsPrefix` | string | `/hostfs` behaviour | Container-side prefix of the host root mount, stripped from Disks and Files labels. |
-| `app` | object | — | `title`, `subtitle`, `defaultTheme` (`graphite`, `obsidian`, `warm-charcoal`, `white`), `showMascots`. `brand` is accepted as an alias. |
+| `app` | object | — | `title`, `subtitle`, `defaultTheme` (`graphite`, `obsidian`, `warm-charcoal`, `white`, `old-house`), `showMascots`. `brand` is accepted as an alias. |
 | `integrations` | object | `{}` | Links to companion tools: `dozzleUrl`, `beszelUrl`, `uptimeKumaUrl`, `portainerUrl`, `wudUrl`, `ntfyUrl`, `adguardUrl`, `syncthingUrl`. |
 | `nodes` | array | **required** | Hosts. `servers` is accepted as an alias. |
 | `services` | array | `[]` | Apps and services. `apps` is accepted as an alias. |
 | `flows` | array | `[]` | Architecture diagrams shown on the Flows page. |
 | `tailscale` | object | — | Tailmesh overlay, policy source and isolation assertions. |
 | `securityAudit` | object | audit enabled | Security Audit checks, per-node overrides and accepted risks. |
+
+Set `app.defaultTheme: old-house` to show the illustrated room and telephone exchange
+on first use. The default is `graphite`. A saved appearance preference takes precedence.
 
 Link fields reject `javascript:`, `data:` and `vbscript:` URLs, because they are rendered as
 clickable links.

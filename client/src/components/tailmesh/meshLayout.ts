@@ -123,6 +123,7 @@ export interface MeshLayoutInput {
   showAclPorts: boolean;
   showBlocked: boolean;
   showAllEdges?: boolean;
+  hangingWires?: boolean;
   focusPeerId?: string | null;
   focusEdgeId?: string | null;
 }
@@ -504,7 +505,13 @@ export function layoutMesh(input: MeshLayoutInput): MeshLayout {
       w.labelSpots = (b.y > a.y ? [0.35, 0.5, 0.65] : [0.65, 0.5, 0.35]).map((t) => pointOnSegment(seg, t));
     } else if (w.route === 'adjacent') {
       const half = (b.x - a.x) / 2;
-      const seg: PathSegment = { kind: 'cubic', from: a, c1: { x: a.x + half, y: a.y }, c2: { x: b.x - half, y: b.y }, to: b };
+      // Bend the actual path so chip placement and hit testing follow the wire.
+      const sag = input.hangingWires ? Math.min(26, Math.abs(half) * 0.4) : 0;
+      const seg: PathSegment = {
+        kind: 'cubic', from: a, to: b,
+        c1: { x: a.x + half, y: a.y + sag },
+        c2: { x: b.x - half, y: b.y + sag },
+      };
       w.segments = [seg];
       const onLine = [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78].map((t) => pointOnSegment(seg, t));
       // Parallel lines are closer than a chip is tall, so a chip may also hang just off its line.

@@ -119,6 +119,20 @@ beforeAll(() => {
 });
 
 describe('Tailmesh mesh layout', () => {
+  it('hangs wires below their anchors without moving peers or obstructing the map', () => {
+    const base = layoutMesh(demoInput());
+    const wired = layoutMesh(demoInput({ hangingWires: true }));
+    expect(wired.cards).toEqual(base.cards);
+    const spans = wired.edges.filter((edge) => edge.route === 'adjacent');
+    expect(spans.length).toBeGreaterThan(0);
+    for (const span of spans) {
+      const [from, midpoint, to] = samplePath(span.segments, 2);
+      expect(midpoint.y).toBeGreaterThan((from.y + to.y) / 2);
+    }
+    expectLinesAvoidCards(wired);
+    expectChipsClear(wired);
+  });
+
   it('places every card without overlap and packs large zones into two sub-columns', () => {
     const layout = layoutMesh(demoInput());
     expect(layout.cards.length).toBe(demo.peers.length + demo.subnetZones.length);

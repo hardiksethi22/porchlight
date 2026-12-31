@@ -54,6 +54,7 @@ export interface TailmeshSelection {
 
 interface TailmeshViewProps {
   config: SanitizedHomelabConfig;
+  hangingWires?: boolean;
   demoMode: boolean;
   staticMode: boolean;
   viewMode: TailmeshViewMode;
@@ -77,6 +78,7 @@ function formatTraffic(bytes?: number): string {
 
 export const TailmeshView: React.FC<TailmeshViewProps> = ({
   config,
+  hangingWires,
   demoMode,
   staticMode,
   viewMode,
@@ -884,6 +886,7 @@ export const TailmeshView: React.FC<TailmeshViewProps> = ({
         </div>
       ) : viewMode === 'graph' ? (
         <TailmeshGraph
+          hangingWires={hangingWires}
           snapshot={snapshot}
           peers={filteredPeers}
           showSubnetZones={showSubnetZones}

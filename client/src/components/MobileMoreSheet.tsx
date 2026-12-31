@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LeftNavPage } from './LeftNavRail';
+import { showModal } from '../utils/modal';
 import { usePrivacy } from '../utils/privacy';
 import { GitHubStarLink } from './GitHubStarLink';
 
@@ -36,7 +37,6 @@ export interface MobileMoreSheetProps {
   onClose: () => void;
   onNavigate: (page: LeftNavPage) => void;
   onOpenSettings: () => void;
-  onOpenNotifications?: () => void;
   onOpenDoctor?: () => void;
   onRefresh?: () => void;
   onOpenGoblin: () => void;
@@ -62,7 +62,6 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
   onClose,
   onNavigate,
   onOpenSettings,
-  onOpenNotifications,
   onOpenDoctor,
   onRefresh,
   onOpenGoblin,
@@ -96,16 +95,7 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
       dismissingRef.current = false;
       clearTransitionTimer();
       setEntered(false);
-      return;
     }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onCloseRef.current();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
   useEffect(() => () => clearTransitionTimer(), []);
@@ -206,7 +196,7 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (dy > 95 || velocity > 0.42) {
+    if (e.type !== 'pointercancel' && (dy > 95 || velocity > 0.42)) {
       if (!el || reduceMotion) {
         onCloseRef.current();
         return;
@@ -258,11 +248,11 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
   };
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-[95] flex items-end justify-center lg:hidden bg-black/55 backdrop-blur-sm"
+    <dialog
+      ref={showModal}
+      className="workspace-modal flex items-end justify-center lg:hidden"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
+      onCancel={onClose}
       aria-label="More views and controls"
     >
       <div
@@ -288,14 +278,14 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
           />
           <div className="flex items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
-              <h2 className="text-base font-semibold tracking-tight ink-1">Workspace & Tools</h2>
+              <h2 className="workspace-heading">Workspace</h2>
               {demoMode && (
                 <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium">
                   Demo
                 </span>
               )}
               {readOnly && (
-                <span className="pill-warn shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium">
+                <span className="surface-chip ink-2 shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium">
                   <Shield className="w-3.5 h-3.5" /> Read-Only
                 </span>
               )}
@@ -317,7 +307,7 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
             <p className="px-1 text-xs font-semibold uppercase tracking-[0.06em] ink-3">
               Views
             </p>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2">
               {secondaryViews.map((item) => {
                 const Icon = item.icon;
                 const active = activePage === item.id;
@@ -330,13 +320,13 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
                       onClose();
                     }}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex min-h-[56px] items-center justify-between gap-2 rounded-2xl px-3.5 py-3 text-left text-[13px] font-medium transition cursor-pointer ${
-                      active ? 'liquid-pill ink-1' : 'surface-chip ink-2 hover:ink-1'
+                    className={`flex min-h-[52px] items-center justify-between gap-1 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium transition-colors cursor-pointer ${
+                      active ? 'workspace-nav-active' : 'surface-chip ink-2 hover:ink-1'
                     }`}
                   >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="w-5 h-5 shrink-0" />
-                      <span className="truncate">{item.label}</span>
+                    <span className="flex items-center gap-2 min-w-0">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="[overflow-wrap:anywhere]">{item.label}</span>
                     </span>
                     {item.badge !== undefined && (
                       <span
@@ -361,30 +351,7 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
               Tools & Preferences
             </p>
             <div className="space-y-2.5">
-              <div className="grid grid-cols-2 gap-2.5">
-                {onOpenNotifications && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenNotifications();
-                    }}
-                    className="surface-chip flex min-h-[56px] items-center justify-between gap-2 rounded-2xl px-3.5 py-3 text-[13px] font-medium ink-2 hover:ink-1 cursor-pointer transition"
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Bell className="w-5 h-5 shrink-0" />
-                      <span className="truncate">Notifications</span>
-                    </span>
-                    {unreadNotifications > 0 && (
-                      <span
-                        aria-hidden="true"
-                        className="pill-err rounded-full border px-2 py-0.5 font-mono text-xs leading-none"
-                      >
-                        {unreadNotifications}
-                      </span>
-                    )}
-                  </button>
-                )}
+              <div className="grid grid-cols-2 gap-2 [&>button]:min-h-[48px] [&>button]:rounded-xl [&>button]:px-2.5 [&>button]:py-2 [&>button_span]:whitespace-normal">
                 {onOpenDoctor && (
                   <button
                     type="button"
@@ -460,7 +427,6 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
                     <Eye className="w-5 h-5 shrink-0" />
                   )}
                   <span className="truncate">Privacy Mode</span>
-                  <span className="font-mono text-xs ink-3 shrink-0">⌘⇧P</span>
                 </span>
                 <span
                   className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-mono ${
@@ -490,7 +456,7 @@ export const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({
           </div>
         </div>
       </div>
-    </div>,
+    </dialog>,
     document.body,
   );
 };

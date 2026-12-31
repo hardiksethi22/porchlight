@@ -30,6 +30,7 @@ const BACKDROP_ENUM = z.enum([
   'graphite',
   'obsidian',
   'warm-charcoal',
+  'old-house',
   'white',
   'midnight-glass',
   'sakura-night',

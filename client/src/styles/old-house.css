@@ -1,0 +1,2759 @@
+@layer base {
+  :root[data-theme="old-house"] {
+    --bg-canvas: #16110e;
+    --surface-rail: #231811;
+    --surface-chrome: #1f1712;
+    --surface-terminal-chrome: #1e1714;
+    --surface-panel-header: #c98f4914;
+    --surface-card: #241d18;
+    --surface-canvas: #131616;
+    --surface-subcard: #d9a76a0b;
+    --surface-chip: #31251d;
+    --surface-chip-hover: #3d2e23;
+    --surface-pill: #443123;
+    --surface-pill-hover: #533b29;
+    --surface-border: #8b5e3660;
+    --surface-border-strong: #c891518c;
+    --surface-specular: #ecc9921c;
+    --ring-track: #e6bc8522;
+    --ink-1: #f5e5c7;
+    --ink-2: #d8c19f;
+    --ink-3: #b79f7f;
+    --accent: #f0bc72;
+    --accent-ink: #2b1909;
+    --brand-light: #f2b45d;
+    --focus-ring: #f7cf86;
+    --selection-bg: #2f5b52;
+    --selection-ink: #f7ebd2;
+    --edge-label-bg: #251d17;
+    --edge-label-ink: #f2e0c0;
+    --oak: url("../assets/old-house/oak.svg");
+    --brass: linear-gradient(108deg, #a86f33, #e8c37e 34%, #b97d3b 72%, #d8ad68);
+    --rivet: radial-gradient(circle, #f3c882 0.6px, #855228 1.8px, #160d08 2.8px, transparent 3.1px);
+    --rust-wash:
+      radial-gradient(ellipse at 12% 0%, #7d3a1f24, transparent 42%),
+      radial-gradient(ellipse at 92% 100%, #5c2b1728, transparent 45%);
+    --house-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+  }
+}
+
+.house-swatch {
+  background: url("../assets/old-house/valley.svg") 29% center / cover;
+  box-shadow: inset 0 0 0 2px #9f6531, inset 0 0 0 4px #352218;
+}
+
+.house-timber {
+  background-image:
+    radial-gradient(ellipse at 80% 10%, #8f432322, transparent 45%),
+    var(--oak);
+}
+
+/* ---------- Remove modern sans / glass / pill language in Old House ---------- */
+
+[data-theme="old-house"] {
+  font-family: var(--house-serif);
+}
+
+[data-theme="old-house"] :is(.workspace-heading, h1, h2, h3, nav button, [role="tab"]) {
+  font-family: var(--house-serif);
+  letter-spacing: 0.01em;
+}
+
+[data-theme="old-house"] :is(.workspace-heading) {
+  font-weight: 700;
+}
+
+[data-theme="old-house"] :is(.font-mono, code, pre, kbd, output, .data-value) {
+  font-family: "SF Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+}
+
+[data-theme="old-house"] .scroll-pane::-webkit-scrollbar-track {
+  background: #17100c;
+}
+
+[data-theme="old-house"] .scroll-pane::-webkit-scrollbar-thumb {
+  background: linear-gradient(#8a5932, #5c3a21);
+  border: 2px solid #17100c;
+  border-radius: 3px;
+}
+
+[data-theme="old-house"] :is(.glass-rail, .glass-chrome) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background-image: var(--rust-wash), linear-gradient(#21150fd8, #140c08f0), var(--oak);
+  box-shadow: inset 0 1px #e7b56f24, 0 4px 12px #09050366;
+}
+
+[data-theme="old-house"] .glass-rail {
+  background-image:
+    var(--rust-wash),
+    linear-gradient(90deg, #170d08dc, #3c241688 54%, #140b07e0),
+    var(--oak);
+  border-color: #7c4f2e;
+}
+
+[data-theme="old-house"] .workspace-mark {
+  border-radius: 6px;
+  background: radial-gradient(ellipse at bottom, #7a3b1f, #241912 82%);
+  box-shadow: inset 0 0 0 1.5px #22140d, 0 2px 4px #0e0805;
+  border-color: #bd8649;
+}
+
+[data-theme="old-house"] :is(.workspace-nav-item[aria-current="page"], .workspace-nav-active) {
+  border-radius: 6px;
+  background: linear-gradient(125deg, #274c44, #182b27);
+  box-shadow: inset 0 0 0 1px #aa7d49, inset 0 0 0 2.5px #18201c, 0 2px 4px #0d0805;
+  color: #f6dba5;
+}
+
+[data-theme="old-house"] :is(.workspace-nav-item, .workspace-nav-item:hover) {
+  border-radius: 6px;
+}
+
+/* Flatten modern bubbly radiuses into chamfered riveted timber/iron plates. */
+[data-theme="old-house"] :is(.liquid-glass, .liquid-glass-subtle, .glass-tile, .glass-popover, .glass-dock) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 8px;
+  border-color: #825632;
+  background-image:
+    var(--rust-wash),
+    linear-gradient(155deg, #a66c3112, transparent 48%, #0c070533);
+  box-shadow:
+    inset 0 1px #ecc48d1e,
+    inset 0 -2px #0f090688,
+    0 5px 14px -4px #08040299;
+}
+
+[data-theme="old-house"] .liquid-glass {
+  background-color: #231c17;
+}
+
+[data-theme="old-house"] .liquid-glass-subtle {
+  background-color: #1d1713;
+  border-color: #714b2d88;
+}
+
+[data-theme="old-house"] .glass-tile {
+  background-color: #261e18;
+  border-color: #7b512e;
+}
+
+[data-theme="old-house"] .glass-popover {
+  background-color: #211913;
+  border: 1.5px solid #9d6b3b;
+  box-shadow:
+    inset 0 0 0 1px #140d09,
+    inset 0 1px #efd09c2b,
+    0 18px 42px -12px #060302cc;
+}
+
+[data-theme="old-house"] .glass-dock {
+  background:
+    var(--rivet) left 5px top 5px / 9px 9px no-repeat,
+    var(--rivet) right 5px top 5px / 9px 9px no-repeat,
+    var(--rivet) left 5px bottom 5px / 9px 9px no-repeat,
+    var(--rivet) right 5px bottom 5px / 9px 9px no-repeat,
+    var(--rust-wash),
+    linear-gradient(#24170ee2, #1d140eee),
+    var(--oak),
+    #68391e;
+  border-color: #936237;
+}
+
+/* Stamped brass / Bakelite controls instead of modern pills. */
+[data-theme="old-house"] :is(.surface-chip, .liquid-pill, .glass-segment, .glass-segment button, .workspace-primary) {
+  border-radius: 5px;
+}
+
+[data-theme="old-house"] .surface-chip {
+  background: linear-gradient(180deg, #33261d, #241b15);
+  border-color: #7a523199;
+  box-shadow: inset 0 1px #f2cd9618, 0 1px 2px #09050355;
+}
+
+[data-theme="old-house"] .surface-chip:hover {
+  background: linear-gradient(180deg, #3f2f23, #2c2018);
+  border-color: #b47e45;
+}
+
+[data-theme="old-house"] .liquid-pill {
+  background: linear-gradient(180deg, #4b3424, #322217);
+  border-color: #b88247;
+  box-shadow: inset 0 1px #f8dca52e, 0 2px 4px #0a050366;
+  color: #f8e2b9;
+}
+
+[data-theme="old-house"] .glass-segment {
+  padding: 2px;
+  background: #18120e;
+  border: 1px solid #754e2e;
+  box-shadow: inset 0 2px 4px #0a060388, 0 1px #f1c68514;
+}
+
+[data-theme="old-house"] .glass-segment button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #2b544b, #1d3933);
+  border: 1px solid #b4844b;
+  color: #f7deb0;
+  box-shadow: inset 0 1px #d9f1e720;
+}
+
+[data-theme="old-house"] .workspace-primary {
+  background: var(--brass);
+  border: 1px solid #6b411c;
+  color: #261508;
+  font-weight: 700;
+  box-shadow: inset 0 1px #ffebc4, inset 0 -2px #8a5624, 0 2px 6px #08050466;
+}
+
+[data-theme="old-house"] .workspace-link {
+  color: #f0bc72;
+  text-decoration: underline;
+  text-decoration-color: #c28d4b77;
+  text-underline-offset: 0.22em;
+}
+
+[data-theme="old-house"] :is(.glass-input, .workspace-search) {
+  border-radius: 5px;
+  background: #16110e;
+  border-color: #7d5432;
+  box-shadow: inset 0 2px 5px #09050399, 0 1px #f0c27d14;
+}
+
+/* Oxidized enamel status stamps instead of bright neon pills. */
+[data-theme="old-house"] .pill-ok {
+  border-radius: 4px;
+  background: #1f3c36;
+  border-color: #5d9484;
+  color: #cde8de;
+}
+
+[data-theme="old-house"] .pill-warn {
+  border-radius: 4px;
+  background: #3d2c15;
+  border-color: #b8843e;
+  color: #f7dca6;
+}
+
+[data-theme="old-house"] .pill-err {
+  border-radius: 4px;
+  background: #42201b;
+  border-color: #ab5240;
+  color: #f8cfc7;
+}
+
+/* Tighter, sharper badges & dialog buttons inside Old House. */
+[data-theme="old-house"] :is(button, a).rounded-full:not(.h-7):not(.h-8):not(.h-9):not(.h-10),
+[data-theme="old-house"] span.rounded-full:not(.h-2):not(.h-2\.5):not(.h-3):not(.h-1\.5) {
+  border-radius: 4px;
+}
+
+/* Keep the Overview metric strip framed as weathered brass-nailed panels. */
+[data-theme="old-house"] .cluster-summary {
+  border-color: #8a5c35;
+  background:
+    var(--rust-wash),
+    linear-gradient(180deg, #211914cc, #1a130fe0);
+}
+
+[data-theme="old-house"] .cluster-metric {
+  border-color: #7d543266;
+}
+
+[data-theme="old-house"] button.cluster-metric:hover {
+  background: #b87e3c14;
+}
+
+/* ---------- The Three-House Village & Interior Cutaway ---------- */
+
+.house-room {
+  position: relative;
+  container-type: inline-size;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.house-compound {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.village-map-frame {
+  overflow: hidden;
+  border: 1.5px solid #966538;
+  border-radius: 8px;
+  background: #14100d;
+  box-shadow: inset 0 1px #f3cd9220, 0 8px 20px -6px #07030299;
+}
+
+.village-2d-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.7rem;
+  border-bottom: 1px solid #8c5e3555;
+  background: #18120e;
+}
+
+.house-interior-anchor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  scroll-margin-top: 4.5rem;
+}
+
+/* ---------- In-House Complete Node Dossier ---------- */
+
+.house-dossier {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.75rem;
+  border: 1.5px solid #966538;
+  border-radius: 8px;
+  background:
+    var(--rivet) left 6px top 6px / 7px 7px no-repeat,
+    var(--rivet) right 6px top 6px / 7px 7px no-repeat,
+    var(--rivet) left 6px bottom 6px / 7px 7px no-repeat,
+    var(--rivet) right 6px bottom 6px / 7px 7px no-repeat,
+    linear-gradient(175deg, #241b15, #18120e);
+  box-shadow: inset 0 1px #f3cd9220, 0 8px 20px -6px #07030299;
+}
+
+.house-dossier-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid #8c5e3555;
+}
+
+.house-dossier-tab {
+  min-height: 30px;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid #8c623966;
+  border-radius: 4px;
+  background: #2b2018;
+  color: var(--ink-2);
+  font-family: var(--house-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.house-dossier-tab:hover {
+  border-color: #c89452;
+  color: var(--ink-1);
+}
+
+.house-dossier-tab-active {
+  border-color: #e8b86a;
+  background: linear-gradient(180deg, #dbc18c, #bf9f68);
+  color: #241509;
+  font-weight: 700;
+}
+
+.house-dossier-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 900px) {
+  .house-dossier-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .house-wing-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.house-wing {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid #8a5d3466;
+  border-radius: 6px;
+  background: #1d1611;
+  box-shadow: inset 0 1px #f3d29b14;
+}
+
+.house-wing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.house-wing-meta {
+  font-size: 0.72rem;
+  color: var(--ink-2);
+}
+
+.house-wing-instruments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+@media (min-width: 560px) {
+  .house-wing-instruments {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.house-mini-meter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.45rem 0.35rem;
+  border: 1px solid #7c542e44;
+  border-radius: 5px;
+  background: #16100c;
+  text-align: center;
+}
+
+.house-mini-meter svg {
+  width: 100%;
+  max-width: 88px;
+  height: auto;
+}
+
+.house-mini-val {
+  font-family: "SF Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-1);
+}
+
+.house-mini-lbl {
+  font-family: var(--house-serif);
+  font-size: 0.68rem;
+  color: var(--ink-2);
+}
+
+.house-spec-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.house-mounts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.25rem;
+}
+
+.house-mount-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.house-mount-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--ink-2);
+}
+
+.house-inline-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.house-filter-key {
+  min-height: 32px;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid #8a5e3655;
+  border-radius: 3px;
+  background: #271d16;
+  color: var(--ink-2);
+  font-family: var(--house-serif);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.house-filter-key-active {
+  border-color: #e6b468;
+  background: #335449;
+  color: #f8e9cb;
+  font-weight: 700;
+}
+
+.house-room-list,
+.house-timetable {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 270px;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.house-plaque,
+.house-wire-card {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.55rem;
+  border: 1px solid #7d543044;
+  border-radius: 4px;
+  background: #16110d;
+}
+
+.house-plaque-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.house-plaque-title {
+  font-family: var(--house-serif);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.house-plaque-sub {
+  font-family: "SF Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.66rem;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.house-lantern-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #3a322d;
+  border: 1px solid #6b5642;
+  flex-shrink: 0;
+}
+
+.house-lantern-dot-lit {
+  background: #ffcb6a;
+  border-color: #fff2be;
+  box-shadow: 0 0 8px #ffb444aa;
+}
+
+.house-lantern-dot-bad {
+  background: #eb5e4d;
+  border-color: #ffd0c6;
+  box-shadow: 0 0 8px #eb5e4daa;
+}
+
+.house-books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 0.5rem;
+}
+
+.house-volume-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem;
+  border: 1.5px solid #2b180e;
+  border-radius: 4px;
+  box-shadow: inset 0 1px #ffffff28, 0 3px 8px #07030288;
+  color: #f9ebd0;
+}
+
+.house-volume-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.house-volume-title {
+  font-family: var(--house-serif);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.house-volume-note {
+  margin: 0;
+  font-family: var(--house-serif);
+  font-size: 0.72rem;
+  font-style: italic;
+  color: #f3dfc0;
+  line-height: 1.3;
+  flex: 1;
+}
+
+.house-volume-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid #0e080544;
+}
+
+.house-volume-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.16rem 0.48rem;
+  border-radius: 3px;
+  border: 1px solid #e5b96f;
+  background: #1d140e;
+  color: #fce8c0;
+  font-family: var(--house-serif);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.house-volume-link:hover {
+  background: #2f2117;
+}
+
+.house-flap-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #8a5e3666;
+  border-radius: 4px;
+  background:
+    linear-gradient(to bottom, #241c16, #1a1410);
+}
+
+.house-flap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.house-flap-name {
+  font-family: var(--house-serif);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-1);
+}
+
+.house-flap-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.68rem;
+  color: var(--ink-2);
+}
+
+.house-wire-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 0.45rem;
+}
+
+.house-cabinet-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.55rem;
+  border: 1px solid #8c623966;
+  border-radius: 5px;
+  background: #16110d;
+}
+
+.house-cabinet-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.house-drawer-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr));
+  gap: 0.35rem;
+}
+
+.house-drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 30px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #7d543055;
+  border-radius: 4px;
+  font-size: 0.76rem;
+  text-align: left;
+  color: var(--ink-1);
+}
+
+.house-drawer-dir {
+  background: #2f2319;
+  border-color: #c2955c66;
+  color: #f4dfba;
+  cursor: pointer;
+}
+
+.house-drawer-dir:hover {
+  background: #3d2e20;
+  border-color: #e6b468;
+}
+
+.house-drawer-file {
+  background: #1d1712;
+  color: var(--ink-2);
+}
+
+/* ---------- Full-Page 3D Twilight Village Diorama ---------- */
+
+.village-3d-shell {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid #966538;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #0b1622, #141c24 72%, #18120d);
+  box-shadow: inset 0 1px #f3cd9226, 0 12px 28px -8px #050201cc;
+}
+
+.village-3d-loading {
+  min-height: clamp(300px, 56dvh, 460px);
+  display: grid;
+  place-items: center;
+}
+
+.village-3d-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(300px, 56dvh, 460px);
+  touch-action: pan-y;
+}
+
+.village-3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  outline: none;
+}
+
+.village-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.village-3d-pins {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.village-3d-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-height: 28px;
+  padding: 0.12rem 0.18rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.village-3d-pin:hover .house-dymo,
+.village-3d-pin:focus-visible .house-dymo,
+.village-3d-pin-active .house-dymo {
+  outline: 1.5px solid #f7cf86;
+  outline-offset: 1px;
+  box-shadow: 0 0 10px #ffc96a88;
+}
+
+.village-3d-hud {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  right: 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.village-3d-hud > *,
+.village-3d-hud-actions > * {
+  pointer-events: auto;
+}
+
+.village-3d-hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+@media (max-width: 719px) {
+  .village-3d-hud-actions .volume-tag {
+    min-height: 34px;
+    min-width: 34px;
+    justify-content: center;
+  }
+}
+
+.village-3d-hint {
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border-top: 1px solid #8c5e3555;
+  background: #17110d;
+  color: var(--ink-2);
+  font-family: var(--house-serif);
+  font-size: 0.72rem;
+  font-style: italic;
+  text-align: center;
+}
+
+.village-3d-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem 0.6rem;
+  border-top: 1px solid #8c5e3544;
+  background: #140f0c;
+}
+
+.village-3d-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  min-height: 44px;
+  padding: 0.28rem 0.48rem;
+  border: 1px solid #8a5e3655;
+  border-radius: 5px;
+  background: #1d1510;
+  cursor: pointer;
+}
+
+.village-3d-chip:hover,
+.village-3d-chip-active {
+  border-color: #f0bc72;
+  background: #2c2017;
+  box-shadow: inset 0 1px #ffebc42b, 0 0 8px #ffb95644;
+}
+
+@media (min-width: 720px) {
+  .village-3d-stage,
+  .village-3d-loading {
+    height: clamp(460px, calc(100dvh - 118px), 780px);
+  }
+
+  .village-3d-pins {
+    display: block;
+  }
+
+  .village-3d-strip {
+    display: none;
+  }
+}
+
+.village-map-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-color: #7e5432 #16110e;
+}
+
+.village-map-canvas {
+  position: relative;
+  width: 100%;
+  min-width: 780px;
+  aspect-ratio: 1200 / 450;
+  overflow: hidden;
+}
+
+.village-terrain-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.map-hotspot {
+  position: absolute;
+  transform: translate(-50%, -62%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  padding: 0.15rem 0.25rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 2;
+}
+
+.map-hotspot:hover .map-building-svg,
+.map-hotspot:focus-visible .map-building-svg {
+  filter: brightness(1.18) drop-shadow(0 0 10px #ffd07a88);
+  transform: translateY(-2px);
+}
+
+.map-hotspot-active .map-building-svg {
+  filter: brightness(1.2) drop-shadow(0 0 12px #ffcf6e99);
+}
+
+.map-hotspot-active .map-pin-title {
+  outline: 1.5px solid #f7cf86;
+  outline-offset: 1px;
+}
+
+.map-building-svg {
+  display: block;
+  width: clamp(5.25rem, 8.2vw, 7rem);
+  height: auto;
+  filter: drop-shadow(0 5px 5px #060402bb);
+}
+
+.map-house-svg {
+  width: clamp(6.75rem, 10.6vw, 8.75rem);
+}
+
+.map-callbox-svg {
+  width: clamp(3.6rem, 5.4vw, 4.75rem);
+}
+
+.map-station-svg {
+  width: clamp(6.75rem, 10.4vw, 8.5rem);
+}
+
+.map-pin-title {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-pin-sub {
+  padding: 0.08rem 0.4rem;
+  border-radius: 2px;
+  background: #130d09e0;
+  color: #f3e0bc;
+  font-family: var(--house-serif);
+  font-size: 0.65rem;
+  font-style: italic;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.village-map-hint {
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  border-top: 1px solid #8c5e3555;
+  background: #18120e;
+  color: var(--ink-2);
+  font-family: var(--house-serif);
+  font-size: 0.72rem;
+  font-style: italic;
+  text-align: center;
+}
+
+.village-map {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.7rem 0.75rem 0.75rem;
+  border: 1.5px solid #966538;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, #0b1624de, #121c24c8 48%, #1c1510e8 72%, #17110df2),
+    url("../assets/old-house/valley.svg") center 58% / cover;
+  box-shadow: inset 0 1px #f3cd9220, 0 8px 20px -6px #07030299;
+}
+
+.village-map-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.village-road-sign {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.2rem 0.5rem;
+  border-top: 1px solid #8c5e3555;
+  border-bottom: 1px solid #8c5e3555;
+  background: #17110db8;
+  font-family: var(--house-serif);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-1);
+}
+
+.village-map .village-landmarks {
+  position: relative;
+  z-index: 1;
+}
+
+.landmark-btn-active {
+  border-color: #f0bc72;
+  background: linear-gradient(180deg, #3b2a1d, #241911);
+  box-shadow: inset 0 1px #ffebc42b, 0 3px 10px #06030288;
+}
+
+.civic-interior {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  padding: 1rem 1.15rem;
+  border: 1.5px solid #9e6e3f;
+  border-radius: 6px;
+  background:
+    var(--rust-wash),
+    repeating-linear-gradient(to bottom, transparent 0 1.45rem, #d4a66a0b 1.45rem calc(1.45rem + 1px)),
+    linear-gradient(160deg, #2a2019, #1d1612);
+  color: var(--ink-1);
+  box-shadow: inset 0 1px #f3cd9220, 0 8px 18px -6px #07030299;
+}
+
+.civic-interior .house-story-text {
+  color: var(--ink-1);
+}
+
+.civic-story {
+  flex: 1 1 20rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.civic-books {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  padding-top: 0.25rem;
+}
+
+.civic-spine {
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.25rem 0.5rem;
+  border-radius: 2px;
+  border: 1px solid #160e09;
+  box-shadow: inset 0 1px #f4d39744, inset 0 -2px #0f080577;
+  color: #fcecd0;
+  font-family: var(--house-serif);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.civic-spine:hover {
+  filter: brightness(1.15);
+}
+
+.civic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.house-village {
+  position: relative;
+  overflow: hidden;
+  padding: 0.55rem 0.75rem 0.6rem;
+  border: 1.5px solid #966538;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, #0b1624dd, #121c24c8 56%, #18130fee 82%, #1d150f),
+    url("../assets/old-house/valley.svg") center 60% / cover;
+  box-shadow: inset 0 1px #f3cd9220, 0 6px 16px -6px #07030299;
+}
+
+.village-wires {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 56%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.village-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.village-plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.35rem 0.45rem 0.4rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.village-plot:hover {
+  border-color: #c8915166;
+  background: #22191266;
+}
+
+.village-plot-active {
+  border-color: #e9b96f;
+  background: linear-gradient(180deg, #2d2015aa, #1f1610cc);
+  box-shadow: inset 0 1px #ffebc42b, 0 3px 10px #06030277;
+}
+
+.village-dwelling {
+  display: block;
+  width: min(100%, 7.75rem);
+  height: auto;
+  filter: drop-shadow(0 3px 5px #070402bb);
+}
+
+.village-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.village-caption {
+  font-family: var(--house-serif);
+  font-size: 0.72rem;
+  font-style: italic;
+  color: var(--ink-2);
+  line-height: 1.15;
+}
+
+.house-interior-frame {
+  position: relative;
+  container-type: inline-size;
+  height: clamp(108px, 26vw, 212px);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1.5px solid #9f6d3c;
+  border-radius: 8px;
+  background: #321d12;
+  box-shadow: 0 8px 20px -6px #07030299;
+}
+
+.house-story-card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #b8985d;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 1.4rem, #8d683924 1.4rem calc(1.4rem + 1px)),
+    linear-gradient(172deg, #f3e4b8, #e6d19a 78%, #d7bc7c);
+  color: #2b1b0e;
+  box-shadow: 0 4px 12px -4px #07030299, inset 0 1px #fff8dfaa;
+}
+
+.house-story-card::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 1.25rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #ffe3a8, #b57732 62%, #4a2910);
+  box-shadow: 0 2px 3px #0a050388;
+}
+
+.house-story-copy {
+  flex: 1 1 18rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.house-story-copy .font-mono {
+  color: #4f3620;
+}
+
+.house-story-text {
+  margin: 0;
+  font-family: "Apple Chancery", "Iowan Old Style", Georgia, "Palatino Linotype", serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.42;
+  color: #2b1b0e;
+  max-width: 72ch;
+}
+
+.house-story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+@container (max-width: 34rem) {
+  .village-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .village-plot {
+    padding: 0.25rem 0.2rem;
+  }
+
+  .village-caption {
+    display: none;
+  }
+
+  .village-name {
+    font-size: 0.5625rem;
+    padding: 0.1rem 0.25rem;
+  }
+}
+
+/* ---------- Village Square (Civic Landmarks) ---------- */
+
+.village-square {
+  padding: 0.65rem 0.75rem 0.7rem;
+  border: 1.5px solid #8f6037;
+  border-radius: 8px;
+  background:
+    var(--rust-wash),
+    linear-gradient(180deg, #1b1613, #15110e),
+    var(--oak);
+  box-shadow: inset 0 1px #f0c9881c, 0 6px 16px -6px #07030288;
+}
+
+.village-square-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid #8c5e3555;
+  font-family: var(--house-serif);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-1);
+}
+
+.village-square-sub {
+  font-size: 0.72rem;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.village-landmarks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.landmark-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  min-width: 0;
+  padding: 0.45rem 0.35rem;
+  border-radius: 6px;
+  border: 1px solid #7d533055;
+  background: linear-gradient(180deg, #271e18, #1d1612);
+  color: var(--ink-2);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.landmark-btn:hover:not(:disabled) {
+  border-color: #dfa962;
+  background: linear-gradient(180deg, #33261d, #241b15);
+  color: var(--ink-1);
+}
+
+.landmark-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.landmark-svg {
+  display: block;
+  width: min(100%, 5.5rem);
+  height: auto;
+  filter: drop-shadow(0 2px 3px #07040299);
+}
+
+.landmark-meta {
+  font-family: var(--house-serif);
+  font-size: 0.7rem;
+  font-style: italic;
+  color: var(--ink-2);
+  line-height: 1.1;
+  text-align: center;
+}
+
+@container (max-width: 40rem) {
+  .village-landmarks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+}
+
+@container (max-width: 24rem) {
+  .village-landmarks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.house-interior {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 14% 22% 28% 15% 15%;
+  justify-content: space-between;
+  align-items: end;
+  padding: 0 2% 1.2%;
+  background:
+    radial-gradient(ellipse at 28% 57%, #46728080, transparent 24%),
+    radial-gradient(ellipse at 50% 18%, transparent 33%, #190b07a6),
+    linear-gradient(to bottom, #24140b 2%, transparent 13% 82%, #20140e 82%, #98522b 83%, #2c1b10 86%, #8e4b2380 87%, #27150c99),
+    repeating-linear-gradient(90deg, #29150c 0 2px, #f3af5e3d 2px 3px, transparent 4px 42px),
+    var(--oak), #683719;
+  box-shadow: inset 0 0 24px 5px #0e0504a8;
+}
+
+.house-interior::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 52% 95%, #ff881e85, transparent 40%);
+}
+
+.house-interior:has(.house-hearth[aria-pressed="false"])::before {
+  opacity: 0;
+}
+
+.house-interior::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    var(--rivet) left 3px top 3px / 10px 10px no-repeat,
+    var(--rivet) right 3px top 3px / 10px 10px no-repeat,
+    var(--rivet) left 3px bottom 3px / 10px 10px no-repeat,
+    var(--rivet) right 3px bottom 3px / 10px 10px no-repeat;
+  box-shadow: inset 0 -5px #130b08b3, inset 0 0 10px #1f0e08;
+}
+
+.house-interior > :not(.house-lights):not(.house-room-bar),
+.house-interior button svg,
+.house-window-slot svg,
+.house-hearth-slot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.house-interior > :not(.house-lights):not(.house-room-bar) {
+  filter: drop-shadow(2px 4px 3px #10080499);
+}
+
+.house-window-slot,
+.house-hearth-slot {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.house-hearth-slot > button.house-hearth {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.house-cat-btn {
+  position: absolute;
+  left: 48%;
+  top: 46%;
+  width: 30%;
+  height: 44%;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.house-clock-btn {
+  position: absolute;
+  left: 41%;
+  top: 4%;
+  width: 18%;
+  height: 22%;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.house-room-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.house-room-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  min-height: 1.9rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 3px;
+  border: 1px solid #9e6e3f99;
+  background: #231811;
+  color: #f4dcb2;
+  font-family: var(--house-serif);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.house-room-bar button:hover {
+  border-color: #f0bc72;
+  background: #2c1d13;
+}
+
+.house-lights-dim {
+  opacity: 0.38;
+}
+
+.house-interior-dim {
+  filter: brightness(0.84) saturate(0.92);
+}
+
+.house-tail {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+@container (max-width: 750px) {
+  .house-interior {
+    grid-template-columns: 26% 32% 18% 21%;
+    padding: 0 1.5% min(2%, 12px);
+  }
+
+  .house-interior::before {
+    background-position: -9cqi bottom;
+  }
+
+  .house-interior .house-books {
+    display: none;
+  }
+
+  .house-lights {
+    height: 32%;
+    width: 112%;
+    left: -8%;
+  }
+
+  .house-interior .house-window-slot {
+    align-self: center;
+  }
+}
+
+.house-interior button {
+  position: relative;
+  cursor: pointer;
+  border-radius: 0.4rem;
+  touch-action: manipulation;
+}
+
+.house-interior button:focus-visible {
+  outline-offset: -4px;
+}
+
+.house-interior button:is(:hover, :focus-visible) svg {
+  filter: brightness(1.16);
+}
+
+.house-lights {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: min(10cqi, 44%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.house-door[aria-pressed="true"] .house-leaf {
+  transform: perspective(340px) rotateY(78deg);
+}
+
+.house-leaf, .house-fox {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.house-door[aria-pressed="false"] .house-fox {
+  transform: translateY(50px);
+}
+
+.house-hearth[aria-pressed="false"] .house-flames {
+  opacity: 0;
+}
+
+.house-phone:is(:hover, :focus-visible) .house-receiver {
+  transform: translateY(-8px) rotate(-5deg);
+}
+
+.house-phone:is(:hover, :focus-visible) .house-dial {
+  transform: rotate(132deg);
+}
+
+@container (max-width: 750px) {
+  .house-interior {
+    grid-template-columns: 26% 32% 18% 21%;
+    padding: 0 1.5% min(2%, 12px);
+  }
+
+  .house-interior::before {
+    background-position: -9cqi bottom;
+  }
+
+  .house-interior .house-books {
+    display: none;
+  }
+
+  .house-lights {
+    height: 32%;
+    width: 112%;
+    left: -8%;
+  }
+}
+
+@container (max-width: 390px) {
+  .house-interior {
+    padding: 0 1% 3%;
+    background-size: auto, auto, auto, 23px 100%, 160px 78px, auto;
+  }
+
+  .house-interior .house-window {
+    align-self: center;
+  }
+}
+
+/* ---------- Distinct Household Instruments ---------- */
+
+.house-obj {
+  display: block;
+  height: auto;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 3px #08040266);
+}
+
+.house-furnace {
+  width: min(100%, 7rem);
+}
+
+.house-icebox {
+  width: min(100%, 5.75rem);
+}
+
+.house-tank {
+  width: min(100%, 6.5rem);
+}
+
+.house-thermometer {
+  width: min(100%, 9.25rem);
+}
+
+.house-lanterns {
+  width: min(100%, 8.75rem);
+}
+
+/* Compact riveted iron sight-glass ruler for inline rows. */
+.house-ruler {
+  position: relative;
+  width: 100%;
+  height: 0.625rem;
+  overflow: hidden;
+  border: 1px solid #8a5c35;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), #e8c79628 calc(20% - 1px) 20%),
+    #140f0c;
+  box-shadow: inset 0 1px 3px #050302cc;
+}
+
+.house-ruler-fill {
+  display: block;
+  height: 100%;
+  border-right: 1px solid #f4e2bc88;
+  box-shadow: inset 0 1px #fff4d633;
+}
+
+/* Single aged copper summary dial (Jobs / Audit). */
+.house-gauge {
+  display: block;
+  width: min(100%, 7rem);
+  height: auto;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.house-needle {
+  transform-origin: 72px 74px;
+}
+
+.house-instrument {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 5.5rem;
+  flex-shrink: 0;
+}
+
+.house-instrument .house-gauge {
+  width: 5.5rem;
+}
+
+.house-instrument strong {
+  font-family: "SF Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--ink-1);
+}
+
+/* ---------- Tailmesh Telephone Exchange ---------- */
+
+/* Peer cards stay at the exact CARD_W × CARD_H expected by the wire router. */
+[data-theme="old-house"] .tailmesh-flow {
+  border-radius: 8px;
+  border: 1.5px solid #8f6037;
+  background:
+    radial-gradient(ellipse at 50% 0%, #5b3a2233, transparent 58%),
+    linear-gradient(#120f0fb0, #0b1014c0),
+    url("../assets/old-house/valley.svg") center 46% / cover;
+  box-shadow: inset 0 0 28px #080402aa;
+}
+
+[data-theme="old-house"] .tailmesh-flow .liquid-glass-subtle {
+  background-color: #201a15;
+}
+
+[data-theme="old-house"] .house-crossarm {
+  border-bottom: 2px solid #8c5c34;
+  box-shadow: 0 2px #10090699;
+}
+
+[data-theme="old-house"] .house-crossarm > span:first-child {
+  font-family: var(--house-serif);
+  letter-spacing: 0.08em;
+  color: #f0cf99;
+}
+
+.mesh-telephone {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px #08040299);
+}
+
+[data-theme="old-house"] .mesh-station {
+  background:
+    var(--rivet) left 2px top 2px / 7px 7px no-repeat,
+    var(--rivet) right 2px top 2px / 7px 7px no-repeat,
+    var(--rivet) left 2px bottom 2px / 7px 7px no-repeat,
+    var(--rivet) right 2px bottom 2px / 7px 7px no-repeat,
+    radial-gradient(ellipse at 92% 90%, #803c202a, transparent 50%),
+    linear-gradient(135deg, #33261df8, #1d1916fa 74%, #462c1df5),
+    var(--oak),
+    #5f3b1f;
+  border: 1.5px solid #a27044;
+  border-radius: 5px;
+  box-shadow: inset 0 1px #f3cd9220, 0 5px 12px #07030299;
+}
+
+[data-theme="old-house"] .mesh-station[aria-pressed="true"] {
+  border-color: var(--focus-ring);
+}
+
+[data-theme="old-house"] .mesh-splice-box {
+  border: 1.5px dashed #b47c45;
+  border-radius: 5px;
+  background:
+    var(--rivet) left 3px top 3px / 7px 7px no-repeat,
+    var(--rivet) right 3px top 3px / 7px 7px no-repeat,
+    linear-gradient(160deg, #2d2219e8, #1c1612f2);
+}
+
+/* Heavy copper & porcelain binding posts where wires terminate. */
+[data-theme="old-house"] .tailmesh-flow .mesh-station::before,
+[data-theme="old-house"] .tailmesh-flow .mesh-station::after,
+[data-theme="old-house"] .tailmesh-flow .mesh-splice-box::before,
+[data-theme="old-house"] .tailmesh-flow .mesh-splice-box::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 10px);
+  left: -6px;
+  width: 10px;
+  height: 20px;
+  pointer-events: none;
+  background: linear-gradient(#995e2d, #f5e2ba 20%, #7d502d 35%, #f0d7a8 65%, #8c4c22);
+  border: 1px solid #1e1007;
+  border-radius: 2px;
+}
+
+[data-theme="old-house"] .tailmesh-flow .mesh-station::after,
+[data-theme="old-house"] .tailmesh-flow .mesh-splice-box::after {
+  left: auto;
+  right: -6px;
+}
+
+[data-theme="old-house"] .mesh-chip {
+  border-radius: 3px;
+  font-family: "SF Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  border-color: #a97643;
+  background: #231912;
+  color: #f4dfc0;
+  box-shadow: 0 2px 4px #08040299;
+}
+
+[data-theme="old-house"] .house-map {
+  border-radius: 6px;
+  background: linear-gradient(90deg, #0e121eda, #0c121b99), url("../assets/old-house/valley.svg") center 63% / cover;
+  border: 1.5px solid #a26b3e;
+}
+
+[data-theme="old-house"] .react-flow__controls {
+  border-radius: 5px;
+  border: 1px solid #8f6138;
+  background: #211812;
+  overflow: hidden;
+}
+
+[data-theme="old-house"] .react-flow__controls-button {
+  background: #241a14;
+  border-color: #7c533066;
+  fill: #e8cfa4;
+  color: #e8cfa4;
+}
+
+[data-theme="old-house"] .react-flow__controls-button:hover {
+  background: #36271c;
+}
+
+/* ---------- Winding Keys (Settings) ---------- */
+
+.house-winder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #b5824628;
+}
+
+.house-winder:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.house-winder > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  color: var(--ink-2);
+  font-family: var(--house-serif);
+  font-size: 0.875rem;
+}
+
+.house-winder output {
+  font-family: "SF Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-1);
+}
+
+.house-winder button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border-radius: 4px;
+  border: 1px solid #a8733e;
+  background: linear-gradient(180deg, #3c291b, #22170f);
+  box-shadow: inset 0 1px #f8d49338, 0 2px 4px #0b060366;
+  color: var(--ink-1);
+  font-family: var(--house-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.house-winder button:hover:not(:disabled) {
+  background: linear-gradient(180deg, #4b3322, #2b1c12);
+  border-color: #dfaa64;
+}
+
+.house-winder button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.house-winder > span {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 2px solid #966434;
+  background: radial-gradient(circle at 35% 30%, #f5d393, #b27535 45%, #5b361a 82%, #24150c);
+  box-shadow: inset 0 1px #ffedc066, 0 2px 6px #09040299;
+}
+
+.house-winder > span i {
+  display: block;
+  width: 3px;
+  height: 1.85rem;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #2c160b 0 42%, transparent 42%);
+}
+
+/* ---------- Bound Volumes (Overview Bookshelf) ---------- */
+
+.house-volume {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: space-between;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.55rem 0.6rem;
+  border-radius: 5px;
+  border: 1px solid #8c5f376e;
+  background:
+    linear-gradient(90deg, #5d2b1844 0 5px, transparent 5px),
+    linear-gradient(165deg, #312319, #201712 80%);
+  box-shadow: inset 0 1px #f3ca8b22, inset 0 -2px #120b07;
+}
+
+.house-volume:hover,
+.house-volume:focus-within {
+  border-color: #d19954aa;
+  background:
+    linear-gradient(90deg, #7538205c 0 5px, transparent 5px),
+    linear-gradient(165deg, #3b2a1f, #261b14 80%);
+}
+
+.volume-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 3px;
+  border: 1px solid #9e6e3e77;
+  background: #1b1410;
+  color: var(--ink-2);
+  font-family: var(--house-serif);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.volume-tag:hover {
+  color: var(--ink-1);
+  border-color: #dfab63;
+  background: #2b1f17;
+}
+
+.volume-tag.text-amber-400 {
+  color: #f7c779;
+}
+
+/* ---------- Open App Diary (Apps) ---------- */
+
+.house-diary {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15.5rem) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1.5px solid #966538;
+  border-radius: 8px;
+  background: #211914;
+  box-shadow: inset 0 1px #f8d89e22, 0 12px 26px #07040277;
+}
+
+.diary-index {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.125rem;
+  border-right: 1px solid #8a593373;
+  background:
+    var(--rust-wash),
+    linear-gradient(180deg, #271c15, #1b130f),
+    var(--oak);
+}
+
+.diary-index h2 {
+  color: var(--ink-1);
+  font-family: var(--house-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.diary-index nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.diary-index nav button {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  color: var(--ink-2);
+  font-family: var(--house-serif);
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.diary-index nav button:hover {
+  color: var(--ink-1);
+  background: #ffd6980e;
+}
+
+.diary-index nav button[aria-current="true"] {
+  color: #f9dea7;
+  background: linear-gradient(120deg, #244b45, #172b28);
+  border-color: #b1875099;
+}
+
+.diary-index nav button span {
+  flex: 1;
+  min-width: 0.75rem;
+  margin: 0 0.45rem;
+  border-bottom: 1px dotted #c79a6466;
+}
+
+.diary-etching {
+  margin-top: auto;
+  height: 4.5rem;
+  border: 1px solid #96683b77;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, #1b140f66, #1b140f99),
+    url("../assets/old-house/valley.svg") center 58% / cover;
+  filter: sepia(0.55) contrast(0.95) brightness(0.78);
+}
+
+.diary-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  background:
+    linear-gradient(90deg, #0d070455, transparent 1.25rem),
+    #251d17;
+}
+
+.diary-binding {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.875rem;
+  border-bottom: 1px solid #c6925444;
+  color: var(--ink-2);
+  font-family: var(--house-serif);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.diary-binding button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border-radius: 4px;
+  border: 1px solid #9f6f3f77;
+  background: #2f231a;
+  color: var(--ink-1);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.diary-binding button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.diary-binding button:hover:not(:disabled) {
+  border-color: #dfaa64;
+  background: #3b2c20;
+}
+
+.diary-binding button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.diary-entries {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid #c6925433;
+}
+
+.diary-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  min-width: 0;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid #c6925433;
+}
+
+.diary-entry > a {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.diary-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.diary-keys button {
+  width: auto;
+  height: auto;
+  min-height: 2rem;
+  gap: 0.35rem;
+  padding: 0.3rem 0.625rem;
+  border-radius: 4px;
+  border: 1px solid #9f6f3f77;
+  background: #2f231a;
+  color: var(--ink-2);
+  font-family: var(--house-serif);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.diary-keys button:hover:not(:disabled) {
+  color: var(--ink-1);
+  border-color: #dfaa64;
+  background: #3b2c20;
+}
+
+.diary-keys button.text-amber-400 {
+  color: #f7c779;
+}
+
+@container (max-width: 44rem) {
+  .house-diary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diary-index {
+    gap: 0.625rem;
+    padding: 0.875rem;
+    border-right: 0;
+    border-bottom: 1px solid #8a593373;
+  }
+
+  .diary-index nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  .diary-index nav button {
+    width: auto;
+    border-color: #9b6c3e44;
+    background: #221a15;
+  }
+
+  .diary-index nav button span {
+    flex: 0 0 0.5rem;
+    min-width: 0;
+    margin: 0;
+    border-bottom: 0;
+  }
+
+  .diary-etching {
+    display: none;
+  }
+
+  .diary-page {
+    padding: 0.875rem;
+  }
+
+  .diary-keys button {
+    min-height: 2.25rem;
+  }
+}
+
+/* ---------- Letterpress Hourly Schedule Keys (Jobs) ---------- */
+
+[data-theme="old-house"] .schedule-keys button {
+  height: auto;
+  min-height: 3.1rem;
+  justify-content: center;
+  padding: 0.25rem 0.0625rem;
+  border: 1px solid #8c5e354d;
+  border-radius: 3px;
+  background: #1f1712;
+  color: var(--ink-2);
+}
+
+[data-theme="old-house"] .schedule-keys button:hover {
+  border-color: #d69c5899;
+  color: var(--ink-1);
+}
+
+[data-theme="old-house"] .schedule-keys button[aria-pressed="true"] {
+  background: linear-gradient(140deg, #244b45, #172b28);
+  border-color: #d8a762;
+  color: #ffe2ad;
+}
+
+.schedule-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  font-family: var(--house-serif);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--ink-3);
+}
+
+.schedule-stamp[data-scheduled="true"] {
+  color: #f7d996;
+}
+
+[data-theme="old-house"] .schedule-keys button:has(.schedule-stamp[data-scheduled="true"]) {
+  border-color: #c28e5299;
+  background: #2b1f17;
+}
+
+/* ---------- The Porchlight Gazette (Notifications) ---------- */
+
+.gazette-masthead {
+  padding: 0.875rem 0 0.75rem;
+  border-top: 3px double #bf8c50;
+  border-bottom: 3px double #bf8c50;
+  text-align: center;
+}
+
+.gazette-masthead h2 {
+  margin: 0;
+  color: var(--ink-1);
+  font-family: var(--house-serif);
+  font-size: clamp(1.375rem, 3.2vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.gazette-masthead > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem 1.25rem;
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid #bf8c5044;
+  color: var(--ink-2);
+  font-family: var(--house-serif);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gazette-news {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0 1.5rem;
+  border-top: 1px solid #bf8c5055;
+}
+
+.gazette-news > [role="article"] {
+  flex-direction: column;
+  justify-content: space-between;
+  border: 0;
+  border-bottom: 1px solid #bf8c5044;
+  border-radius: 0;
+  background: transparent;
+  padding: 1rem 0;
+}
+
+.gazette-news > [role="article"] > :last-child {
+  align-self: flex-start;
+  padding-top: 0.25rem;
+}
+
+.gazette-news [role="heading"] {
+  font-family: var(--house-serif);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.gazette-extra {
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 0;
+}
+
+.gazette-extra > h2 {
+  padding-bottom: 0.5rem;
+  border-bottom: 3px double #bf8c50;
+  color: var(--ink-1);
+  font-family: var(--house-serif);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------- Handwritten Sticky Notes ---------- */
+
+.house-sticky {
+  position: relative;
+  border: 1px solid #b8985d;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 1.35rem, #8d683924 1.35rem calc(1.35rem + 1px)),
+    linear-gradient(168deg, #f3e4b8, #e6d19a 78%, #d7bc7c);
+  color: #2c1c0f;
+  font-family: "Apple Chancery", "Iowan Old Style", Georgia, "Palatino Linotype", serif;
+  font-style: italic;
+  box-shadow: 0 3px 8px -2px #09050388, inset 0 1px #fff8df99;
+}
+
+.house-sticky::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 14px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #ffe3a8, #b57732 62%, #4a2910);
+  box-shadow: 0 2px 3px #0a050388;
+}
+
+.house-sticky-inline {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.25rem 0.65rem 0.25rem 0.55rem;
+  transform: rotate(-0.8deg);
+  line-height: 1.35;
+}
+
+.house-sticky-inline::before {
+  top: -4px;
+  left: 8px;
+  width: 7px;
+  height: 7px;
+}
+
+.house-sticky-btn {
+  padding: 0.35rem 0.85rem 0.35rem 0.7rem;
+  transform: rotate(-1.5deg);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.house-sticky-btn:hover {
+  transform: rotate(0deg) translateY(-1px);
+}
+
+.house-sticky-flat {
+  transform: rotate(0.4deg);
+}
+
+/* ---------- Embossed Dymo Label-Maker Strips ---------- */
+
+.house-dymo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.48rem;
+  border-radius: 2px;
+  border: 1px solid #160f0a;
+  background: linear-gradient(180deg, #3c322b, #231c18 52%, #191310);
+  box-shadow: inset 0 1px #ffffff2b, inset 0 -1px #00000066, 0 1px 2px #05030288;
+  color: #f7ebd2;
+  font-family: "SF Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.house-dymo-crimson {
+  background: linear-gradient(180deg, #7e3326, #582017 55%, #44160f);
+  border-color: #2b0f0a;
+  color: #fce9d8;
+}
+
+.house-dymo-olive {
+  background: linear-gradient(180deg, #355748, #223b30 55%, #192d24);
+  border-color: #112019;
+  color: #e2f2e8;
+}
+
+.house-dymo-amber {
+  background: linear-gradient(180deg, #8b5c26, #654018 55%, #4e3010);
+  border-color: #2e1b08;
+  color: #fff0c9;
+}
+
+.house-dymo-dark {
+  background: linear-gradient(180deg, #2d2622, #1b1613 55%, #120e0c);
+  color: #efe1c4;
+}
+
+/* ---------- Old Railway Departure Board (Jobs) ---------- */
+
+[data-theme="old-house"] .railway-board {
+  background:
+    repeating-linear-gradient(to bottom, #0a070528 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, #1b1511, #140f0c);
+  box-shadow: inset 0 2px 10px #06030299;
+}
+
+[data-theme="old-house"] .railway-card {
+  position: relative;
+  border-radius: 4px;
+  border: 1.5px solid #966639;
+  background:
+    var(--rivet) left 4px top 4px / 7px 7px no-repeat,
+    var(--rivet) right 4px top 4px / 7px 7px no-repeat,
+    var(--rivet) left 4px bottom 4px / 7px 7px no-repeat,
+    var(--rivet) right 4px bottom 4px / 7px 7px no-repeat,
+    var(--rust-wash),
+    linear-gradient(170deg, #271f19, #1b1511);
+  box-shadow: inset 0 1px #f2cf941c, 0 4px 10px #08040288;
+}
+
+[data-theme="old-house"] .railway-flap {
+  padding: 0.25rem 0.55rem;
+  border-radius: 3px;
+  border: 1px solid #9e703f;
+  background-image: linear-gradient(to bottom, transparent 0 calc(50% - 0.5px), #0c0805aa calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  font-family: "SF Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px #ffffff24, 0 2px 3px #07030299;
+}
+
+/* ---------- Oak & Brass Filing Cabinet (Files) ---------- */
+
+[data-theme="old-house"] .house-cabinet {
+  border: 2px solid #8a5b32;
+  background:
+    linear-gradient(90deg, #1a100a55, transparent 10%),
+    #231a14;
+}
+
+.cabinet-drawer {
+  position: relative;
+  border-radius: 4px;
+  border: 1.5px solid #7d5330;
+  background:
+    linear-gradient(180deg, #3c2618, #281910),
+    var(--oak);
+  color: var(--ink-2);
+  font-family: var(--house-serif);
+  box-shadow: inset 0 1px #f2ca8a24, inset 0 -2px #120b07, 0 2px 4px #08040277;
+}
+
+.cabinet-drawer::after {
+  content: "";
+  width: 12px;
+  height: 5px;
+  margin-left: 2px;
+  border-radius: 1px;
+  border: 1px solid #2b180b;
+  background: var(--brass);
+  flex-shrink: 0;
+}
+
+.cabinet-drawer:hover {
+  border-color: #c28d4f;
+  color: var(--ink-1);
+}
+
+.cabinet-drawer-open {
+  border-color: #e6b468;
+  background: linear-gradient(125deg, #244b45, #172e2a);
+  color: #f8e2b2;
+  transform: translateX(3px);
+}
+
+.cabinet-tab {
+  border-radius: 4px 4px 0 0;
+  border: 1px solid #8c623966;
+  border-bottom: 2px solid #8c623999;
+  background: #2f231a;
+  color: var(--ink-2);
+  font-family: var(--house-serif);
+}
+
+.cabinet-tab:hover {
+  background: #3d2d21;
+  color: var(--ink-1);
+}
+
+.cabinet-tab-active {
+  border-color: #c89452;
+  background: linear-gradient(180deg, #d7be8c, #bfa16c);
+  color: #27170b;
+  font-weight: 700;
+}
+
+.cabinet-folder {
+  position: relative;
+  border-left: 5px solid #c6a56d;
+  background: linear-gradient(90deg, #c6a56d1c, transparent 22%), #261d17;
+}
+
+.cabinet-folder::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -5px;
+  width: 18px;
+  height: 6px;
+  border-radius: 0 0 3px 0;
+  background: #c6a56d;
+}
+
+.cabinet-file {
+  border-left: 4px solid #755b4280;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 18px, #d8c09d0b 18px 19px),
+    #211a15;
+}
+
+.cabinet-entry:hover {
+  background: #36291f;
+}
+
+.cabinet-entry-selected {
+  background: #2d4640;
+  box-shadow: inset 3px 0 0 #e6b468;
+}
+
+/* ---------- Motion (strictly opt-in via reduced-motion check) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .house-needle {
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .house-ruler-fill,
+  .house-fill {
+    transition: height 320ms var(--ease-out), width 320ms var(--ease-out), y 320ms var(--ease-out);
+  }
+
+  .house-obj {
+    cursor: pointer;
+    transition: transform 180ms var(--ease-out), filter 180ms var(--ease-out);
+  }
+
+  .house-obj:hover {
+    filter: brightness(1.08) drop-shadow(0 3px 4px #08040299);
+  }
+
+  .house-stoked {
+    filter: brightness(1.22) saturate(1.18) drop-shadow(0 0 6px #ff7b2488);
+  }
+
+  .house-ajar {
+    transform: perspective(260px) rotateY(-12deg) translateX(-1px);
+  }
+
+  .house-ripple {
+    animation: house-knock 420ms var(--ease-out);
+  }
+
+  .house-tapped {
+    animation: house-tap 320ms var(--ease-out);
+  }
+
+  .house-rung {
+    animation: house-ring 480ms var(--ease-out);
+  }
+
+  .house-cat-happy .house-tail {
+    animation: house-wag 240ms ease-in-out 3 alternate;
+  }
+
+  .village-smoke {
+    animation: house-smoke 3.2s ease-in-out infinite alternate;
+  }
+
+  .village-train-steam {
+    animation: house-smoke 2.4s ease-in-out infinite alternate;
+  }
+
+  .house-sticky-btn,
+  .cabinet-drawer {
+    transition: transform 180ms var(--ease-out), background-color 180ms ease, border-color 180ms ease;
+  }
+
+  .diary-leaf {
+    animation: house-turn 220ms var(--ease-out);
+  }
+
+  .house-leaf {
+    transition: transform 680ms cubic-bezier(.24, .7, .19, 1);
+  }
+
+  .house-door[aria-pressed="true"] .house-fox {
+    transition: transform 540ms 420ms var(--ease-out);
+  }
+
+  .house-interior::before, .house-flames {
+    transition: opacity 350ms ease;
+  }
+
+  .house-receiver, .house-dial, .house-eyes, .house-flame, .house-radiance {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .house-receiver, .house-dial {
+    transition: transform 460ms var(--ease-out);
+  }
+
+  .house-lamp {
+    animation: house-swing 4.5s ease-in-out infinite alternate;
+  }
+
+  .house-lights > g:last-child .house-lamp {
+    animation-delay: -3s;
+  }
+
+  .house-hearth[aria-pressed="true"] .house-flame {
+    transform-origin: bottom;
+    animation: house-burn 1.05s ease-in-out infinite alternate;
+  }
+
+  .house-flames .house-flame:nth-of-type(2) {
+    animation-delay: -.72s;
+  }
+
+  .house-flames .house-flame:nth-of-type(3) {
+    animation-delay: -1.3s;
+  }
+
+  .house-hearth[aria-pressed="true"] .house-radiance {
+    animation: house-glow 1.8s ease-in-out infinite alternate;
+  }
+
+  .house-hearth[aria-pressed="true"] .house-spark {
+    animation: house-ember 2.2s ease-out infinite;
+  }
+
+  .house-eyes {
+    animation: house-blink 7s ease-in-out infinite;
+  }
+
+  .house-signal {
+    animation: house-trace var(--flow-speed) linear infinite;
+  }
+}
+
+@keyframes house-swing {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+
+@keyframes house-burn {
+  0% { transform: scale(.94, .83) skewX(5deg); }
+  44% { transform: scale(1, 1.03) skewX(-3deg); }
+  71% { transform: scale(1.02, .87) skewX(2deg); }
+  100% { transform: scale(.97, .98) skewX(-6deg); }
+}
+
+@keyframes house-glow {
+  from { opacity: .72; transform: scale(.91); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes house-ember {
+  from { opacity: 0; transform: translateY(7px); }
+  25% { opacity: 1; }
+  to { opacity: 0; transform: translate(9px, -51px); }
+}
+
+@keyframes house-blink {
+  0%, 86%, 91%, 100% { transform: scaleY(1); }
+  89% { transform: scaleY(.05); }
+}
+
+@keyframes house-trace {
+  to { stroke-dashoffset: -100; }
+}
+
+@keyframes house-turn {
+  from { opacity: 0.45; transform: translateX(6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes house-knock {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  65% { transform: translateX(2px); }
+}
+
+@keyframes house-tap {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-1.6deg); }
+  70% { transform: rotate(1.1deg); }
+}
+
+@keyframes house-ring {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(2deg); }
+  45% { transform: rotate(-2deg); }
+  75% { transform: rotate(1deg); }
+}
+
+@keyframes house-wag {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(10deg); }
+}
+
+@keyframes house-smoke {
+  from { transform: translateY(2px) scale(0.94); opacity: 0.35; }
+  to { transform: translateY(-4px) scale(1.08); opacity: 0.78; }
+}
+
+@media (forced-colors: active) {
+  .house-winder button,
+  .house-ruler,
+  .volume-tag,
+  .diary-binding button,
+  .diary-keys button,
+  .house-room-bar button,
+  .house-sticky,
+  .house-dymo,
+  .cabinet-drawer,
+  .cabinet-tab,
+  .village-3d-pin,
+  .village-3d-chip,
+  .house-dossier-tab,
+  .house-filter-key,
+  .house-drawer-dir,
+  [data-theme="old-house"] .schedule-keys button {
+    border: 1px solid CanvasText;
+  }
+}

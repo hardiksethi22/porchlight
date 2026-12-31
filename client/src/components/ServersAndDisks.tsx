@@ -23,6 +23,7 @@ import {
 import { isContainerMappedToApp } from '../../../shared/autoApps';
 import type { AppConfig, ContainerInfo, HostTelemetry, SanitizedServerConfig } from '../../../shared/types';
 import { AppIcon, BrandMark } from './AppIcon';
+import { ResourceMeter } from './ChartPrimitives';
 import { DetailSideCard } from './DetailSideCard';
 import { HostDetailDrawer } from './HostDetailDrawer';
 import { formatGbUsage, formatImageUpdateLabel, formatMemoryMb, normalizeDisplayMountPath } from '../utils/format';
@@ -231,29 +232,27 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
     <div className="space-y-4">
       {/* Sub-tabs Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="surface-chip flex w-full sm:w-auto sm:inline-flex items-center gap-1 rounded-2xl p-1">
+        <div role="group" aria-label="Node views" className="glass-segment w-full sm:w-auto">
           <button
             type="button"
+            aria-pressed={activeTab === 'nodes'}
             onClick={() => onChangeTab('nodes')}
-            className={`flex-1 sm:flex-none justify-center inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-xl px-3 py-2 sm:py-1.5 text-[13px] sm:text-xs font-medium transition cursor-pointer whitespace-nowrap ${
-              activeTab === 'nodes' ? 'liquid-pill ink-1' : 'ink-2 hover:ink-1'
-            }`}
+            className="flex-1 sm:flex-none justify-center inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-xl px-2 sm:px-3 py-2 sm:py-1.5 text-[13px] sm:text-xs font-medium ink-2 transition-colors cursor-pointer"
           >
-            <HardDrive className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
-            Storage & Disks
+            <HardDrive className="hidden sm:block w-3.5 h-3.5 shrink-0" />
+            <span>Storage<span className="max-[380px]:sr-only"> &amp; Disks</span></span>
           </button>
           <button
             type="button"
+            aria-pressed={activeTab === 'containers'}
             onClick={() => onChangeTab('containers')}
-            className={`flex-1 sm:flex-none justify-center inline-flex min-h-[42px] sm:min-h-0 items-center gap-1.5 rounded-xl px-3 py-2 sm:py-1.5 text-[13px] sm:text-xs font-medium transition cursor-pointer whitespace-nowrap ${
-              activeTab === 'containers' ? 'liquid-pill ink-1' : 'ink-2 hover:ink-1'
-            }`}
+            className="flex-1 sm:flex-none justify-center inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-xl px-2 sm:px-3 py-2 sm:py-1.5 text-[13px] sm:text-xs font-medium ink-2 transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Box className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
+            <Box className="hidden sm:block w-3.5 h-3.5 shrink-0" />
             Containers ({containers.length})
             {upgradeableContainers.length > 0 && (
               <span className="pill-warn shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-xs sm:text-[11px] leading-none">
-                {upgradeableContainers.length}
+                {upgradeableContainers.length}<span className="sr-only"> updates available</span>
               </span>
             )}
           </button>
@@ -456,12 +455,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                         {cpuPercent === null ? '—' : `${Math.round(cpuPercent)}%`}
                       </span>
                     </div>
-                    <div className="h-1 sm:h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
-                      <div
-                        className="h-full w-full origin-left rounded-full"
-                        style={{ transform: `scaleX(${Math.max(0, Math.min(1, (cpuPercent ?? 0) / 100))})`, backgroundColor: cpuStroke }}
-                      />
-                    </div>
+                    <ResourceMeter name="CPU" percent={cpuPercent} houseVariant="furnace" track="h-1 sm:h-[2px] w-full bg-white/[0.07]" color={cpuStroke} />
                     <p className="truncate font-mono text-xs sm:text-[11px] ink-3">
                       {srv.specs.cores}c · load{' '}
                       {(() => {
@@ -487,12 +481,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                         {memPercent === null ? '—' : `${Math.round(memPercent)}%`}
                       </span>
                     </div>
-                    <div className="h-1 sm:h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
-                      <div
-                        className="h-full w-full origin-left rounded-full"
-                        style={{ transform: `scaleX(${Math.max(0, Math.min(1, (memPercent ?? 0) / 100))})`, backgroundColor: memStroke }}
-                      />
-                    </div>
+                    <ResourceMeter name="Memory" percent={memPercent} houseVariant="icebox" track="h-1 sm:h-[2px] w-full bg-white/[0.07]" color={memStroke} />
                     <p className="truncate font-mono text-xs sm:text-[11px] ink-3">
                       {hasLiveHostMetrics && telemetry ? formatGbUsage(telemetry.memoryUsedGb, telemetry.memoryTotalGb) : '—'}
                       {telemetry?.swapTotalGb ? ` · swap ${telemetry.swapUsedGb?.toFixed(1) ?? '0'}G` : ''}
@@ -506,12 +495,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                         {diskPercent === null ? '—' : `${Math.round(diskPercent)}%`}
                       </span>
                     </div>
-                    <div className="h-1 sm:h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
-                      <div
-                        className="h-full w-full origin-left rounded-full"
-                        style={{ transform: `scaleX(${Math.max(0, Math.min(1, (diskPercent ?? 0) / 100))})`, backgroundColor: diskStroke }}
-                      />
-                    </div>
+                    <ResourceMeter name="Disk" percent={diskPercent} houseVariant="tank" track="h-1 sm:h-[2px] w-full bg-white/[0.07]" color={diskStroke} />
                     <p className="truncate font-mono text-xs sm:text-[11px] ink-3">
                       {smartSummary === 'FAILED'
                         ? 'SMART FAIL'
@@ -536,26 +520,10 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                         {telemetry?.temperatureC !== undefined ? `${telemetry.temperatureC}°C` : 'N/A'}
                       </span>
                     </div>
-                    <div className="h-1 sm:h-[2px] w-full overflow-hidden rounded-full bg-white/[0.07]">
-                      <div
-                        className="h-full w-full origin-left rounded-full"
-                        style={{
-                          transform: `scaleX(${
-                            telemetry?.temperatureC !== undefined
-                              ? Math.max(0.06, Math.min(1, telemetry.temperatureC / 100))
-                              : 0
-                          })`,
-                          backgroundColor:
-                            telemetry?.temperatureC === undefined
-                              ? 'transparent'
-                              : telemetry.temperatureC >= 80
-                                ? '#fb7185'
-                                : telemetry.temperatureC >= 65
-                                  ? '#fbbf24'
-                                  : '#34d399',
-                        }}
-                      />
-                    </div>
+                    <ResourceMeter name="Temperature in Celsius" percent={telemetry?.temperatureC} houseVariant="thermometer" minFill={0.06}
+                      track="h-1 sm:h-[2px] w-full bg-white/[0.07]"
+                      color={telemetry?.temperatureC === undefined ? 'transparent' : telemetry.temperatureC >= 80
+                        ? '#fb7185' : telemetry.temperatureC >= 65 ? '#fbbf24' : '#34d399'} />
                     <p className="truncate font-mono text-xs sm:text-[11px] ink-3">
                       {srv.dockerEnabled
                         ? `${telemetry?.containersRunning ?? 0}/${telemetry?.containersTotal ?? 0} containers`
@@ -710,12 +678,8 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                               <span className="data-value text-sm ink-1">{formatGbUsage(disk.usedGb, disk.totalGb, ' GB')}</span>
                               <span className={`font-mono text-xs font-semibold tabular-nums ${tone.text}`}>{formatPercent(disk.usedPercent)}</span>
                             </div>
-                            <div className="mt-1.5 h-2 sm:h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
-                              <div
-                                className={`h-full w-full origin-left rounded-full bg-gradient-to-r ${tone.bar} motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]`}
-                                style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, disk.usedPercent / 100))})` }}
-                              />
-                            </div>
+                            <ResourceMeter name="Disk usage" percent={disk.usedPercent} houseVariant="tank" minFill={0.02}
+                              track="mt-1.5 h-2 sm:h-1.5 w-full bg-white/[0.07]" fill={`bg-gradient-to-r ${tone.bar}`} />
                             <p className="mt-1.5 truncate font-mono text-xs sm:text-[10.5px] ink-3">
                               {privacy.redactText(disk.filesystem)}
                               {disk.fsType ? ` · ${disk.fsType}` : ''}
@@ -1148,12 +1112,7 @@ export const ServersAndDisks: React.FC<ServersAndDisksProps> = ({
                           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pl-[18px] sm:pl-0 shrink-0">
                             <div className="flex items-center gap-2.5 font-mono text-xs ink-2 w-full sm:w-48">
                               <div className="flex items-center gap-1.5 flex-1">
-                                <div className="h-2 sm:h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
-                                  <div
-                                    className="h-full w-full origin-left rounded-full bg-zinc-300 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--ease-out)]"
-                                    style={{ transform: `scaleX(${Math.max(0, Math.min(1, (c.cpuPercent ?? 0) / 100))})` }}
-                                  />
-                                </div>
+                                <ResourceMeter name="CPU" percent={c.cpuPercent} track="h-2 sm:h-1.5 flex-1 bg-white/[0.08]" fill="bg-zinc-300" />
                                 <span className="tabular-nums w-11 sm:w-10 text-right">{formatPercent(c.cpuPercent)}</span>
                               </div>
                               <span className="tabular-nums ink-3 shrink-0 w-16 text-right">

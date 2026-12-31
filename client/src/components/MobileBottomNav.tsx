@@ -5,7 +5,7 @@ import { WORKSPACE_NAV_ITEMS } from './LeftNavRail';
 import type { DoctorAlertTone } from './WorkspaceTopbar';
 
 /** Four primary destinations; everything else lives behind "More". */
-const MOBILE_NAV_SLOTS: Array<{ id: NavPage; label: string }> = [
+export const MOBILE_NAV_SLOTS: Array<{ id: NavPage; label: string }> = [
   { id: 'overview', label: 'Home' },
   { id: 'apps', label: 'Apps' },
   { id: 'servers', label: 'Nodes' },
@@ -38,7 +38,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
 }) => (
   <nav
     aria-label="Mobile quick navigation"
-    className="glass-chrome fixed bottom-0 inset-x-0 z-40 flex lg:hidden items-center justify-around gap-1 border-t border-[var(--surface-border)] px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]"
+    className="glass-chrome fixed bottom-0 inset-x-0 z-40 flex lg:hidden items-center justify-around gap-1 border-t border-[var(--surface-border)] px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom,0px))]"
   >
     {MOBILE_NAV_SLOTS.map((slot) => {
       const item = WORKSPACE_NAV_ITEMS.find((i) => i.id === slot.id);
@@ -59,7 +59,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         >
           <span
             className={`relative flex items-center justify-center rounded-full px-4 py-1 transition-colors duration-150 ${
-              active ? 'bg-white/[0.12] shadow-xs' : 'bg-transparent'
+              active ? 'workspace-nav-active' : 'bg-transparent'
             }`}
           >
             <Icon className="w-[22px] h-[22px] shrink-0" />
@@ -79,6 +79,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       type="button"
       onClick={onOpenMore}
       aria-expanded={moreSheetOpen}
+      aria-current={isDrawerHostedActive ? 'page' : undefined}
       aria-haspopup="dialog"
       className={`relative flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-1 px-1 text-xs leading-tight font-medium motion-safe:transition-[color,transform] duration-150 ease-[var(--ease-out)] motion-safe:active:scale-95 cursor-pointer ${
         moreSheetOpen || isDrawerHostedActive
@@ -88,7 +89,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     >
       <span
         className={`relative flex items-center justify-center rounded-full px-4 py-1 transition-colors duration-150 ${
-          moreSheetOpen || isDrawerHostedActive ? 'bg-white/[0.12] shadow-xs' : 'bg-transparent'
+          moreSheetOpen || isDrawerHostedActive ? 'workspace-nav-active' : 'bg-transparent'
         }`}
       >
         <MoreHorizontal className="w-[22px] h-[22px] shrink-0" />

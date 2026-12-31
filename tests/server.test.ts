@@ -1079,13 +1079,13 @@ describe('Four-State Service Health & Canonical Config Schema', () => {
     expect(offline.reason).toContain('timeout');
   });
 
-  it('validates canonical config.yaml schema (app/nodes/services/flows) and strips secrets cleanly', () => {
+  it.each(['obsidian', 'old-house'])('validates canonical config.yaml with %s and strips secrets cleanly', (theme) => {
     const cfg = validateAndNormalizeConfig(
       {
         app: {
           title: 'Clean Lab',
           subtitle: 'Zero Personal Refs',
-          defaultTheme: 'obsidian',
+          defaultTheme: theme,
           showMascots: false,
         },
         nodes: [
@@ -1143,7 +1143,7 @@ describe('Four-State Service Health & Canonical Config Schema', () => {
     );
 
     expect(cfg.brand.name).toBe('Clean Lab');
-    expect(cfg.brand.defaultBackdrop).toBe('obsidian');
+    expect(cfg.brand.defaultBackdrop).toBe(theme);
     expect(cfg.servers[0].tailscaleIp).toBe('100.64.0.42');
     expect(cfg.servers[0].docker).toEqual({ mode: 'tcp', host: '127.0.0.1', port: 2375 });
     expect(cfg.servers[0].mounts).toEqual(['/', '/mnt/media']);

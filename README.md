@@ -61,8 +61,27 @@ Across all views:
   screenshots safely.
 - **Failures stay local.** An unreachable host, a stopped Docker daemon or an expired API key
   degrades only the cards that depend on it.
-- Four themes (Graphite, Obsidian, Warm Carbon, Frost White), a command palette (`⌘K`), a guided
+- Five themes (Graphite, Obsidian, Warm Carbon, Frost White, Old House), a command palette (`⌘K`), a guided
   tour (`?demo=1&tour=1`), and layouts that work from 320 px phones to wide desktops.
+
+<details>
+<summary>Old House: a fireside telephone exchange</summary>
+
+Choose **Settings → Appearance → Old House** (on phones, start in **More**) or search
+for **Switch Theme: Old House** in the command palette. Graphite remains the default.
+
+On Overview, light the fire, open the door to see who's outside, or pick up the
+rotary phone to open Tailmesh. Select a peer to trace its wires across the valley.
+On phones, choose **Open Interactive Map** to see the wires. The lights, flames and
+signals stay still when your device requests reduced motion.
+
+| Overview | Tailmesh |
+| :---: | :---: |
+| ![Old House with a lit hearth and rotary phone](docs/screenshots/old-house-overview.png) | ![Tailmesh telephone exchange](docs/screenshots/old-house-tailmesh.png) |
+
+<img src="docs/screenshots/mobile-old-house-overview.png" alt="The front door open on a phone" width="260">
+
+</details>
 
 <details>
 <summary>More screenshots</summary>

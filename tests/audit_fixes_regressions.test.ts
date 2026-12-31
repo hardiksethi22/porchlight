@@ -78,6 +78,8 @@ describe('audit fix regressions', () => {
     const apps = [makeApp('a'), makeApp('b'), makeApp('c', true), makeApp('d', true)];
     expect(selectDockApps(apps, [], 3).map((a) => a.id)).toEqual(['c', 'd', 'a']);
     expect(selectDockApps(apps, ['b'], 3).map((a) => a.id)).toEqual(['b']);
+    expect(selectDockApps(apps, ['removed'], 3).map((a) => a.id)).toEqual(['c', 'd', 'a']);
+    expect(selectDockApps(apps, ['removed', 'b'], 3).map((a) => a.id)).toEqual(['b']);
 
     expect(
       resolveContainerNetworkMode({

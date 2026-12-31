@@ -13,6 +13,7 @@ export type BackdropTheme =
   | 'graphite'
   | 'obsidian'
   | 'warm-charcoal'
+  | 'old-house'
   | 'white'
   | 'midnight-glass'
   | 'sakura-night'

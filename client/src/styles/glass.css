@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 @import "@xterm/xterm/css/xterm.css";
+@import "./old-house.css";
 
 @layer base {
   :root,
@@ -17,7 +18,10 @@
     --surface-chrome: rgba(11, 13, 17, 0.84);
     --surface-terminal-chrome: rgba(14, 17, 23, 0.96);
     --surface-panel-header: rgba(255, 255, 255, 0.02);
-    --surface-card: #11141a;
+    --surface-card: #141820;
+    --accent: #a5caff;
+    --accent-ink: #10203b;
+    --brand-light: #ffcf85;
     --surface-subcard: rgba(255, 255, 255, 0.022);
     --surface-chip: rgba(255, 255, 255, 0.036);
     --surface-chip-hover: rgba(255, 255, 255, 0.07);
@@ -25,7 +29,7 @@
     --surface-pill-hover: rgba(255, 255, 255, 0.135);
     --surface-canvas: #0d1015;
 
-    --surface-border: rgba(255, 255, 255, 0.075);
+    --surface-border: rgba(214, 228, 255, 0.11);
     --surface-border-strong: rgba(255, 255, 255, 0.14);
     --surface-specular: rgba(255, 255, 255, 0.06);
     --surface-specular-low: transparent;
@@ -36,7 +40,7 @@
 
     --ink-1: #f2f4f8;
     --ink-2: #b8c1d1;
-    --ink-3: #8c96a8;
+    --ink-3: #9aa6ba;
 
     --edge-label-bg: rgba(17, 20, 26, 0.95);
     --edge-label-ink: #eef1f6;
@@ -48,7 +52,8 @@
     --surface-chrome: rgba(5, 6, 8, 0.86);
     --surface-terminal-chrome: rgba(9, 10, 13, 0.96);
     --surface-panel-header: rgba(255, 255, 255, 0.018);
-    --surface-card: #0c0e12;
+    --surface-card: #0e1015;
+    --accent: #c1c5ff;
     --surface-subcard: rgba(255, 255, 255, 0.02);
     --surface-chip: rgba(255, 255, 255, 0.036);
     --surface-chip-hover: rgba(255, 255, 255, 0.07);
@@ -60,7 +65,7 @@
     --surface-border-strong: rgba(255, 255, 255, 0.14);
     --ink-1: #f4f5f7;
     --ink-2: #b4bac6;
-    --ink-3: #8b92a1;
+    --ink-3: #9b9fac;
   }
 
   :root[data-theme="warm-charcoal"] {
@@ -69,7 +74,9 @@
     --surface-chrome: rgba(15, 14, 12, 0.86);
     --surface-terminal-chrome: rgba(20, 18, 15, 0.96);
     --surface-panel-header: rgba(255, 248, 236, 0.02);
-    --surface-card: #161411;
+    --surface-card: #1b1814;
+    --accent: #f3c58e;
+    --accent-ink: #301c09;
     --surface-subcard: rgba(255, 248, 236, 0.022);
     --surface-chip: rgba(255, 248, 236, 0.038);
     --surface-chip-hover: rgba(255, 248, 236, 0.072);
@@ -84,7 +91,7 @@
 
     --ink-1: #f5f2ed;
     --ink-2: #c6beb3;
-    --ink-3: #9b9287;
+    --ink-3: #afa394;
 
     --edge-label-bg: rgba(22, 20, 17, 0.96);
     --edge-label-ink: #f2ede5;
@@ -98,6 +105,9 @@
     --surface-terminal-chrome: rgba(250, 251, 253, 0.96);
     --surface-panel-header: rgba(15, 23, 42, 0.02);
     --surface-card: #ffffff;
+    --accent: #234faa;
+    --accent-ink: #ffffff;
+    --brand-light: #914300;
     --surface-subcard: rgba(15, 23, 42, 0.018);
     --surface-chip: rgba(15, 23, 42, 0.036);
     --surface-chip-hover: rgba(15, 23, 42, 0.068);
@@ -115,7 +125,7 @@
 
     --ink-1: #111827;
     --ink-2: #475569;
-    --ink-3: #64748b;
+    --ink-3: #52627a;
 
     --edge-label-bg: rgba(255, 255, 255, 0.96);
     --edge-label-ink: #111827;
@@ -199,6 +209,154 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .workspace-heading {
+    color: var(--ink-1);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .workspace-mark {
+    color: var(--brand-light);
+    background: color-mix(in srgb, var(--brand-light) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--brand-light) 24%, transparent);
+  }
+
+  .workspace-nav-item[aria-current="page"],
+  .workspace-nav-active {
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    color: var(--accent);
+  }
+
+  .workspace-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  .workspace-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .cluster-metric {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    gap: 0.625rem;
+    padding: clamp(0.75rem, 1.6vw, 1.25rem);
+    border-color: var(--surface-border);
+    text-align: left;
+  }
+
+  .cluster-metric > :first-child {
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+  }
+
+  .cluster-metric > :nth-child(2) {
+    flex-wrap: wrap;
+  }
+
+  .cluster-metric > :nth-child(2) > :first-child {
+    font-size: clamp(1.5rem, 2.3vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+  }
+
+  button.cluster-metric {
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-out);
+  }
+
+  button.cluster-metric:is(:hover, :focus-visible) {
+    background: var(--surface-chip);
+  }
+
+  .dock-action {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background: var(--surface-chip);
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dock-action {
+      position: absolute;
+      z-index: 1;
+      right: 0.25rem;
+      width: 1.625rem;
+      height: 1.625rem;
+      background: var(--surface-card);
+      border: 1px solid var(--surface-border-strong);
+      pointer-events: none;
+    }
+
+    .dock-action:first-of-type:not(:only-of-type) {
+      right: 2.125rem;
+    }
+
+    .group:is(:hover, :focus-within) .dock-action {
+      pointer-events: auto;
+    }
+  }
+
+  .workspace-primary {
+    min-height: 2.875rem;
+    border-radius: 0.75rem;
+    padding: 0.625rem 1rem;
+    color: var(--accent-ink);
+    background: var(--accent);
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+  }
+
+  .workspace-primary:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .workspace-modal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    overflow: hidden;
+    background: rgb(3 6 12 / 55%);
+    color: var(--ink-1);
+  }
+
+  .workspace-modal::backdrop {
+    background: transparent;
+  }
+
+  @media (min-width: 40rem) {
+    .workspace-search {
+      background: var(--surface-chip);
+      border: 1px solid var(--surface-border);
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .workspace-search:hover {
+      border-color: var(--surface-border-strong);
+      background: var(--surface-chip-hover);
+    }
+  }
+
   /* Frosted translucency reserved strictly for floating chrome: rail, topbar, sheets, popovers. */
   .glass-rail {
     background: var(--surface-rail);
@@ -212,21 +370,33 @@
     backdrop-filter: blur(20px) saturate(160%);
   }
 
-  /* Quiet inline toolbar group without heavy outer borders. */
   .glass-toolbar-group {
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    padding: 2px;
-    border-radius: 999px;
-    background: transparent;
   }
 
-  /* Matte quiet hairline dock container (zero backdrop-blur for crisp fast rendering). */
-  .glass-dock {
+  @media (min-width: 40rem) {
+    .glass-toolbar-group > button {
+      min-width: 2.125rem;
+      min-height: 2.125rem;
+      border-radius: 0.625rem;
+    }
+
+    .glass-toolbar-group > button > svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  .glass-dock,
+  .liquid-glass,
+  .glass-tile {
     position: relative;
     background: var(--surface-card);
     border: 1px solid var(--surface-border);
+    box-shadow: 0 2px 5px rgb(0 0 0 / 5%);
+    transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
   }
 
   /* Quiet recessed control well. */
@@ -241,14 +411,6 @@
       background: var(--surface-chip-hover);
       border-color: var(--surface-border-strong);
     }
-  }
-
-  /* Primary quiet matte surface — crisp 1px hairline, zero heavy blur or neon rim. */
-  .liquid-glass {
-    position: relative;
-    background: var(--surface-card);
-    border: 1px solid var(--surface-border);
-    transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
   }
 
   /* Subtle nested surface — whisper-quiet fill with zero extra border weight. */
@@ -280,16 +442,6 @@
     transform: scale(0.98);
   }
 
-  /* Quiet matte tile for apps, widgets, and directory rows. */
-  .glass-tile {
-    position: relative;
-    background: var(--surface-card);
-    border: 1px solid var(--surface-border);
-    transition:
-      border-color 160ms var(--ease-out),
-      background-color 160ms var(--ease-out);
-  }
-
   @media (hover: hover) and (pointer: fine) {
     .group:hover > .glass-tile,
     .glass-tile:hover {
@@ -307,7 +459,7 @@
   @media (hover: hover) and (pointer: fine) {
     .card-interactive:hover {
       border-color: var(--surface-border-strong);
-      background-color: color-mix(in srgb, var(--surface-card) 94%, white 6%);
+      background-color: color-mix(in srgb, var(--surface-card) 96%, var(--accent) 4%);
     }
   }
 
@@ -318,12 +470,6 @@
   .scroll-pane {
     overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
-  }
-
-  /* No aggressive fade-out masking — crisp clean edge directly under topbar rule. */
-  .scroll-edge-mask {
-    mask-image: none;
-    -webkit-mask-image: none;
   }
 
   .glass-terminal-chrome {
@@ -435,7 +581,7 @@
   }
   [data-theme="white"] .badge-peach {
     background: rgba(234, 88, 12, 0.08);
-    color: #c2410c;
+    color: #9a3412;
     border-color: rgba(234, 88, 12, 0.22);
   }
   [data-theme="white"] .badge-mint {
@@ -461,7 +607,7 @@
 
   [data-theme="white"] .pill-ok {
     background: rgba(16, 185, 129, 0.10);
-    color: #047857;
+    color: #065f46;
     border-color: rgba(16, 185, 129, 0.26);
   }
   [data-theme="white"] .pill-warn {
@@ -503,12 +649,8 @@
 
 @keyframes panelEnter {
   from {
-    opacity: 0;
-    transform: translate3d(0, 5px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+    opacity: 0.4;
+    translate: 0 4px;
   }
 }
 
@@ -565,29 +707,31 @@
 }
 
 .animate-panel-in {
-  animation: panelEnter 180ms var(--ease-out) both;
+  /* A retained transform would override the swipe and contain fixed overlays. */
+  animation: panelEnter 180ms var(--ease-out);
 }
 
 .animate-popover-in {
-  animation: popoverEnter 140ms var(--ease-out) both;
+  animation: popoverEnter 140ms var(--ease-out);
 }
 
 .animate-modal-in {
-  animation: modalEnter 180ms var(--ease-out) both;
+  animation: modalEnter 180ms var(--ease-out);
 }
 
 .animate-drawer-in {
-  animation: drawerEnter 200ms var(--ease-drawer) both;
+  animation: drawerEnter 220ms var(--ease-drawer);
 }
 
 .animate-sheet-in {
-  animation: sheetEnter 230ms var(--ease-drawer) both;
+  animation: sheetEnter 240ms var(--ease-drawer);
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .glass-rail,
   .glass-chrome,
-  .glass-popover {
+  .glass-popover,
+  .workspace-modal {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     background: var(--bg-canvas) !important;
@@ -599,6 +743,8 @@
 }
 
 .react-flow__controls {
+  --xy-controls-button-color: var(--ink-2);
+  --xy-controls-button-color-hover: var(--ink-1);
   background: var(--surface-card) !important;
   border: 1px solid var(--surface-border) !important;
   border-radius: 10px !important;
@@ -609,13 +755,11 @@
 .react-flow__controls-button {
   background: transparent !important;
   border-bottom: 1px solid var(--surface-border) !important;
-  fill: var(--ink-2) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .react-flow__controls-button:hover {
     background: var(--surface-chip-hover) !important;
-    fill: var(--ink-1) !important;
   }
 }
 
@@ -843,17 +987,16 @@ button,
     align-items: center;
     gap: 2px;
     padding: 2px;
-    border-radius: 10px;
-    background: var(--surface-chip);
+    border-radius: 12px;
+    background: var(--surface-subcard);
     border: 1px solid var(--surface-border);
   }
 
   .glass-segment > [aria-pressed="true"],
   .glass-segment > [aria-selected="true"],
   .glass-segment > [data-active="true"] {
-    background: var(--surface-pill);
-    color: var(--ink-1);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    color: var(--accent);
   }
 
   /* Interactive charts */
@@ -975,7 +1118,7 @@ button,
 
 /* Floating frosted popover / dropdown menu. */
 .glass-popover {
-  background: rgba(17, 20, 26, 0.94);
+  background: color-mix(in srgb, var(--surface-card) 95%, transparent);
   border: 1px solid var(--surface-border-strong);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
@@ -1034,6 +1177,10 @@ button,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :is(button, a, input, select, textarea, [role="button"], .glass-rail, .glass-chrome) {
+    transition: none !important;
+    scale: none !important;
+  }
   .animate-panel-in,
   .animate-popover-in,
   .animate-modal-in,
@@ -1045,6 +1192,7 @@ button,
   .animate-pulse,
   .animate-ping,
   .animate-bounce,
+  .animate-spin,
   .react-flow__edge.animated path {
     animation: none !important;
   }

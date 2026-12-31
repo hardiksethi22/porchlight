@@ -1,0 +1,23 @@
+name: The House Tour CodeQL configuration
+
+# Loaded by .github/workflows/codeql.yml (the query suite itself is chosen there: security-extended).
+# Every entry below is a deliberate decision; the reasoning is in docs/threat-model.md ("Code scanning").
+
+paths-ignore:
+  # Throwaway loopback servers and Playwright journeys. Nothing here is built into the Docker image.
+  - tests/**
+  - e2e/**
+
+query-filters:
+  # Reads the operator's secrets file and sends the credential to the operator-configured service
+  # (Authorization / X-API-Key headers). That is the product's purpose; every flow starts at
+  # server/secrets.ts. Medium-precision heuristic.
+  - exclude:
+      id: js/file-access-to-http
+
+  # Persists operator-submitted settings (secrets, audit acknowledgements) through
+  # server/atomicWrite.ts, and the ACL backup written by scripts/tailscale-acl-sync.mjs. File
+  # locations come from configuration, environment or CLI flags, never from request data.
+  # Medium-precision heuristic.
+  - exclude:
+      id: js/http-to-file-access

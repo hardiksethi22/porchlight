@@ -1,12 +1,15 @@
 import React from 'react';
 import type { BackdropTheme } from '../../../shared/types';
 
-export type CanonicalBackdropTheme = 'graphite' | 'obsidian' | 'warm-charcoal' | 'white';
+export type CanonicalBackdropTheme = 'graphite' | 'obsidian' | 'warm-charcoal' | 'white' | 'old-house';
+
+export const OldHouseContext = React.createContext(false);
 
 const LEGACY_THEME_MAP: Record<BackdropTheme, CanonicalBackdropTheme> = {
   graphite: 'graphite',
   obsidian: 'obsidian',
   'warm-charcoal': 'warm-charcoal',
+  'old-house': 'old-house',
   white: 'white',
   'midnight-glass': 'graphite',
   'obsidian-slate': 'obsidian',
@@ -26,6 +29,9 @@ const BACKDROP_STYLES: Record<CanonicalBackdropTheme, { mist: string }> = {
   },
   'warm-charcoal': {
     mist: 'radial-gradient(68% 42% at 18% -8%, rgba(232, 198, 156, 0.05) 0%, transparent 72%)',
+  },
+  'old-house': {
+    mist: 'radial-gradient(75% 55% at 40% 0%, #9c52282b, transparent), radial-gradient(60% 80% at 100% 80%, #29413d38, transparent)',
   },
   white: {
     mist: 'radial-gradient(72% 44% at 16% -8%, rgba(148, 163, 184, 0.12) 0%, transparent 70%)',
@@ -47,6 +53,7 @@ export const CozyBackdrop: React.FC<BackdropProps> = ({ theme }) => {
         style={{ background: 'var(--bg-canvas)' }}
       />
       <div className="absolute inset-0" style={{ background: palette.mist }} />
+      {canonical === 'old-house' && <div className="house-timber absolute inset-0 opacity-20" />}
       <div
         className={`absolute inset-0 transition-opacity duration-200 ${
           canonical === 'white' ? 'bg-slate-900' : 'bg-black'

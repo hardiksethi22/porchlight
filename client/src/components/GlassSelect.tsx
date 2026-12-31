@@ -51,6 +51,8 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
 }) => {
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const listId = React.useId();
+  const activeRef = useRef<HTMLButtonElement | null>(null);
   const rafRef = useRef<number | null>(null);
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<MenuCoords | null>(null);
@@ -108,6 +110,10 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
     updatePosition();
     setActiveIndex(selectedIndex >= 0 ? selectedIndex : options.findIndex((o) => !o.disabled));
   }, [open]);
+
+  useLayoutEffect(() => {
+    if (open && coords) activeRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [open, coords, activeIndex]);
 
   useEffect(() => {
     if (!open) return;
@@ -170,7 +176,9 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'Tab') {
+      setOpen(false);
+    } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       if (!open) setOpen(true);
       else moveActive(1);
@@ -211,6 +219,8 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={open && options[activeIndex] ? `${listId}-${activeIndex}` : undefined}
         aria-label={ariaLabel}
         data-value={value}
         onClick={() => !disabled && setOpen((cur) => !cur)}
@@ -233,6 +243,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
         createPortal(
           <div
             ref={menuRef}
+            id={listId}
             role="listbox"
             aria-label={ariaLabel}
             style={{
@@ -256,6 +267,9 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
                 return (
                   <button
                     key={opt.value}
+                    ref={isActive ? activeRef : undefined}
+                    id={`${listId}-${idx}`}
+                    tabIndex={-1}
                     type="button"
                     role="option"
                     aria-selected={isSelected}
