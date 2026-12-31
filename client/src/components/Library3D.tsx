@@ -25,13 +25,13 @@ const SHELF_LABELS: Record<AppCategory, string> = {
 const SHELF_ORDER: AppCategory[] = ['media', 'photos', 'observability', 'productivity', 'network'];
 const SPINE_COLORS = [0x9e4b28, 0x2e5e4e, 0x6f3026, 0xc2893e, 0x36576a, 0x7c4731, 0x5f4e2c];
 
-const OVERVIEW_CAM = new THREE.Vector3(0, 14.2, 22.8);
-const OVERVIEW_TARGET = new THREE.Vector3(0, 1.5, 0.2);
+const OVERVIEW_CAM = new THREE.Vector3(0, 13.8, 26.5);
+const OVERVIEW_TARGET = new THREE.Vector3(0, 1.5, -0.4);
 
 function getFittedCam(aspect: number): THREE.Vector3 {
   if (aspect >= 1.2) return OVERVIEW_CAM.clone();
-  const s = Math.min(1.85, Math.max(1.0, 1.22 / Math.max(aspect, 0.45)));
-  return new THREE.Vector3(0, 13.4 * s, 22.0 * s);
+  const s = Math.min(1.85, Math.max(1.0, 1.28 / Math.max(aspect, 0.45)));
+  return new THREE.Vector3(0, 13.2 * s, 25.5 * s);
 }
 
 function makeFloorTexture(): THREE.CanvasTexture {
@@ -87,16 +87,15 @@ export default function Library3D({
   }, [apps]);
 
   const shelfCoords = useMemo(() => {
-    const positions: Record<string, { x: number; z: number }> = {};
-    const cols = Math.min(shelves.length, 3);
+    const positions: Record<string, { x: number; z: number; ry: number }> = {};
+    const count = shelves.length;
+    const xSpacing = 5.65;
     shelves.forEach((s, i) => {
-      const row = Math.floor(i / 3);
-      const col = i % 3;
-      const rowCount = row === 0 ? cols : shelves.length - 3;
-      const xSpacing = 6.2;
-      const x = (col - (rowCount - 1) / 2) * xSpacing;
-      const z = shelves.length <= 3 ? -2.1 : row === 0 ? -3.4 : 2.3;
-      positions[s.cat] = { x, z };
+      const x = (i - (count - 1) / 2) * xSpacing;
+      // Gentle amphitheater arc so every bookshelf & pin stands clearly visible with zero overlap.
+      const z = -3.4 + Math.pow(Math.abs(x) / 11, 1.6) * 2.2;
+      const ry = -x * 0.032;
+      positions[s.cat] = { x, z, ry };
     });
     return positions;
   }, [shelves]);
@@ -214,41 +213,41 @@ export default function Library3D({
     const hall = new THREE.Group();
 
     // Library plinth + herringbone oak floor + emerald reading runner
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(22.4, 0.9, 13.6), new THREE.MeshStandardMaterial({ color: 0x352317, roughness: 0.9 }));
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(30.4, 0.9, 14.0), new THREE.MeshStandardMaterial({ color: 0x352317, roughness: 0.9 }));
     plinth.position.y = -0.35;
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(21.6, 0.16, 12.8), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.8 }));
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(29.6, 0.16, 13.2), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.8 }));
     floor.position.y = 0.12;
     floor.receiveShadow = true;
-    const runner = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.05, 11.4), new THREE.MeshStandardMaterial({ color: 0x265246, roughness: 0.94 }));
+    const runner = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.05, 11.4), new THREE.MeshStandardMaterial({ color: 0x265246, roughness: 0.94 }));
     runner.position.set(0, 0.23, 0.4);
     hall.add(plinth, floor, runner);
 
     // Architectural reading hall perimeter walls + tall glowing arched windows on the north wall
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(21.8, 4.6, 0.36), wallMat);
-    backWall.position.set(0, 2.45, -6.3);
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(29.8, 4.6, 0.36), wallMat);
+    backWall.position.set(0, 2.45, -6.5);
     backWall.receiveShadow = true;
-    const backCap = new THREE.Mesh(new THREE.BoxGeometry(22.0, 0.14, 0.44), capMat);
-    backCap.position.set(0, 4.78, -6.3);
+    const backCap = new THREE.Mesh(new THREE.BoxGeometry(30.0, 0.14, 0.44), capMat);
+    backCap.position.set(0, 4.78, -6.5);
     hall.add(backWall, backCap);
 
-    for (const wx of [-7.2, 0, 7.2]) {
+    for (const wx of [-9.6, 0, 9.6]) {
       const glass = new THREE.Mesh(
-        new THREE.BoxGeometry(2.6, 2.8, 0.4),
+        new THREE.BoxGeometry(2.8, 2.8, 0.4),
         new THREE.MeshStandardMaterial({ color: 0x9fc4de, emissive: 0x355c7c, emissiveIntensity: 0.8, roughness: 0.28 }),
       );
-      glass.position.set(wx, 2.7, -6.3);
+      glass.position.set(wx, 2.7, -6.5);
       const frameV = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.85, 0.44), oakMat);
-      frameV.position.set(wx, 2.7, -6.3);
-      const frameH = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.08, 0.44), oakMat);
-      frameH.position.set(wx, 2.7, -6.3);
+      frameV.position.set(wx, 2.7, -6.5);
+      const frameH = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.08, 0.44), oakMat);
+      frameH.position.set(wx, 2.7, -6.5);
       hall.add(glass, frameV, frameH);
     }
 
-    for (const sx of [-10.8, 10.8]) {
-      const side = new THREE.Mesh(new THREE.BoxGeometry(0.36, 3.2, 12.8), wallMat);
+    for (const sx of [-14.8, 14.8]) {
+      const side = new THREE.Mesh(new THREE.BoxGeometry(0.36, 3.2, 13.2), wallMat);
       side.position.set(sx, 1.75, 0);
       side.receiveShadow = true;
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 13.0), capMat);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 13.4), capMat);
       cap.position.set(sx, 3.38, 0);
       hall.add(side, cap);
     }
@@ -256,7 +255,7 @@ export default function Library3D({
     // Build ONE carved freestanding 3D oak bookshelf per AppCategory!
     const shelfTargets = new Map<AppCategory, { cam: THREE.Vector3; target: THREE.Vector3 }>();
     for (const s of shelves) {
-      const { x, z } = shelfCoords[s.cat];
+      const { x, z, ry } = shelfCoords[s.cat];
       const rack = new THREE.Group();
 
       const backBoard = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.45, 0.22), oakMat);
@@ -308,6 +307,7 @@ export default function Library3D({
       rack.add(lamp);
 
       rack.position.set(x, 0, z);
+      rack.rotation.y = ry;
       rack.userData.shelfCat = s.cat;
       rack.traverse((ch) => {
         ch.userData.shelfCat = s.cat;
