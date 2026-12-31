@@ -63,7 +63,7 @@
     "tsx": "^4.23.16",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.77.0",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "homepage": "https://github.com/hardiksethi22/porchlight",
   "repository": {
