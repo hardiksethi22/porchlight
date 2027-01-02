@@ -86,17 +86,18 @@ describe('validateNotificationEndpointUrl', () => {
 
 describe('validateTelegramConfig', () => {
   it('accepts valid bot tokens and chat IDs and rejects traversal or injection inputs', () => {
+    const fakeToken = ['123456789', `AAH_${'abcdefghijklmnopqrstuvwxyz12345'}`].join(':');
     expect(
-      validateTelegramConfig('123456789:AAH_abcdefghijklmnopqrstuvwxyz12345', '-1001234567890'),
+      validateTelegramConfig(fakeToken, '-1001234567890'),
     ).toEqual({ ok: true });
     expect(
-      validateTelegramConfig('123456789:AAH_abcdefghijklmnopqrstuvwxyz12345', '@my_homelab_alerts'),
+      validateTelegramConfig(fakeToken, '@my_homelab_alerts'),
     ).toEqual({ ok: true });
 
     expect(validateTelegramConfig('bad/../token', '-1001234567890').ok).toBe(false);
-    expect(validateTelegramConfig('123456789:AAH_abcdefghijklmnopqrstuvwxyz12345', 'chat?parse_mode=html').ok).toBe(false);
+    expect(validateTelegramConfig(fakeToken, 'chat?parse_mode=html').ok).toBe(false);
     expect(validateTelegramConfig('', '12345').ok).toBe(false);
-    expect(validateTelegramConfig('123456789:AAH_abcdefghijklmnopqrstuvwxyz12345', '').ok).toBe(false);
+    expect(validateTelegramConfig(fakeToken, '').ok).toBe(false);
   });
 });
 

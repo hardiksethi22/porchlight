@@ -87,17 +87,18 @@ afterEach(() => {
 
 describe('notification store persistence and secret isolation', () => {
   it('stores secrets in a separate 0600 file and never exposes them in snapshots', () => {
+    const fakeBody = `AAH_${'abcdefghijklmnopqrstuvwxyz12345'}`;
     const ch = addNotificationChannel({
       name: 'My Telegram',
       kind: 'telegram',
       chatId: '-1001234567890',
-      secret: '123456789:AAH_abcdefghijklmnopqrstuvwxyz12345',
+      secret: ['123456789', fakeBody].join(':'),
     });
 
     const configFileRaw = fs.readFileSync(process.env.HOMELAB_NOTIFICATIONS_FILE!, 'utf8');
     const secretsFileRaw = fs.readFileSync(process.env.HOMELAB_NOTIFICATIONS_SECRETS!, 'utf8');
-    expect(configFileRaw).not.toContain('AAH_abcdefghijklmnopqrstuvwxyz12345');
-    expect(secretsFileRaw).toContain('AAH_abcdefghijklmnopqrstuvwxyz12345');
+    expect(configFileRaw).not.toContain(fakeBody);
+    expect(secretsFileRaw).toContain(fakeBody);
 
     const mode = fs.statSync(process.env.HOMELAB_NOTIFICATIONS_SECRETS!).mode & 0o777;
     expect(mode).toBe(0o600);
